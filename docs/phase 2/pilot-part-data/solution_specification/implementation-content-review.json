@@ -1,0 +1,1677 @@
+{
+  "version": 1,
+  "tasks": [
+    {
+      "id": "IMP-01",
+      "evidenceReview": "Compared all ten Object identities and their audit and file settings to the inventory. The existing Shipping, Receiving and Inspection application ID is the host before cutover. The cutover task owns the Caption change to Pilot Part Data.",
+      "languageReview": "The title describes the Object build on the existing application. The deliverable identifies its future visible name, and the first check uses the source application ID while the original Caption is still in use.",
+      "meaningReview": "The host is selected by its deployed application ID. The ten instantiable Objects, native Record references, Object security, audit and private-document owners retain their defined roles. No new application is needed for the name change.",
+      "checks": {
+        "standaloneInstructions": true,
+        "exactValuesIncluded": true,
+        "dependenciesDescribeOutputs": true,
+        "inputsAreLocalAndNarrow": true,
+        "acceptanceDescribesChanges": true,
+        "businessLanguageThroughout": true,
+        "technicalMeaningPreserved": true,
+        "coverageOwnershipReviewed": true
+      },
+      "instructions": [
+        {
+          "path": "scope",
+          "requiredChange": "Establish the ten Pilot Objects on the deployed host identified before cutover.",
+          "mechanism": "Application Builder Object settings"
+        },
+        {
+          "path": "configurationRows.0",
+          "requiredChange": "Represent one deliberate engineer launch as a Pilot Part Program.",
+          "mechanism": "PilotPartProgram definition"
+        },
+        {
+          "path": "configurationRows.1",
+          "requiredChange": "Represent the particular part expected at a selected model event.",
+          "mechanism": "PilotEventPart definition"
+        },
+        {
+          "path": "configurationRows.2",
+          "requiredChange": "Represent one physical delivery shared across permitted contexts.",
+          "mechanism": "PilotShipment definition"
+        },
+        {
+          "path": "configurationRows.3",
+          "requiredChange": "Represent the declared event-specific part on a delivery.",
+          "mechanism": "PilotPartDataLog definition"
+        },
+        {
+          "path": "configurationRows.4",
+          "requiredChange": "Give each original inspection or later reinspection its own Record.",
+          "mechanism": "InspectionRequest definition"
+        },
+        {
+          "path": "configurationRows.5",
+          "requiredChange": "Represent a single physical unit within the assigned request.",
+          "mechanism": "UnitInspection definition"
+        },
+        {
+          "path": "configurationRows.6",
+          "requiredChange": "Capture one released inspection point on an individual unit.",
+          "mechanism": "AttributeResult definition"
+        },
+        {
+          "path": "configurationRows.7",
+          "requiredChange": "Give a distinct condition a case attached to its source line.",
+          "mechanism": "PilotInspectionFailure definition"
+        },
+        {
+          "path": "configurationRows.8",
+          "requiredChange": "Establish a governed target for the consignment method.",
+          "mechanism": "PilotShipmentMethod definition"
+        },
+        {
+          "path": "configurationRows.9",
+          "requiredChange": "Establish a governed target for the engineer’s direction.",
+          "mechanism": "PilotDisposition definition"
+        },
+        {
+          "path": "steps.0",
+          "requiredChange": "Bind all new types to the existing application and use native Record identity.",
+          "mechanism": "Application parent and native identity settings"
+        },
+        {
+          "path": "steps.1",
+          "requiredChange": "Separate line packets and internal unit or point images from explicitly cleared case material.",
+          "mechanism": "Private document settings on the four named Objects"
+        },
+        {
+          "path": "steps.2",
+          "requiredChange": "Capture the actor and earlier values for governed changes and outcomes.",
+          "mechanism": "Native Object audit and workflow history"
+        }
+      ],
+      "taskHash": "27e0067f7707698637f6ad72248e7250c930453174992219e8f494db444732b8",
+      "renderedTaskHash": "22b862151f66e9c34f55659841d86d192d8c777554f12ee5b26902b124806162"
+    },
+    {
+      "id": "IMP-02",
+      "evidenceReview": "Rechecked the two sets of four field types, lengths, nullability, stable codes, candidate values and order against the method and disposition definitions. The shipping list remains subject to SIA approval.",
+      "languageReview": "The assignment gives a steward the display labels, exact values and what retirement does. A build consultant can distinguish an option’s stable code from its translated display name.",
+      "meaningReview": "Local field and inventory configuration is here. Tab placement, catalogue grants and downstream disposition branches are owned separately. Historical references survive a change to Active?.",
+      "checks": {
+        "standaloneInstructions": true,
+        "exactValuesIncluded": true,
+        "dependenciesDescribeOutputs": true,
+        "inputsAreLocalAndNarrow": true,
+        "acceptanceDescribesChanges": true,
+        "businessLanguageThroughout": true,
+        "technicalMeaningPreserved": true,
+        "coverageOwnershipReviewed": true
+      },
+      "instructions": [
+        {
+          "path": "scope",
+          "requiredChange": "Supply sortable governed shipping choices and engineering directions.",
+          "mechanism": "Catalogue fields, inventory views and initial values"
+        },
+        {
+          "path": "configurationRows.0",
+          "requiredChange": "Make the carrier or method identity unique and immutable after use.",
+          "mechanism": "SRIMTHCode Text field and uniqueness rule"
+        },
+        {
+          "path": "configurationRows.1",
+          "requiredChange": "Display a localized name independently from the shipping code.",
+          "mechanism": "SRIMTHName display field"
+        },
+        {
+          "path": "configurationRows.2",
+          "requiredChange": "Retire an option from future shipments while retaining its history.",
+          "mechanism": "SRIMTHActive Yes/No selector condition"
+        },
+        {
+          "path": "configurationRows.3",
+          "requiredChange": "Order the selectable shipping methods consistently.",
+          "mechanism": "SRIMTHSort Float and secondary Code sort"
+        },
+        {
+          "path": "configurationRows.4",
+          "requiredChange": "Create a stable identifier for the engineering decision branch.",
+          "mechanism": "SRIDSPCode unique Text field"
+        },
+        {
+          "path": "configurationRows.5",
+          "requiredChange": "Expose a localized direction to the engineer and authorized recipient.",
+          "mechanism": "SRIDSPName display field"
+        },
+        {
+          "path": "configurationRows.6",
+          "requiredChange": "Allow future engineering choices to exclude retired directions.",
+          "mechanism": "SRIDSPActive Yes/No selector condition"
+        },
+        {
+          "path": "configurationRows.7",
+          "requiredChange": "Provide a predictable display order for available directions.",
+          "mechanism": "SRIDSPSort Float and secondary Code sort"
+        },
+        {
+          "path": "configurationRows.8",
+          "requiredChange": "Give stewards a maintenance view for carrier and other delivery options.",
+          "mechanism": "Shipment Methods inventory"
+        },
+        {
+          "path": "configurationRows.9",
+          "requiredChange": "Give stewards a maintenance view for the permitted engineering directions.",
+          "mechanism": "Dispositions inventory"
+        },
+        {
+          "path": "steps.0",
+          "requiredChange": "Load only approved delivery methods at their stated order with active selection enabled.",
+          "mechanism": "Governed shipment method catalogue records"
+        },
+        {
+          "path": "steps.1",
+          "requiredChange": "Load the three engineering directions with stable machine-readable codes and ordered captions.",
+          "mechanism": "Governed disposition catalogue records"
+        }
+      ],
+      "taskHash": "b77df61d78e378485fbbba847d7015ccd42a9d72cd296630df5aaf9d76d59b81",
+      "renderedTaskHash": "ff571bbc25f563dbdd4673c5b0148d53272cdc5452720a283dbbb12ae79f97a5"
+    },
+    {
+      "id": "IMP-03",
+      "taskHash": "d45f6bbb38cc0e8f1a498846f869c793f1c6e09cdd5f8ece176e3dac34b09de8",
+      "renderedTaskHash": "765aff9cb5e49bd8be8da53b9b1d680fc9625f93683af9c80d6f769bb19117e8",
+      "checks": {
+        "standaloneInstructions": true,
+        "exactValuesIncluded": true,
+        "dependenciesDescribeOutputs": true,
+        "inputsAreLocalAndNarrow": true,
+        "acceptanceDescribesChanges": true,
+        "businessLanguageThroughout": true,
+        "technicalMeaningPreserved": true,
+        "coverageOwnershipReviewed": true
+      },
+      "evidenceReview": "Compared the six program settings and four event-part settings against the two object definitions and the PPAP-owned event association. Program Setup and Event Scope use the same included PPAP Part and governed checklist that the interface section describes. The cited uniqueness is per event link and PPAP Part. The launch input contract, fallback, overlapping-program selection and checklist target still require supplied site and owner information. The shared object and audit setup is the sole earlier build dependency. The before/after host mapping places both Objects on the current application before its cutover rename.",
+      "languageReview": "Read the complete rendered assignment. The title and first sentence tell an engineer what they will see before a shipment arrives. The ten rows name the stored settings and explain the required choice, lock or action in regular language. The role rationale explains the consequence of a wrong selection. The checks exercise cross-PPAP selection, disabling a row and opening the correct checklist. The predecessor output names both audited Objects and identifies when the new application label appears.",
+      "meaningReview": "Reconciled six PRG and four EVP field names, 255-character token, disabled reverse links, unique two-field event key and opposite initial values for intake and selectable scope. The program receives its accountable engineer from PPAP.Project Owner with a governed exception. Part identity is PPAP Part.Part. The working checklist remains an authoring identity, with release selection deferred to inspection start. Both forms are destinations for navigation configured separately. The application Caption changes independently of the six SRIPRG and four SRIEVP system names and their external relationships.",
+      "instructions": [
+        {
+          "path": "scope",
+          "requiredChange": "Provide scoped setup for expected parts and accountable people before delivery.",
+          "mechanism": "Program and event-part fields plus two internal views and server validations."
+        },
+        {
+          "path": "configurationRows.0",
+          "requiredChange": "Retain the unique calling context of each program as a mandatory read-only PPAP reference.",
+          "mechanism": "Pilot Part Program.PPAP many-to-one relationship with inverse disabled."
+        },
+        {
+          "path": "configurationRows.1",
+          "requiredChange": "Save the original launch identity so an acknowledgement can be recovered.",
+          "mechanism": "Required immutable unique 255-character Launch Token set by the launch operation."
+        },
+        {
+          "path": "configurationRows.2",
+          "requiredChange": "Name an eligible engineer, including explicit delegation, and retain accountability history.",
+          "mechanism": "Mandatory Employee relationship, PPAP.Project Owner default, selection and audit."
+        },
+        {
+          "path": "configurationRows.3",
+          "requiredChange": "Require an internal inspection team whose current membership is checked at action time.",
+          "mechanism": "Required single Employee Group relationship without a default or reverse relationship."
+        },
+        {
+          "path": "configurationRows.4",
+          "requiredChange": "Address receiving work to the current eligible lead and preserve controlled delegations.",
+          "mechanism": "Required Employee reference filtered by the chosen Inspection Team with audited delegation."
+        },
+        {
+          "path": "configurationRows.5",
+          "requiredChange": "Keep a new program closed until its launch is complete and protect intake from reclassification.",
+          "mechanism": "Required Accepting Shipments? Boolean starting FALSE, controlled by open and close operations."
+        },
+        {
+          "path": "configurationRows.6",
+          "requiredChange": "Bind expected parts to the explicit PPAP-owned event association and freeze that context after use.",
+          "mechanism": "Mandatory one-target Event Context link to PPAP Pilot Program Link."
+        },
+        {
+          "path": "configurationRows.7",
+          "requiredChange": "Make a distinct included part selectable only within the matching facility, drawing and PPAP.",
+          "mechanism": "Required PPAP Part relationship and Event Context plus PPAP Part uniqueness rule."
+        },
+        {
+          "path": "configurationRows.8",
+          "requiredChange": "Preserve the selected working instructions across builds and audit eligible scope changes.",
+          "mechanism": "Required Product Management working specification relationship filtered by pilot purpose and context."
+        },
+        {
+          "path": "configurationRows.9",
+          "requiredChange": "Expose each newly selected part by default and retire it for future shipping when withdrawn.",
+          "mechanism": "Required Enabled? Boolean default TRUE, selector exclusion and retained historical links."
+        },
+        {
+          "path": "steps.0",
+          "requiredChange": "Give the engineer a program-level setup view and access to authorized working checklists.",
+          "mechanism": "Program Setup with read-only PPAP-derived values, team choices and a linked part list."
+        },
+        {
+          "path": "steps.1",
+          "requiredChange": "Group expected parts by event and show dates, release state and permitted part information.",
+          "mechanism": "Event Scope view grouped by program and PPAP Build Event with separate Operational Part link."
+        },
+        {
+          "path": "steps.2",
+          "requiredChange": "Reject incompatible or ambiguous scope and protect the interpretation of existing shipment history.",
+          "mechanism": "Server and form filters, controlled overlap selection, and retirement of used event-part rows."
+        }
+      ]
+    },
+    {
+      "id": "IMP-04",
+      "taskHash": "434054cd4b964f7e3fcb725bbb1f84cbf8cff1a91113563e03d7b7bf696203bb",
+      "renderedTaskHash": "4a2874de3a1ae003d9ca9c804c8c1e9dfef0ca8f3e896846a834161c78f47af0",
+      "checks": {
+        "standaloneInstructions": true,
+        "exactValuesIncluded": true,
+        "dependenciesDescribeOutputs": true,
+        "inputsAreLocalAndNarrow": true,
+        "acceptanceDescribesChanges": true,
+        "businessLanguageThroughout": true,
+        "technicalMeaningPreserved": true,
+        "coverageOwnershipReviewed": true
+      },
+      "evidenceReview": "Compared the launch order and receipt of the external PPAP Pilot Program Link to the launch and closure object design, the PPAP association and its launch and cutoff test cases. Corrected a circular opening condition while reading the first render. The final wording checks the live PPAP before setting the local flag and checks both for supplier actions. PPAP retains event-link creation and approval. The actual action binding, concurrency behavior, engineer fallback and in-flight cancellation policy remain explicit external inputs.",
+      "languageReview": "The rendered title, purpose, steps and checks distinguish deliberate launch, missing links, lost acknowledgement and closing supplier intake. The terms Launch Token, Enabled? and Approved At sit next to the behavior they control. The role explanation describes the consequences of simultaneous retries and a supplier using a previously opened screen.",
+      "meaningReview": "Verified NEW_MODEL and open PPAP; the acting accountable engineer, scope, drawing and facility; one program per token and allowance for deliberately separate launches; one selected pair per acknowledged event; and all-or-nothing availability of a partially set-up program. Confirmed approval stops supplier submission, replacement release and dispatch including retries, while historic and continuing SIA work remains visible. No changes to PPAP definitions are assigned.",
+      "instructions": [
+        {
+          "path": "scope",
+          "requiredChange": "Enable deliberate launch and controlled closure of supplier intake for each PPAP pilot.",
+          "mechanism": "Pilot-side launch operation, retained launch identity and Close Intake action."
+        },
+        {
+          "path": "steps.0",
+          "requiredChange": "Reject invalid or unowned launches before writing any pilot setup.",
+          "mechanism": "Launch handler checks actor, original token, NEW_MODEL, approval, facility, drawing and selected events/parts."
+        },
+        {
+          "path": "steps.1",
+          "requiredChange": "Return one program identity across repeats while allowing separate deliberate launches.",
+          "mechanism": "Create-or-resume on unique Launch Token with immutable source comparisons and closed intake."
+        },
+        {
+          "path": "steps.2",
+          "requiredChange": "Complete only missing event-part rows and expose a program after every selection is acknowledged.",
+          "mechanism": "PPAP link acknowledgements, event-part composite key, working checklist and controlled intake activation."
+        },
+        {
+          "path": "steps.3",
+          "requiredChange": "Stop new supplier obligations when the PPAP closes, even on an old draft or a replay.",
+          "mechanism": "Server-side eligibility on opening, choice, submission, replacement release, dispatch and repeat commit."
+        },
+        {
+          "path": "steps.4",
+          "requiredChange": "Give engineering an auditable closure decision for each outstanding exception.",
+          "mechanism": "Close Intake action clears the local flag and records disposition on the outstanding items."
+        }
+      ]
+    },
+    {
+      "id": "IMP-05",
+      "taskHash": "5bbbaca364d576bae3dd044a3b9912d8e8626210151c56cfdfae2146a4522018",
+      "renderedTaskHash": "a3675a3a2522cc80a763ff28348f9c9c8151f4cbbfa891a6081334ab6bee8f3c",
+      "checks": {
+        "standaloneInstructions": true,
+        "exactValuesIncluded": true,
+        "dependenciesDescribeOutputs": true,
+        "inputsAreLocalAndNarrow": true,
+        "acceptanceDescribesChanges": true,
+        "businessLanguageThroughout": true,
+        "technicalMeaningPreserved": true,
+        "coverageOwnershipReviewed": true
+      },
+      "evidenceReview": "Checked the seven Pilot Shipment settings and the five supplier-side Data Log settings against the two object tables and mixed-consignment, separate-dispatch and approval-cutoff cases. The unique identities for creating a header and returning to a replacement line remain separate. The field declarations can be drafted without completed portal rights. Submitted By, supplier eligibility, packet configuration and recovery only become activatable when their listed site bindings are supplied. Counts, links and packets remain scoped within a common header.",
+      "languageReview": "Read the delivery, role, fields, form and tests as one supplier-facing assignment. The four editable logistics controls are named individually and located above Data Logs. The submitted state, receiver handoff and mixed-team test explain when the lead sees the declaration. The instructions explain stored identities through a repeated creation, dispatch or submission rather than leaving the reason for a token implicit.",
+      "meaningReview": "Compared seven SHP and five LOG names and settings, the choice of a current authorized facility/depot, active-only methods for new choices, nonunique trimmed tracking, line-level packet, mandatory positive whole units at submit, immutable Event Part and conditional distinct replacement tokens. Original line uniqueness excludes replacements. The workflow moves draft lines into active Awaiting Receipt only on header submission, and sends one notice per receiving lead for the visible subset of committed lines. Earlier method and intake assignments supply the necessary selector settings.",
+      "instructions": [
+        {
+          "path": "scope",
+          "requiredChange": "Allow one entitled supplier to submit scoped declarations within a single physical consignment.",
+          "mechanism": "Shipment header, line declarations, private line documents and supplier submission flow."
+        },
+        {
+          "path": "configurationRows.0",
+          "requiredChange": "Bind the header to an authorized shipping entity and prevent entity changes after line entry.",
+          "mechanism": "Required Shipping Entity relationship to SRM Supplier Abstract with eligibility checks."
+        },
+        {
+          "path": "configurationRows.1",
+          "requiredChange": "Retain the actual authenticated supplier user who successfully submits the consignment.",
+          "mechanism": "Initially blank read-only Submitted By relationship stamped with the signed-in account."
+        },
+        {
+          "path": "configurationRows.2",
+          "requiredChange": "Recover a draft consignment issued by the same create action when its reply is lost.",
+          "mechanism": "Required unique read-only Creation Token of up to 255 characters on Pilot Shipment."
+        },
+        {
+          "path": "configurationRows.3",
+          "requiredChange": "Allow an incomplete draft but require the actual dispatch date on submission.",
+          "mechanism": "Shipment Date calendar control with a submit requirement and submitted-stage lock."
+        },
+        {
+          "path": "configurationRows.4",
+          "requiredChange": "Require an active shipping method for dispatch and retain its historical selection.",
+          "mechanism": "Shipment Method relationship filtered on Active?, conditionally mandatory on submit."
+        },
+        {
+          "path": "configurationRows.5",
+          "requiredChange": "Require a meaningful carrier or trailer reference without imposing artificial uniqueness.",
+          "mechanism": "Tracking Reference Text 255 with trimming, nonblank guard and submitted-stage lock."
+        },
+        {
+          "path": "configurationRows.6",
+          "requiredChange": "Provide supplier access to its own shipment lines while omitting withheld rows and counts.",
+          "mechanism": "Scoped Data Logs inverse grid reading Pilot Part Data Log.Shipment."
+        },
+        {
+          "path": "configurationRows.7",
+          "requiredChange": "Tie each declaration to its current consignment and prevent duplicate original lines.",
+          "mechanism": "Required Shipment reference and conditional Shipment/Event Part uniqueness for ordinary lines."
+        },
+        {
+          "path": "configurationRows.8",
+          "requiredChange": "Save the exact authorized part and event as the permanent binding of a supplier line.",
+          "mechanism": "Mandatory Event Part relationship with server-side context validation and a saved-record lock."
+        },
+        {
+          "path": "configurationRows.9",
+          "requiredChange": "Retain the supplier’s declared positive whole quantity for subsequent receiving comparisons.",
+          "mechanism": "Shipped Quantity integer restriction, submit-time requirement and post-submit lock."
+        },
+        {
+          "path": "configurationRows.10",
+          "requiredChange": "Preserve which released failure authorized the replacement, with no supplier override.",
+          "mechanism": "Read-only conditional Originating Failure relationship populated by replacement dispatch."
+        },
+        {
+          "path": "configurationRows.11",
+          "requiredChange": "Recover the particular replacement line when more than one dispatch shares a shipment.",
+          "mechanism": "Dispatch Token Text 255 with uniqueness for populated values and ordinary blank support."
+        },
+        {
+          "path": "steps.0",
+          "requiredChange": "Let the supplier save incomplete common logistics on one stable supplier-owned draft.",
+          "mechanism": "Supplier Consignment form, its four editable shipping controls and Draft responsibility."
+        },
+        {
+          "path": "steps.1",
+          "requiredChange": "Restrict each part choice and write to the same entitled PPAP, event, part and shipping entity.",
+          "mechanism": "Cascading safe-label controls and current server-side entitlement and scope checks."
+        },
+        {
+          "path": "steps.2",
+          "requiredChange": "Keep each packet, replacement identity and ordinary line distinct inside a shared shipment.",
+          "mechanism": "Private documents on the log, filtered counts/downloads and conditional line identity rules."
+        },
+        {
+          "path": "steps.3",
+          "requiredChange": "Prevent draft lines from notifying or assigning receiving leads before supplier submission.",
+          "mechanism": "Deferred line workflow start entering Awaiting Receipt for the current program lead."
+        },
+        {
+          "path": "steps.4",
+          "requiredChange": "Stop incomplete or newly ineligible declarations while letting valid contexts proceed under confirmed cutoff handling.",
+          "mechanism": "Submit Shipment validates each intended line and rechecks master eligibility immediately before commit."
+        },
+        {
+          "path": "steps.5",
+          "requiredChange": "Freeze submitted declarations, inform the right leads and recover without issuing duplicate work.",
+          "mechanism": "Submitted header termination, captured submitter, per-line receiving work and postcommit lead notices."
+        }
+      ]
+    },
+    {
+      "id": "IMP-06",
+      "taskHash": "c10e192d5d296411159afc474cba5aecae35f8dd1d256ab438d224727a52e6e2",
+      "renderedTaskHash": "a637b539fb7ac7a50016a560f812961f9e45fec91996f38b1de541c9f68eaadc",
+      "checks": {
+        "standaloneInstructions": true,
+        "exactValuesIncluded": true,
+        "dependenciesDescribeOutputs": true,
+        "inputsAreLocalAndNarrow": true,
+        "acceptanceDescribesChanges": true,
+        "businessLanguageThroughout": true,
+        "technicalMeaningPreserved": true,
+        "coverageOwnershipReviewed": true
+      },
+      "evidenceReview": "Checked the receiving half of the Data Log table, its inverse request grid, the receiving transitions and the request’s Data Log, Issue Token, part, inspector and target fields. The “10 shipped, 12 received” case still needs a separate acceptance in addition to a note. Actual count, original declaration, first target and target changes are retained. The record that arrives from shipment and the Assigned request provided by the separate schema assignment are real predecessors. Assignment pools, exceptions and recoverable record issuance remain site inputs.",
+      "languageReview": "Read the rendered assignment from the queue through receipt, excess, correction, nonreceipt, assignment and reassignment. The field rows and role explanation identify who supplies the value and why missed retries matter. Quantity examples in the checks show what the lead sees for matching, short, excess and zero receipts. The separation between issuing a request and starting physical unit work is explicit.",
+      "meaningReview": "Verified all six receiving fields and the single inverse grid, conditional mandatory data, whole nonnegative actuals, 2000-character note, active Employee links, server Date/Time with time zone, and site-calendar target. A single original request carries the operational Part from the event’s PPAP Part and the line’s inspector and target. Source Failure stays empty on a new delivery even when the line carries Originating Failure. Reassigning an open request retires the old task and keeps the initially assigned line values. The assignment does not configure shared site rights or create unit records.",
+      "instructions": [
+        {
+          "path": "scope",
+          "requiredChange": "Turn submitted line declarations into accountable and traceable receiving and assignment work.",
+          "mechanism": "Receiving Queue, Receipt form, line transitions and issued-request responsibility changes."
+        },
+        {
+          "path": "configurationRows.0",
+          "requiredChange": "Capture the actual nonnegative physical count separately from the supplier declaration.",
+          "mechanism": "Initially blank whole-number Received Quantity, required on Acknowledge Receipt."
+        },
+        {
+          "path": "configurationRows.1",
+          "requiredChange": "Explain received differences and retain the history of authorized receiving corrections.",
+          "mechanism": "Internal Receipt Note Text 2000 with discrepancy and correction validations."
+        },
+        {
+          "path": "configurationRows.2",
+          "requiredChange": "Identify the eligible person who successfully acknowledged the delivered parts.",
+          "mechanism": "Read-only Employee Received By relationship set by the acknowledgement action."
+        },
+        {
+          "path": "configurationRows.3",
+          "requiredChange": "Preserve the time the physical acknowledgement occurred using the site’s time-zone support.",
+          "mechanism": "Required-on-acknowledgement Received At Date/Time stamped from server time."
+        },
+        {
+          "path": "configurationRows.4",
+          "requiredChange": "Require a named team inspector for the positive receipt and retain the first assignee.",
+          "mechanism": "Conditionally mandatory Data Log.Inspector Employee relationship with active membership validation."
+        },
+        {
+          "path": "configurationRows.5",
+          "requiredChange": "Set the initial per-activity deadline and preserve it separately from current request revisions.",
+          "mechanism": "Data Log.Target Date in site business calendar copied into the request on issue."
+        },
+        {
+          "path": "configurationRows.6",
+          "requiredChange": "Expose the original and later reinspection requests only in authorized internal line views.",
+          "mechanism": "Read-only inverse Inspection Requests grid over the request’s Data Log relationship."
+        },
+        {
+          "path": "steps.0",
+          "requiredChange": "Show each lead the status of submitted lines that team may receive without revealing sibling contexts.",
+          "mechanism": "Scoped Receiving Queue with grouped logistics header and internal-only Receipt form."
+        },
+        {
+          "path": "steps.1",
+          "requiredChange": "Record the receiver and actual count and choose the next action by the physical outcome.",
+          "mechanism": "Acknowledge Receipt gates and the Awaiting Assignment or Receipt Reconciliation transitions."
+        },
+        {
+          "path": "steps.2",
+          "requiredChange": "Require explicit decisions for extra or absent units and retain corrected values and reasons.",
+          "mechanism": "Accept Excess, Correct Receipt and Close Nonreceipt actions, workflow history and protected prior counts."
+        },
+        {
+          "path": "steps.3",
+          "requiredChange": "Issue only eligible positive receipts with the correct source, person and target date.",
+          "mechanism": "Assign Inspection validation and field mapping to the original Inspection Request."
+        },
+        {
+          "path": "steps.4",
+          "requiredChange": "Ensure retries create a single accountable request and leave a failed issuance with the lead.",
+          "mechanism": "Original Issue Token lookup, Assigned request entry, work delivery and line termination."
+        },
+        {
+          "path": "steps.5",
+          "requiredChange": "Move open work to an eligible replacement and retain the original assignment and target.",
+          "mechanism": "Request Reassign action, task retirement, new notification and audited due-date changes."
+        }
+      ]
+    },
+    {
+      "id": "IMP-07",
+      "taskHash": "d8fe60aaae2dee023b27212628fecb8a9e12961a2762ee11b885814aa81ca0ff",
+      "renderedTaskHash": "0514b8745eca27051fdc873672ad9cd73dbeb51193ac3735b39b8021c10b9659",
+      "evidenceReview": "Reconciled the 13 request, seven unit and 12 result fields and grids with the three Object definitions, including the SRI name rule, site calendar semantics and external references with inverse disabled. The separate Data Log and Failure lists are configured by their owners. The intake field can be created before its external caller is enabled. Product Management and Safe Launch targets, decimal precision and an unanswered confirmation require supplied settings.",
+      "checks": {
+        "standaloneInstructions": true,
+        "exactValuesIncluded": true,
+        "dependenciesDescribeOutputs": true,
+        "inputsAreLocalAndNarrow": true,
+        "acceptanceDescribesChanges": true,
+        "businessLanguageThroughout": true,
+        "technicalMeaningPreserved": true,
+        "coverageOwnershipReviewed": true
+      },
+      "languageReview": "The assignment introduces the three business levels in the title and objective. Each field displays the business caption before its proposed identifier, names its user or generating action, and distinguishes a required value at completion from an empty draft. The check using 0012a makes the identifier type observable.",
+      "meaningReview": "Compared the local field defaults and conditional requirements against request, unit and result declarations. The rework failure and selected prior units supplement a pilot line. Unit Number is unique only within its request, and a released point is unique within one unit. Reviewed workload reassignment ownership in receiving, physical generation in inspection execution and inverse ownership on the failure. Only the stage identities and the field-level controls are assigned here.",
+      "instructions": [
+        {
+          "path": "scope",
+          "requiredChange": "Create the three inspection data layers and two request stages.",
+          "mechanism": "Local Object field and inverse configuration plus the Inspection Request native workflow."
+        },
+        {
+          "path": "configurationRows.0",
+          "requiredChange": "Bind the pilot shipment line at issue and preserve that origin across rework.",
+          "mechanism": "Read-only Data Log relationship used by the receiving-owned reverse list."
+        },
+        {
+          "path": "configurationRows.1",
+          "requiredChange": "Associate a newly issued sample inspection exclusively with its PPAP Element.",
+          "mechanism": "Conditional Source Element relationship with inverse disabled."
+        },
+        {
+          "path": "configurationRows.2",
+          "requiredChange": "Bind the approved Safe Launch origin only on that caller’s requests.",
+          "mechanism": "Read-only Safe Launch Context reference pending its deployed target."
+        },
+        {
+          "path": "configurationRows.3",
+          "requiredChange": "Distinguish another measurement of existing units from units in a replacement delivery.",
+          "mechanism": "Conditional Source Failure reference on the request and separate originating-failure relationship on the replacement line."
+        },
+        {
+          "path": "configurationRows.4",
+          "requiredChange": "Retain exactly the affected physical units authorized for this rework attempt.",
+          "mechanism": "Restricted many-to-many Affected Prior Units with required nonempty selection when Source Failure is present."
+        },
+        {
+          "path": "configurationRows.5",
+          "requiredChange": "Keep one issue operation distinguishable from a deliberately new rework attempt.",
+          "mechanism": "Required unique 255-character Issue Token populated by the authorized issuing action."
+        },
+        {
+          "path": "configurationRows.6",
+          "requiredChange": "Retain the canonical part identity across all three possible origins.",
+          "mechanism": "System-set Operational Part reference mapped through the event’s PPAP Part for pilot work."
+        },
+        {
+          "path": "configurationRows.7",
+          "requiredChange": "Assign one named employee and permit controlled reassignment while open.",
+          "mechanism": "Required Inspector-to-Employee reference initialized by the source assignment."
+        },
+        {
+          "path": "configurationRows.8",
+          "requiredChange": "Preserve the current target and the original assignment date evidence.",
+          "mechanism": "Required site-calendar Target Date and audited lead-only revision on open work."
+        },
+        {
+          "path": "configurationRows.9",
+          "requiredChange": "Separate physical availability, confirmed intended quantity and all-excluded zero.",
+          "mechanism": "Whole-number Requested Quantity initialized from source and locked when the start decision commits."
+        },
+        {
+          "path": "configurationRows.10",
+          "requiredChange": "Retain the reason for reducing or otherwise changing a quantity or excluding units.",
+          "mechanism": "Nullable 2,000-character Quantity Adjustment Reason, conditionally required on the named actions."
+        },
+        {
+          "path": "configurationRows.11",
+          "requiredChange": "Preserve one unambiguous released version for the inspection or its same-unit follow-up.",
+          "mechanism": "Read-only Specification Version relationship populated by Begin Inspection."
+        },
+        {
+          "path": "configurationRows.12",
+          "requiredChange": "Provide authorized navigation from a request to its physical units.",
+          "mechanism": "Units inverse grid over Unit Inspection.Request without a duplicate stored reference."
+        },
+        {
+          "path": "configurationRows.13",
+          "requiredChange": "Make every physical unit belong to its generating request.",
+          "mechanism": "Required system-set Request reference with a Units inverse."
+        },
+        {
+          "path": "configurationRows.14",
+          "requiredChange": "Identify each unit in a request using its persistent positive ordinal.",
+          "mechanism": "Required whole Unit Number starting at one, unique with Request."
+        },
+        {
+          "path": "configurationRows.15",
+          "requiredChange": "Keep each remeasured unit tied to one affected physical predecessor.",
+          "mechanism": "Conditional read-only self-reference Prior Unit restricted to the same failure, line and part."
+        },
+        {
+          "path": "configurationRows.16",
+          "requiredChange": "Record unit observations and obtain a note for a flagged unit.",
+          "mechanism": "4,000-character Condition Notes with conditional completion requirement and audit."
+        },
+        {
+          "path": "configurationRows.17",
+          "requiredChange": "Separate an informational note from an adverse condition requiring disposition.",
+          "mechanism": "Required false-by-default Condition Issue? flag editable by the assigned inspector."
+        },
+        {
+          "path": "configurationRows.18",
+          "requiredChange": "Resolve a flagged unit condition to a compatible failure and preserve an existing linked issue.",
+          "mechanism": "Conditional Condition Failure relationship filtered to the same shipment line and context."
+        },
+        {
+          "path": "configurationRows.19",
+          "requiredChange": "Show a unit’s point records without storing another copy.",
+          "mechanism": "Attribute Results reverse grid over Attribute Result.Unit."
+        },
+        {
+          "path": "configurationRows.20",
+          "requiredChange": "Tie every generated result to the exact physical unit.",
+          "mechanism": "Required one-unit reference on Attribute Result supplying the inverse child list."
+        },
+        {
+          "path": "configurationRows.21",
+          "requiredChange": "Identify the applicable immutable point once for each measured unit.",
+          "mechanism": "Released Attribute reference paired with Unit and fixed to the request’s specification."
+        },
+        {
+          "path": "configurationRows.22",
+          "requiredChange": "Preserve the difference between an unanswered confirmation and an explicit No.",
+          "mechanism": "Nullable Confirmation Boolean, with the supplied versioned option representation when required."
+        },
+        {
+          "path": "configurationRows.23",
+          "requiredChange": "Retain fractional numeric answers and their precision on both pass and fail.",
+          "mechanism": "Nullable Measurement decimal sized to the released definition."
+        },
+        {
+          "path": "configurationRows.24",
+          "requiredChange": "Store the business date for a date-only point.",
+          "mechanism": "Date Answer field in the site calendar, initially empty."
+        },
+        {
+          "path": "configurationRows.25",
+          "requiredChange": "Retain the entered local time of day with the published precision.",
+          "mechanism": "Native Time Answer field with HH:mm display or seconds when prescribed."
+        },
+        {
+          "path": "configurationRows.26",
+          "requiredChange": "Capture a narrative response and reject an empty final answer.",
+          "mechanism": "Text Answer field capped at 4,000 characters and conditionally required."
+        },
+        {
+          "path": "configurationRows.27",
+          "requiredChange": "Keep case and leading zeroes in serial or identifier responses.",
+          "mechanism": "Identifier Answer text field capped at 255 characters."
+        },
+        {
+          "path": "configurationRows.28",
+          "requiredChange": "Persist the actual released choice and keep earlier selections readable after retirement.",
+          "mechanism": "Selected Option reference filtered to the point’s immutable published option set."
+        },
+        {
+          "path": "configurationRows.29",
+          "requiredChange": "Keep unassessed work distinguishable from true passes and true failures.",
+          "mechanism": "Read-only Assessed? Boolean, FALSE until both response and evaluation are saved."
+        },
+        {
+          "path": "configurationRows.30",
+          "requiredChange": "Persist the evaluated outcome and interpret it only after assessment.",
+          "mechanism": "Required read-only Passed? Boolean saved with the answer and gated by Assessed?."
+        },
+        {
+          "path": "configurationRows.31",
+          "requiredChange": "Connect assessed adverse points to a compatible failure while excluding passing or unanswered points.",
+          "mechanism": "Conditional Failure reference, read by the failure-owned Failed Results grid."
+        },
+        {
+          "path": "steps.0",
+          "requiredChange": "Provide the two native working stages and current responsibility.",
+          "mechanism": "Inspection Request workflow initializes Assigned with Inspector responsible and defines In Inspection."
+        },
+        {
+          "path": "steps.1",
+          "requiredChange": "Enforce exactly one primary source while retaining the additional rework authorization.",
+          "mechanism": "Conditional requiredness and editability across the three origin references, Source Failure, Issue Token and Operational Part."
+        },
+        {
+          "path": "steps.2",
+          "requiredChange": "Keep only the applicable answer field available for entry and preserve source and evaluated data.",
+          "mechanism": "Field editor and visibility rules on the seven typed fields and read-only result and source fields."
+        }
+      ]
+    },
+    {
+      "id": "IMP-08",
+      "taskHash": "6366f381aaabbcaa737d9426d5a5c391d4ee841645a8ad8bb7adcc530fbacba0",
+      "renderedTaskHash": "18885ad511f9408cb6c4a1fd7a4ac7e2ad74fe7ed17d1723e1199be38abaf43b",
+      "evidenceReview": "Checked the start, exclusion and completion actions against Inspection Request, unit keys and failure links. The request starts with no units, pins a single valid release at Begin Inspection, and may finish with a linked open failure. The external approver for zero units, guarded concurrent generation and file immutability remain supplied inputs. Compared the receipt, answer-saving and failure field owners to the predecessor descriptions.",
+      "checks": {
+        "standaloneInstructions": true,
+        "exactValuesIncluded": true,
+        "dependenciesDescribeOutputs": true,
+        "inputsAreLocalAndNarrow": true,
+        "acceptanceDescribesChanges": true,
+        "businessLanguageThroughout": true,
+        "technicalMeaningPreserved": true,
+        "coverageOwnershipReviewed": true
+      },
+      "languageReview": "The three actions are named in their actual working stages. Received quantity and zero exclusions are expressed in units, and the 12 shipped, 10 received, one excluded example distinguishes nine physical units from 27 point Records. The failure and retry instructions state what the inspector will see on reopening the request.",
+      "meaningReview": "Reconciled the release selection and blocking conditions, nonoverlapping starts, stable-key retry, deterministic prior-unit mapping and pre-transition completeness rule. Rework retains the original published version. The positive receipt ceiling applies to pilot while optional callers provide their own quantity. Reviewed the terminal Excluded versus Completed outcomes, all-pass closure and frozen files.",
+      "instructions": [
+        {
+          "path": "scope",
+          "requiredChange": "Implement physical unit generation, exclusion and complete-result locking as controlled request decisions.",
+          "mechanism": "Three named Inspection Request workflow actions, backed by point creation and result protection."
+        },
+        {
+          "path": "configurationRows.0",
+          "requiredChange": "Keep an assigned inspection unavailable until the inspector’s full work set is ready.",
+          "mechanism": "Restricted Begin Inspection transition from Assigned with a preserved start identity and version."
+        },
+        {
+          "path": "configurationRows.1",
+          "requiredChange": "Record a positive receipt whose units are all formally excluded and create no work.",
+          "mechanism": "Lead-approved Record All Units Excluded terminal branch, with quantity, reason and decision recorded in action history."
+        },
+        {
+          "path": "configurationRows.2",
+          "requiredChange": "Allow fully documented all-pass or linked-failure work to finish.",
+          "mechanism": "Complete Inspection transition from In Inspection to Completed after point and adverse-condition checks."
+        },
+        {
+          "path": "steps.0",
+          "requiredChange": "Determine the allowed quantity for pilot, other callers and rework before any units are made.",
+          "mechanism": "Begin Inspection server guard on current source, actor, count, receipt and required adjustment explanation."
+        },
+        {
+          "path": "steps.1",
+          "requiredChange": "Use exactly one released purpose-specific checklist containing complete and unambiguous applicable points.",
+          "mechanism": "Begin Inspection release resolver and point-selection validation, using the original pinned release for rework."
+        },
+        {
+          "path": "steps.2",
+          "requiredChange": "Generate one numbered unit per confirmed unit and one result per applicable point.",
+          "mechanism": "Request reservation, composite uniqueness constraints, ordered Prior Unit mapping and create-only-missing operations."
+        },
+        {
+          "path": "steps.3",
+          "requiredChange": "Resume an interrupted generation even if a newer specification publishes.",
+          "mechanism": "Same-token recovery against fixed version and keys, plus a count-and-key readiness check before the In Inspection transition."
+        },
+        {
+          "path": "steps.4",
+          "requiredChange": "Stop completion if any applicable response or required matching failure is missing.",
+          "mechanism": "Whole-request Complete Inspection validation across each unit, assessment, adverse-condition note and linked failure."
+        },
+        {
+          "path": "steps.5",
+          "requiredChange": "Freeze a single repeatable result and retain the engineer’s responsibility for reinspection verification.",
+          "mechanism": "Completion action locks covered Records, references and files, records the terminal outcome, and notifies the program engineer on a linked reinspection."
+        }
+      ]
+    },
+    {
+      "id": "IMP-09",
+      "taskHash": "bac20a34378973b5f64aa7acfc85002193b00d542490e2c9da44734cc4f772e2",
+      "renderedTaskHash": "234e1b38c01dbb984ff3fe3a55e95537e7f0c0608e961a6f2d3323127c1cd048",
+      "evidenceReview": "Compared both views with the connected-device and representative-volume cases and verified all seven response types against Attribute Result. Native support for an unanswered Boolean, fractional scale, local time, conflict reporting, file protection, point choices and editor performance remain open inputs. The inbox and start counts consume IMP-05 and IMP-06; the existing field and stage definitions come from IMP-07.",
+      "checks": {
+        "standaloneInstructions": true,
+        "exactValuesIncluded": true,
+        "dependenciesDescribeOutputs": true,
+        "inputsAreLocalAndNarrow": true,
+        "acceptanceDescribesChanges": true,
+        "businessLanguageThroughout": true,
+        "technicalMeaningPreserved": true,
+        "coverageOwnershipReviewed": true
+      },
+      "languageReview": "The title names both ways the inspector can work. Forms and save rules describe what shows next to the unit and what is stored. The sample bounds, explicit No and 0012 make deterministic evaluation and type choices understandable without the references. Each waiting item explains a specific visual or saving setting.",
+      "meaningReview": "Both layouts operate on the same stored point. Reviewed seven input controls, the single applicable field, proposed inclusive bounds, deterministic and explicit judgment modes, draft reset flags and stale-write handling. A bad measurement persists as a failure without opening a failure case. File and Record authorization apply at preview and upload, with external editor and network capability required for connected use.",
+      "instructions": [
+        {
+          "path": "scope",
+          "requiredChange": "Give the inspector two connected views of one stored result with one assessment behavior.",
+          "mechanism": "Assigned Work, Inspection Entry, Unit Detail and Point Entry use a common Save Answer operation."
+        },
+        {
+          "path": "configurationRows.0",
+          "requiredChange": "Show each inspector only current open assignments and the receipt basis for start.",
+          "mechanism": "Assigned Work inbox filtering and due-date/event sorting, linked to the request’s Inspection Entry screen."
+        },
+        {
+          "path": "configurationRows.1",
+          "requiredChange": "Show one physical unit with its evidence, point instructions and condition findings.",
+          "mechanism": "Unit Detail header, point grid, private photos and conditional unit-level fields."
+        },
+        {
+          "path": "configurationRows.2",
+          "requiredChange": "Let one released point be entered across numbered units on desktop or phone.",
+          "mechanism": "Attribute-grouped view of the existing result rows with stable identities, persistent unit labels and configurable paging starting at 25."
+        },
+        {
+          "path": "configurationRows.3",
+          "requiredChange": "Give each released type exactly one suitable editor with read-only acceptance guidance.",
+          "mechanism": "Point Entry type mapping and published-instruction, limit, target, unit and evidence displays."
+        },
+        {
+          "path": "steps.0",
+          "requiredChange": "Accept only a correctly typed edit on the current inspector’s eligible, fully prepared request.",
+          "mechanism": "Shared server-side Save Answer validates scope, stage, version, current revision and unit/point identity."
+        },
+        {
+          "path": "steps.1",
+          "requiredChange": "Preserve unanswered state, serial formatting, device-local input values and authored numeric scale.",
+          "mechanism": "Nullable confirmation or released-option fallback, native calendar/time controls, decimal storage and false-by-default assessment flags."
+        },
+        {
+          "path": "steps.2",
+          "requiredChange": "Assess answers automatically only where the released definition supplies criteria.",
+          "mechanism": "Bounded numeric evaluation against available inclusive limits and published confirmation/option outcomes."
+        },
+        {
+          "path": "steps.3",
+          "requiredChange": "Require an explicit human decision where there is no deterministic acceptance rule.",
+          "mechanism": "Record Pass and Record Fail commands with a single save of raw answer and assessment flags, cleared when the answer changes."
+        },
+        {
+          "path": "steps.4",
+          "requiredChange": "Preserve prior linked findings and the last successful save when edits conflict or fail.",
+          "mechanism": "Protected amendment guard, revision comparison, server-acknowledged feedback and refresh of the existing result."
+        },
+        {
+          "path": "steps.5",
+          "requiredChange": "Keep internal evidence and editable pages usable on authorized connected devices.",
+          "mechanism": "Protected preview/download/upload on unit and point private files, keyboard/touch paging and server success acknowledgement."
+        }
+      ]
+    },
+    {
+      "id": "IMP-10",
+      "taskHash": "32ffa29fbee880385cde6ca97d459f46998cd3ba93d0dda0bce2718527405256",
+      "renderedTaskHash": "b0d57e27c4a3c4f13132b7e2c1ea67ae9e52db05b7c03081468565c4145542e6",
+      "evidenceReview": "Compared each failure field and inverse grid with the 12 + 1 inventory in the Object definition. Checked the internal and external view descriptions and the actor/form columns for all seven actions against the three stage definitions and two termination labels. The available packages do not establish the SRM contact identity, effective recipient grants or how private response files are secured in this tenant.",
+      "languageReview": "Read the assignment with source links removed. Its first paragraph explains one condition on one line, each field is identified by its caption and proposed system name, and the stage rows identify who receives which form. The result checks distinguish a failed point from an adverse unit and identify what an external form may show. The field text now distinguishes the engineer’s View from stage-limited Edit.",
+      "meaningReview": "Confirmed six narrative Text fields of 4,000 characters plus Internal Finding as the seventh Text field, two required FALSE-default depth flags, three many-to-one fields with reverse lists disabled, and the inverse of the earlier Attribute Result.Failure field. Supplier Response is both a field and a stage/form with distinct labels in this assignment. Internal Failure Review shows condition units via their existing pointer. This task defines fields, views and stage identities. It leaves case actions and site grants to their distinct owners.",
+      "checks": {
+        "standaloneInstructions": true,
+        "exactValuesIncluded": true,
+        "dependenciesDescribeOutputs": true,
+        "inputsAreLocalAndNarrow": true,
+        "acceptanceDescribesChanges": true,
+        "businessLanguageThroughout": true,
+        "technicalMeaningPreserved": true,
+        "coverageOwnershipReviewed": true
+      },
+      "instructions": [
+        {
+          "path": "scope",
+          "requiredChange": "Provide a case form for each audience and define the whole stage structure used by the case actions.",
+          "mechanism": "Pilot Inspection Failure Object, two working views and workflow stages"
+        },
+        {
+          "path": "configurationRows.0",
+          "requiredChange": "Give every case one immutable pilot-line source copied when the case opens.",
+          "mechanism": "Required SRIFLRDataLog relationship populated from Unit Inspection.Request.Data Log"
+        },
+        {
+          "path": "configurationRows.1",
+          "requiredChange": "Require an internal description when an eligible inspector or engineer first records a condition.",
+          "mechanism": "SRIFLRInternalFinding required 4,000-character Text control"
+        },
+        {
+          "path": "configurationRows.2",
+          "requiredChange": "Show the individually linked failed points without storing another association.",
+          "mechanism": "SRIFLRFailedResults read-only inverse of Attribute Result.Failure"
+        },
+        {
+          "path": "configurationRows.3",
+          "requiredChange": "Capture the responsible engineer’s reasons and protect them throughout and after review.",
+          "mechanism": "SRIFLRReviewNotes stage-limited Text and independent View requirement"
+        },
+        {
+          "path": "configurationRows.4",
+          "requiredChange": "Retain the governed disposition for a valid finding and permit documented invalidity without a selection.",
+          "mechanism": "SRIFLRDisposition filtered single selection from Pilot Disposition"
+        },
+        {
+          "path": "configurationRows.5",
+          "requiredChange": "Preserve the exact wording the engineer issued to a supplier for each round.",
+          "mechanism": "SRIFLRReleasedDescription required on release with frozen round value and internal audit"
+        },
+        {
+          "path": "configurationRows.6",
+          "requiredChange": "Attach the eligible SRM contact to the release for the case’s own shipping entity.",
+          "mechanism": "SRIFLRSupplierRecipient restricted relationship and release-time eligibility validation"
+        },
+        {
+          "path": "configurationRows.7",
+          "requiredChange": "Let the engineer independently require root cause for the issued round.",
+          "mechanism": "SRIFLRRootCauseRequired required Yes/No, default FALSE"
+        },
+        {
+          "path": "configurationRows.8",
+          "requiredChange": "Let the engineer independently require corrective action for the issued round.",
+          "mechanism": "SRIFLRCorrectiveActionRequired required Yes/No, default FALSE"
+        },
+        {
+          "path": "configurationRows.9",
+          "requiredChange": "Collect the current authorized recipient’s answer and preserve each submitted response.",
+          "mechanism": "SRIFLRSupplierResponse conditional Text with stage-limited Edit"
+        },
+        {
+          "path": "configurationRows.10",
+          "requiredChange": "Require the supplier’s root cause only when requested and preserve earlier answers during later rounds.",
+          "mechanism": "SRIFLRRootCause controlled by Root Cause Required? and Supplier Response stage"
+        },
+        {
+          "path": "configurationRows.11",
+          "requiredChange": "Require the supplier’s corrective action only for a released round requesting it.",
+          "mechanism": "SRIFLRCorrectiveAction controlled by Corrective Action Required? and Supplier Response stage"
+        },
+        {
+          "path": "configurationRows.12",
+          "requiredChange": "Require the verification basis from the responsible engineer on verified closure.",
+          "mechanism": "SRIFLRVerificationNotes private Text, edited in Verification"
+        },
+        {
+          "path": "configurationRows.13",
+          "requiredChange": "Present engineers and inspectors with the permitted initial evidence, related units and current work.",
+          "mechanism": "Internal Failure Review with separate filtered unit view using Condition Failure"
+        },
+        {
+          "path": "configurationRows.14",
+          "requiredChange": "Restrict the response layout to approved external instructions, answers and evidence.",
+          "mechanism": "Supplier Response working form and cleared private-document section"
+        },
+        {
+          "path": "configurationRows.15",
+          "requiredChange": "Start the case on the responsible engineer’s internal form.",
+          "mechanism": "Engineering Review initial stage with a program-based responsible person"
+        },
+        {
+          "path": "configurationRows.16",
+          "requiredChange": "Route the response round to the currently eligible released contact.",
+          "mechanism": "Supplier Response stage bound to Supplier Recipient and the supplier form"
+        },
+        {
+          "path": "configurationRows.17",
+          "requiredChange": "Return the case to the engineer with linked confirmation work available.",
+          "mechanism": "Verification stage bound to the internal form and responsible program engineer"
+        },
+        {
+          "path": "configurationRows.18",
+          "requiredChange": "Show a distinct termination for cases that can be decided during internal review.",
+          "mechanism": "Closed Internally workflow outcome"
+        },
+        {
+          "path": "configurationRows.19",
+          "requiredChange": "Show completion after the engineer verifies the selected material outcome.",
+          "mechanism": "Closed terminal workflow outcome"
+        },
+        {
+          "path": "steps.0",
+          "requiredChange": "Install the field settings and stable source relationship used by case opening and later actions.",
+          "mechanism": "Pilot Inspection Failure fields and inverse-grid configuration"
+        },
+        {
+          "path": "steps.1",
+          "requiredChange": "Support adverse unit conditions without requiring a failed point to exist.",
+          "mechanism": "Two views and a separate list filtered through Unit Inspection.Condition Failure"
+        },
+        {
+          "path": "steps.2",
+          "requiredChange": "Bind each stage to its correct assignee and hold supplier entry until access is effective.",
+          "mechanism": "Failure stage routing, form assignment and supplier entry availability"
+        }
+      ]
+    },
+    {
+      "id": "IMP-11",
+      "taskHash": "a13ac9942e23fe867eea7d48e13f6efcc6201fdbeee28eedd6c65ebaafc5ec9e",
+      "renderedTaskHash": "41f711892e815d0e9ebf4740f84f753b742891d72d387e47e8e780c3db61b2bc",
+      "evidenceReview": "Traced Open or Link Failure from the two source fields through engineer assignment, then checked both Engineering Review actions against the approved failure workflow and the approval-cutoff and supplier-access scenarios. An adverse unit has its own condition link. Engineering can close invalid or justified use-as-is internally, while the source offers a separately controlled supplier release. Site-supported recovery, final correction rules, fallback authority and effective release controls remain inputs.",
+      "languageReview": "Read the steps without references. The inspector chooses the matching observations and the engineer sees when each decision is allowed. The eight-occurrence example, incompatible facility, unassigned engineer and ineligible recipient illustrate distinct outcomes. The recovery instructions describe filling missing source links and sending a message after the case becomes accessible.",
+      "meaningReview": "Both point flags must establish an assessed fail. A unit requires an adverse condition and notes. All links must share the same line, part, facility, PPAP and event. Grouping does not amend measurements; one stable operation identity drives recovery. The case and stage schema are prerequisites, as are the existing point/unit forms. The release action checks current eligibility and PPAP cutoff, establishes scoped access, then sends the notice. Supplier response processing belongs to the next assignment.",
+      "checks": {
+        "standaloneInstructions": true,
+        "exactValuesIncluded": true,
+        "dependenciesDescribeOutputs": true,
+        "inputsAreLocalAndNarrow": true,
+        "acceptanceDescribesChanges": true,
+        "businessLanguageThroughout": true,
+        "technicalMeaningPreserved": true,
+        "coverageOwnershipReviewed": true
+      },
+      "instructions": [
+        {
+          "path": "scope",
+          "requiredChange": "Group occurrences of the same condition, route them to the engineer and provide two controlled review decisions.",
+          "mechanism": "Open or Link Failure, initial engineer routing, Close Internally and Release to Supplier"
+        },
+        {
+          "path": "configurationRows.0",
+          "requiredChange": "Give authorized internal staff an explicit choice to group selected observations in a specific case.",
+          "mechanism": "Open or Link Failure on the point and unit forms"
+        },
+        {
+          "path": "configurationRows.1",
+          "requiredChange": "Reject selections with incompatible scope, an ineligible finding or an already conflicting link.",
+          "mechanism": "Grouping action condition on source identity, assessment and adverse-unit status"
+        },
+        {
+          "path": "configurationRows.2",
+          "requiredChange": "Complete missing links after interruptions without duplicating a case or clearing an existing link.",
+          "mechanism": "Stable grouping-action identity and source-link reconciliation"
+        },
+        {
+          "path": "configurationRows.3",
+          "requiredChange": "Route a complete group to its assigned engineer or controlled internal exception path.",
+          "mechanism": "Program-based Engineering Review assignment after grouping commits"
+        },
+        {
+          "path": "configurationRows.4",
+          "requiredChange": "Allow a documented invalid or permitted use-as-is decision to terminate the case internally.",
+          "mechanism": "Close Internally validation and Closed Internally transition"
+        },
+        {
+          "path": "configurationRows.5",
+          "requiredChange": "Require valid disposition, release text, response requirements and a currently authorized contact before disclosure.",
+          "mechanism": "Release to Supplier validation and Supplier Response transition"
+        },
+        {
+          "path": "configurationRows.6",
+          "requiredChange": "Notify the named contact after release without exposing the internal case in a message.",
+          "mechanism": "Release-specific native notice with authenticated link and delivery recovery"
+        },
+        {
+          "path": "steps.0",
+          "requiredChange": "Accept only assessed failed points or documented adverse units that the acting user may access.",
+          "mechanism": "Selection validation and explicit existing-case or new-case choice"
+        },
+        {
+          "path": "steps.1",
+          "requiredChange": "Apply all intended case links before claiming success, preserving previously saved observations.",
+          "mechanism": "Case and occurrence save, replay check and post-save assignment"
+        },
+        {
+          "path": "steps.2",
+          "requiredChange": "Route a condition needing physical verification to the appropriate rework or replacement path.",
+          "mechanism": "Close Internally disposition and material-verification rule"
+        },
+        {
+          "path": "steps.3",
+          "requiredChange": "Prevent a new external obligation after PPAP approval or when the named contact loses scope.",
+          "mechanism": "Release-time approval, shipping-entity, role, classification and account checks"
+        },
+        {
+          "path": "steps.4",
+          "requiredChange": "Limit the issued content to the approved round and send a notice only for a committed release.",
+          "mechanism": "Frozen round values, narrow release access and post-save notification"
+        }
+      ]
+    },
+    {
+      "id": "IMP-12",
+      "taskHash": "9de26cfdd86f8014857638525dd12e02d72466250f555400b5ab5fefa5bab3df",
+      "renderedTaskHash": "58a494bc6538ef6caf3f9731304f18b58c4aa49b3ca1d8d174b4e5c3d2608654",
+      "evidenceReview": "Compared Submit Response and Return for Clarification against the failure workflow, replacement line and physical consignment fields, then traced the two-line lost acknowledgement example and the PPAP approval cutoff. The design supplies separate header and dispatch identities and permits multiple cases on one physical shipment. Site recovery methods, split-return policy, duplicate-credit allocation and current supplier file controls have not been verified.",
+      "languageReview": "Read the complete assignment with traceability hidden. The steps distinguish a shipment header from its lines, make explicit what returning the draft lets the supplier do, and explain why identical tracking references cannot identify a replacement. The checks separate a new delivery, a resubmission after a lost acknowledgement and an engineer’s clarification request.",
+      "meaningReview": "Both conditional answers use the frozen released requirements. A replacement may open or reuse an eligible draft under the same entity and physical dispatch. The line copies the affected Event Part and exact Originating Failure, and repeated calls find it by Dispatch Token while header creation can recover via Creation Token. Approving the PPAP stops a new obligation, including on a retry. The response is frozen before returning to Verification, and any additional dispatch from clarification needs a fresh authorization. Normal shipment submission stays with its existing owner.",
+      "checks": {
+        "standaloneInstructions": true,
+        "exactValuesIncluded": true,
+        "dependenciesDescribeOutputs": true,
+        "inputsAreLocalAndNarrow": true,
+        "acceptanceDescribesChanges": true,
+        "businessLanguageThroughout": true,
+        "technicalMeaningPreserved": true,
+        "coverageOwnershipReviewed": true
+      },
+      "instructions": [
+        {
+          "path": "scope",
+          "requiredChange": "Accept and clarify released responses and issue resupply in a consignment tied to the original failure.",
+          "mechanism": "Submit Response, controlled dispatch creation and Return for Clarification"
+        },
+        {
+          "path": "configurationRows.0",
+          "requiredChange": "Require the response and each demanded detail from the current entitled release recipient.",
+          "mechanism": "Submit Response validation of current scope, field allowlist and frozen requirements"
+        },
+        {
+          "path": "configurationRows.1",
+          "requiredChange": "Collect enough information for the engineer to identify affected physical units without publishing inspection data.",
+          "mechanism": "Supplier REWORK response on the cleared case form"
+        },
+        {
+          "path": "configurationRows.2",
+          "requiredChange": "Require a valid physical dispatch identity, source scope and open intake for each new replacement obligation.",
+          "mechanism": "REPLACEMENT authorization and PPAP.Approved At recheck"
+        },
+        {
+          "path": "configurationRows.3",
+          "requiredChange": "Let a supplier initiate a fresh consignment or reuse an eligible draft for the same physical dispatch.",
+          "mechanism": "Eligible draft selector and Pilot Shipment.Creation Token"
+        },
+        {
+          "path": "configurationRows.4",
+          "requiredChange": "Tie each replacement line to its affected failure, original Event Part and unique authorization.",
+          "mechanism": "Pilot Part Data Log field population and Dispatch Token"
+        },
+        {
+          "path": "configurationRows.5",
+          "requiredChange": "Count a shared set of physical replacement units only once pending the allocation decision.",
+          "mechanism": "Primary-dispatch quantity assignment and secondary-case verification reference"
+        },
+        {
+          "path": "configurationRows.6",
+          "requiredChange": "Freeze the submitted round and route it to the engineer when the action has completed successfully.",
+          "mechanism": "Verification transition, temporary Edit withdrawal and post-save notice"
+        },
+        {
+          "path": "configurationRows.7",
+          "requiredChange": "Reopen the same case for clarified external feedback and preserve all previously issued answers.",
+          "mechanism": "Return for Clarification from Verification with scoped notification"
+        },
+        {
+          "path": "steps.0",
+          "requiredChange": "Block incomplete response depth or incompatible source scope before any cross-Record work is created.",
+          "mechanism": "Submit Response entry conditions and disposition-specific branching"
+        },
+        {
+          "path": "steps.1",
+          "requiredChange": "Recover a saved dispatch before creating records, rejecting a token with mismatched context.",
+          "mechanism": "Dispatch Token lookup with exact failure, event, entity and header reconciliation"
+        },
+        {
+          "path": "steps.2",
+          "requiredChange": "Place each distinct dispatch on its authorized header once, even when saves overlap.",
+          "mechanism": "Draft creation or selection, Creation Token and per-line Dispatch Token"
+        },
+        {
+          "path": "steps.3",
+          "requiredChange": "Expose the returned draft and enter verification only after confirming all required saved work.",
+          "mechanism": "Response reconciliation, stage edit withdrawal and engineer notification recovery"
+        },
+        {
+          "path": "steps.4",
+          "requiredChange": "Keep a clarification from generating a second dispatch for a previously authorized operation.",
+          "mechanism": "Return action with retained round, current eligibility and distinct additional-dispatch authorization"
+        }
+      ]
+    },
+    {
+      "id": "IMP-13",
+      "taskHash": "867609d3daab15a12a8fa9a2f77f8aa806becdfc31510642ba71300e88855b20",
+      "renderedTaskHash": "ea8ddb007e0cb375764cc0c2f6d16f6c00a556fb4965e26c954043c66f0b5c23",
+      "evidenceReview": "Compared both rework actions, the request field defaults, the separate Begin Inspection point and the two closure paths against the same-unit rework and replacement scenario. Verified that the target NCR design leaves PILOT_FAILURE inactive and places Source Pilot Failure on the NCR side. The reinspection save and recovery mechanism, SIA authority and any NCR interface activation remain supplied conditions.",
+      "languageReview": "Read the rendered task without the references. It names the two actions, shows which one advances the case and explains why one physical unit may have a fresh measurement. Its examples distinguish an assigned reinspection, a completed reinspection and a newly received replacement. The optional NCR paragraph assigns a concrete Pilot-side action and names the external owner.",
+      "meaningReview": "An authorized rework attempt issues one Assigned request with the same log, Source Failure, frozen selected units, original-version requirement, inspector and date. New unit rows and Prior Unit are populated only at Begin. Replacement closure instead waits for the replacement shipment, acknowledged receipt, completed fresh inspection and resolution of new findings. Original evidence survives both paths. No NCR-owned field, issue type, case workflow or automatic case creation is assigned to Pilot.",
+      "checks": {
+        "standaloneInstructions": true,
+        "exactValuesIncluded": true,
+        "dependenciesDescribeOutputs": true,
+        "inputsAreLocalAndNarrow": true,
+        "acceptanceDescribesChanges": true,
+        "businessLanguageThroughout": true,
+        "technicalMeaningPreserved": true,
+        "coverageOwnershipReviewed": true
+      },
+      "instructions": [
+        {
+          "path": "scope",
+          "requiredChange": "Authorize traceable reinspection and close only a verified disposition, with a separately gated NCR entry.",
+          "mechanism": "Engineer workflow actions for rework, disposition verification and external NCR entry"
+        },
+        {
+          "path": "configurationRows.0",
+          "requiredChange": "Send internal rework for qualified reinspection and move the case to Verification without supplier release.",
+          "mechanism": "Engineering Review action Authorize Internal Rework"
+        },
+        {
+          "path": "configurationRows.1",
+          "requiredChange": "Issue another authorized same-unit reinspection from Verification without advancing that stage.",
+          "mechanism": "Issue Reinspection action restricted to the program engineer and REWORK disposition"
+        },
+        {
+          "path": "configurationRows.2",
+          "requiredChange": "Store one assigned request with an immutable set of affected physical units for each approved attempt.",
+          "mechanism": "Inspection Request.Issue Token plus Source Failure, Affected Prior Units and assignment fields"
+        },
+        {
+          "path": "configurationRows.3",
+          "requiredChange": "Defer new units and answers until the inspector starts the request for the selected original units.",
+          "mechanism": "Requested Quantity proposal and same-unit handoff to Begin Inspection"
+        },
+        {
+          "path": "configurationRows.4",
+          "requiredChange": "Require an accepted completed reinspection of the selected physical units before REWORK closure.",
+          "mechanism": "Close Verified condition on the linked reinspection"
+        },
+        {
+          "path": "configurationRows.5",
+          "requiredChange": "Require the physical replacement and its completed inspection to resolve the specific condition.",
+          "mechanism": "Close Verified condition traversing the originating replacement line, receipt and new findings"
+        },
+        {
+          "path": "configurationRows.6",
+          "requiredChange": "Capture the engineer’s basis and terminate the case only after it passes the evidence conditions.",
+          "mechanism": "Close Verified action and terminal Closed outcome"
+        },
+        {
+          "path": "configurationRows.7",
+          "requiredChange": "Offer a deliberate NCR handoff only when an owner-approved receiving interface is active.",
+          "mechanism": "Optional engineer action passing the Pilot identity to NCR’s Source Pilot Failure"
+        },
+        {
+          "path": "steps.0",
+          "requiredChange": "Validate the affected unit identities, original version, program authority and inspector before issuance.",
+          "mechanism": "Rework-action selection and qualification checks"
+        },
+        {
+          "path": "steps.1",
+          "requiredChange": "Recover the same assigned request following a retry while rejecting changed scope under the same identity.",
+          "mechanism": "Inspection Request.Issue Token reconciliation and frozen source-unit selection"
+        },
+        {
+          "path": "steps.2",
+          "requiredChange": "Apply the correct stage outcome for each rework action and leave physical replacement to receipt.",
+          "mechanism": "Rework routing and the existing replacement-line assignment entry point"
+        },
+        {
+          "path": "steps.3",
+          "requiredChange": "Hold verification open until the applicable physical results, new findings and notes support closure.",
+          "mechanism": "Disposition-specific Close Verified evidence conditions and notes"
+        },
+        {
+          "path": "steps.4",
+          "requiredChange": "Permit only separately justified Pilot-source handoffs with independently authorized destinations.",
+          "mechanism": "Pilot-side NCR entry, deployed target operation and audience checks"
+        }
+      ]
+    },
+    {
+      "id": "IMP-14",
+      "taskHash": "34d03979173408178e02da1adaaa717c8c4897d206709cc4536a7d22a1ce1c3f",
+      "renderedTaskHash": "45189bb3e246f78e63430c049cfbcc71efec7e80731c99304810a816aec3415f",
+      "evidenceReview": "Checked the three typed origins, PPAP boundary and Safe Launch handover against the request definition and the PPAP link fields in §47. The two version references have 255-character limits, the PPAP-owned link records engineer acceptance, and an accepted controlled artifact is needed at submission if immutable source evidence cannot be demonstrated. The Safe Launch source, applicable policies, reader authorization and the result adapter remain external dependencies.",
+      "checks": {
+        "standaloneInstructions": true,
+        "exactValuesIncluded": true,
+        "dependenciesDescribeOutputs": true,
+        "inputsAreLocalAndNarrow": true,
+        "acceptanceDescribesChanges": true,
+        "businessLanguageThroughout": true,
+        "technicalMeaningPreserved": true,
+        "coverageOwnershipReviewed": true
+      },
+      "languageReview": "The task distinguishes an inspection originating from a PPAP sample from a pilot result that PPAP links later using separate examples. Each optional connection names the source, retained evidence and authorized reader. The deliverable describes the shared inspection and the PPAP engineer’s separate decision.",
+      "meaningReview": "Reviewed purpose-specific issuance and completion, unchanged original pilot source on later reuse, released checklist handover, version immutability including files and the controlled artifact fallback. A newly linked result cannot auto-accept PPAP evidence, and an unrelated pilot failure cannot prevent an element’s acceptance. PPAP configures its own link and Safe Launch governs its recurrence.",
+      "instructions": [
+        {
+          "path": "scope",
+          "requiredChange": "Connect optional shared callers and hand completed evidence to PPAP under the original Record permissions.",
+          "mechanism": "Pilot-side PPAP sample and Safe Launch source actions, specialist result binding and authorized history connection."
+        },
+        {
+          "path": "configurationRows.0",
+          "requiredChange": "Start a standalone sample request without a pilot shipment.",
+          "mechanism": "Authorized PPAP Element caller sets Source Element, part, inspector, date, quantity and issue token in Assigned."
+        },
+        {
+          "path": "configurationRows.1",
+          "requiredChange": "Start an independently governed Safe Launch inspection using its own checklist.",
+          "mechanism": "Safe Launch caller supplies only Safe Launch Context as primary origin plus the required assignment values."
+        },
+        {
+          "path": "configurationRows.2",
+          "requiredChange": "Supply PPAP with the exact completed result and the two bounded version references.",
+          "mechanism": "Completed Inspection Request or approved specialist adapter returns result identity and 255-character version references under guarded access."
+        },
+        {
+          "path": "configurationRows.3",
+          "requiredChange": "Carry forward authorized development history without changing a pilot’s published instructions.",
+          "mechanism": "Read-only handover of pilot history and source checklist version to the separate Safe Launch selection/copy process."
+        },
+        {
+          "path": "steps.0",
+          "requiredChange": "Reject a mismatched source or part and reuse the same optional request after a repeated issue.",
+          "mechanism": "Per-caller source/scope checks and same-token recovery for the request and associated work item."
+        },
+        {
+          "path": "steps.1",
+          "requiredChange": "Make optional origins independently available only with their approved route for failed/completed work.",
+          "mechanism": "Purpose-specific source activation and pilot-origin guard on replacement/shipments."
+        },
+        {
+          "path": "steps.2",
+          "requiredChange": "Return only eligible compatible completed evidence to the correct PPAP element.",
+          "mechanism": "Attachment and submission checks against actor, scope, frozen result and source version while preserving the original pilot source."
+        },
+        {
+          "path": "steps.3",
+          "requiredChange": "Protect the exact submitted evidence even if an external specialist result can later change.",
+          "mechanism": "Source version proof or controlled accepted artifact delivered for PPAP Evidence Snapshot.Files on submission."
+        },
+        {
+          "path": "steps.4",
+          "requiredChange": "Keep sample evidence available for a PPAP engineer’s explicit, element-specific decision.",
+          "mechanism": "Result response supplies evidence to the PPAP-owned acceptance/comment/snapshot link and excludes unrelated failure status."
+        }
+      ]
+    },
+    {
+      "id": "IMP-15",
+      "evidenceReview": "Compared all six full Group and Right names, membership descriptions and catalogue grants with the security matrix. The eight operational Objects have no blanket direct grants. The site must confirm the steward Create mask.",
+      "languageReview": "The rows can be used directly in Employee Administration. The grant names match the editor and the examples show what two representative users can and cannot open.",
+      "meaningReview": "Role membership and direct grants are distinct from guarded workflow actions and tab visibility. Existing SRM membership and the manager’s handover authority remain external.",
+      "checks": {
+        "standaloneInstructions": true,
+        "exactValuesIncluded": true,
+        "dependenciesDescribeOutputs": true,
+        "inputsAreLocalAndNarrow": true,
+        "acceptanceDescribesChanges": true,
+        "businessLanguageThroughout": true,
+        "technicalMeaningPreserved": true,
+        "coverageOwnershipReviewed": true
+      },
+      "instructions": [
+        {
+          "path": "scope",
+          "requiredChange": "Create six reusable role Rights with narrowly limited direct catalogue access.",
+          "mechanism": "Employee Administration and named Rights"
+        },
+        {
+          "path": "configurationRows.0",
+          "requiredChange": "Map authorized supplier contacts to the supplier participation Right.",
+          "mechanism": "Supplier Participant Employee Group and Right"
+        },
+        {
+          "path": "configurationRows.1",
+          "requiredChange": "Map engineers with program responsibility to their work Right.",
+          "mechanism": "Program Engineer Employee Group and Right"
+        },
+        {
+          "path": "configurationRows.2",
+          "requiredChange": "Map team leads receiving submitted lines to the receiving Right.",
+          "mechanism": "Receiving Lead Employee Group and Right"
+        },
+        {
+          "path": "configurationRows.3",
+          "requiredChange": "Map assigned inspection staff to the inspector Right.",
+          "mechanism": "Inspector Employee Group and Right"
+        },
+        {
+          "path": "configurationRows.4",
+          "requiredChange": "Map history readers to their scoped read role.",
+          "mechanism": "History Reader Employee Group and Right"
+        },
+        {
+          "path": "configurationRows.5",
+          "requiredChange": "Give reference stewards their distinct maintenance role.",
+          "mechanism": "Reference Steward Employee Group and Right"
+        },
+        {
+          "path": "configurationRows.6",
+          "requiredChange": "Remove blanket operational authority from the six Pilot Rights.",
+          "mechanism": "Direct operation matrix on eight operational Objects"
+        },
+        {
+          "path": "configurationRows.7",
+          "requiredChange": "Apply role-specific read access to methods and steward-only maintenance.",
+          "mechanism": "Pilot Shipment Method Object permissions"
+        },
+        {
+          "path": "configurationRows.8",
+          "requiredChange": "Apply the disposition read cohort and reserve maintenance for the steward.",
+          "mechanism": "Pilot Disposition Object permissions"
+        },
+        {
+          "path": "steps.0",
+          "requiredChange": "Translate business View and Edit into their named editor grants and leave destructive masks blank.",
+          "mechanism": "Rights editor on the two catalogues"
+        },
+        {
+          "path": "steps.1",
+          "requiredChange": "Keep combined memberships explicit and review their effective access before assignment.",
+          "mechanism": "Employee Administration membership and effective Right resolution"
+        }
+      ],
+      "taskHash": "28553ebba6b97d2e5f910cdaaadbcf118d2e176d5c567b66aa33158a4f1393de",
+      "renderedTaskHash": "97441342ca9cf50d44676e72b2b78b3eed37c66ffbe03e54c0152dfdc0fa532d"
+    },
+    {
+      "id": "IMP-16",
+      "evidenceReview": "Reconciled the six audience rules, same-line intersection, supervisor defaults, protected surfaces and handover behavior to the security specification. The receiving-lead review included both receipt edits on the line and controlled reassignment on an open request.",
+      "languageReview": "The assignment explains each role’s permitted work, the consequences for mixed consignments, and what to observe before and after a handover. Exact Intelex permission labels are retained where setup requires them.",
+      "meaningReview": "Conditional Record grants, field security and workflow permission combine. Two M:1 permission sources would allow a union. The attachment check follows the individual file and the reporting permission applies before any aggregation.",
+      "checks": {
+        "standaloneInstructions": true,
+        "exactValuesIncluded": true,
+        "dependenciesDescribeOutputs": true,
+        "inputsAreLocalAndNarrow": true,
+        "acceptanceDescribesChanges": true,
+        "businessLanguageThroughout": true,
+        "technicalMeaningPreserved": true,
+        "coverageOwnershipReviewed": true
+      },
+      "instructions": [
+        {
+          "path": "scope",
+          "requiredChange": "Enforce permitted access on each Record through its full lifecycle.",
+          "mechanism": "Scoped Record grants, field security and workflow actions"
+        },
+        {
+          "path": "configurationRows.0",
+          "requiredChange": "Constrain draft creation, edits, submission and later access to the entitled shipping entity.",
+          "mechanism": "Supplier-scoped Record and action grants"
+        },
+        {
+          "path": "configurationRows.1",
+          "requiredChange": "Give a released recipient a restricted response window and a narrower retained read.",
+          "mechanism": "Release-specific field and stage permissions"
+        },
+        {
+          "path": "configurationRows.2",
+          "requiredChange": "Limit an engineer’s actions to the assigned program and eligible stage.",
+          "mechanism": "Engineer responsibility and eligible-stage grants"
+        },
+        {
+          "path": "configurationRows.3",
+          "requiredChange": "Authorize receipt on the owned line and scoped reassignment of its open request while retaining issued assignment history.",
+          "mechanism": "Current-team Record, field and workflow action grants"
+        },
+        {
+          "path": "configurationRows.4",
+          "requiredChange": "Permit the current inspector to start and enter only their own open work.",
+          "mechanism": "Request assignee and stage grants"
+        },
+        {
+          "path": "configurationRows.5",
+          "requiredChange": "Give entitled readers enduring access to scoped source rows and history.",
+          "mechanism": "History Record and field View"
+        },
+        {
+          "path": "configurationRows.6",
+          "requiredChange": "Limit engineering notes, receiving details and internal downloads to the authorized audience.",
+          "mechanism": "Field tags and protected document access"
+        },
+        {
+          "path": "configurationRows.7",
+          "requiredChange": "Remove hidden line data and derived counts from common consignment views.",
+          "mechanism": "Header eligibility and independent child filters"
+        },
+        {
+          "path": "configurationRows.8",
+          "requiredChange": "Reclassify the named scope without exposing partial changes or rewriting history.",
+          "mechanism": "Audited handover, revocation and retry controls"
+        },
+        {
+          "path": "steps.0",
+          "requiredChange": "Combine the actor, entity and classification on the same Record across all access paths.",
+          "mechanism": "Scoped Record grants with independent stage permissions"
+        },
+        {
+          "path": "steps.1",
+          "requiredChange": "Enforce the same field and action restrictions on direct, bulk and notification entry points.",
+          "mechanism": "Named workflow operation and server-side field access controls"
+        },
+        {
+          "path": "steps.2",
+          "requiredChange": "Prevent the default supervisor grant from exposing confidential work after routing or reassignment.",
+          "mechanism": "Effective stage security and explicit revocation"
+        }
+      ],
+      "taskHash": "02bbd24346b2108df00ea6f12466ca431e77c6e94191b91a6b9d8ebd74d3f62c",
+      "renderedTaskHash": "4f4b4d50a1c058238dfc74295142aecf45e68ceaa98570c75b32493cecd82d29"
+    },
+    {
+      "id": "IMP-17",
+      "evidenceReview": "Checked report grains and evidence against the reporting specification, including a zero-shipment expected part, null versus zero receipt and the worked example of nine units and ninety points. The cross-Object reporting implementation remains a supplied site detail. Compared event-date changes to the PPAP scheduling contract and the authorized receiving target revision.",
+      "languageReview": "Expected parts, actual receipts, original units, assessed points and distinct cases each have an explicit counting unit. The user-facing empty messages and worked example are included in the assignment.",
+      "meaningReview": "The source rows are filtered before counts. Original demand excludes rework and replacement, and the optional purposes contribute results when their authorized connection exists. Both reporting destinations fit under the approved history menu.",
+      "checks": {
+        "standaloneInstructions": true,
+        "exactValuesIncluded": true,
+        "dependenciesDescribeOutputs": true,
+        "inputsAreLocalAndNarrow": true,
+        "acceptanceDescribesChanges": true,
+        "businessLanguageThroughout": true,
+        "technicalMeaningPreserved": true,
+        "coverageOwnershipReviewed": true
+      },
+      "instructions": [
+        {
+          "path": "scope",
+          "requiredChange": "Provide stage-appropriate readiness tracking and part-centric inspection history.",
+          "mechanism": "Event Readiness report and Part Inspection History inventory"
+        },
+        {
+          "path": "configurationRows.0",
+          "requiredChange": "Preserve expected selections with no activity and show outstanding targets affected by a changed build date.",
+          "mechanism": "Event-part base and left joins"
+        },
+        {
+          "path": "configurationRows.1",
+          "requiredChange": "Count each eligible shipment line once and distinguish unacknowledged receipt from zero.",
+          "mechanism": "Preaggregated distinct selection and receipt measures"
+        },
+        {
+          "path": "configurationRows.2",
+          "requiredChange": "Display original demand and completion with authorized exclusions and explicit empty state.",
+          "mechanism": "Line-level progress measures"
+        },
+        {
+          "path": "configurationRows.3",
+          "requiredChange": "Count each completed original unit once, including adverse unit conditions.",
+          "mechanism": "Distinct first-pass unit numerator and denominator"
+        },
+        {
+          "path": "configurationRows.4",
+          "requiredChange": "Calculate pass share only across assessed points in the selected scope.",
+          "mechanism": "Point-level pass-rate expression"
+        },
+        {
+          "path": "configurationRows.5",
+          "requiredChange": "Count failure cases independently of repeated observations and supply authorized evidence links.",
+          "mechanism": "Distinct failure identifier grouping and drilldown"
+        },
+        {
+          "path": "configurationRows.6",
+          "requiredChange": "Expose scoped development and available specialist results from the canonical part.",
+          "mechanism": "Purpose- and version-aware part history view"
+        },
+        {
+          "path": "steps.0",
+          "requiredChange": "Filter every source before aggregating, then expose both reports from the authorized workspace.",
+          "mechanism": "Record-level report filters, distinct measures and history navigation"
+        }
+      ],
+      "taskHash": "9cd0160391699a894d3052ef033dbbc33e3e7b47cbdc87ab24efcf56b249e46a",
+      "renderedTaskHash": "73af83681dc19b6dc77c8baeed7ec8dd940e5e51e273616314dac7e224137666"
+    },
+    {
+      "id": "IMP-18",
+      "evidenceReview": "Compared the supplied original application name and confirmed target to the application decision, the platform definition of Caption and System Name, the three-tab grant matrix and the cutover acceptance case. The site owner supplies the original ID and System Name.",
+      "languageReview": "The assignment names the application a user will select, the exact Caption a consultant edits, the cutover point, and the tab and menu outcomes for each audience. The acceptance check makes the identity comparison explicit.",
+      "meaningReview": "Only this task changes the application Caption. The pre-cutover and post-cutover ID and System Name must match. The existing three tabs, eight destinations, six role grants and Record protections retain their approved scope under the new name.",
+      "checks": {
+        "standaloneInstructions": true,
+        "exactValuesIncluded": true,
+        "dependenciesDescribeOutputs": true,
+        "inputsAreLocalAndNarrow": true,
+        "acceptanceDescribesChanges": true,
+        "businessLanguageThroughout": true,
+        "technicalMeaningPreserved": true,
+        "coverageOwnershipReviewed": true
+      },
+      "instructions": [
+        {
+          "path": "scope",
+          "requiredChange": "Give the existing application its approved user-facing name and replace its navigation at cutover.",
+          "mechanism": "Application Caption, three ordered tabs and role-scoped menu destinations"
+        },
+        {
+          "path": "configurationRows.0",
+          "requiredChange": "Make the operational tab visible to the five approved audiences.",
+          "mechanism": "Pilot Part Use Application Tab grants"
+        },
+        {
+          "path": "configurationRows.1",
+          "requiredChange": "Connect the three shipment audiences to authorized consignment details.",
+          "mechanism": "Shipments menu and destination permission"
+        },
+        {
+          "path": "configurationRows.2",
+          "requiredChange": "Expose the receipt queue only to the receiving lead.",
+          "mechanism": "Receiving menu and destination permission"
+        },
+        {
+          "path": "configurationRows.3",
+          "requiredChange": "Take authorized inspectors and engineers to eligible inspection work.",
+          "mechanism": "Inspections menu and assigned-work destination"
+        },
+        {
+          "path": "configurationRows.4",
+          "requiredChange": "Route supplier contacts to released cases and internal users to eligible findings.",
+          "mechanism": "Failures menu with role-specific forms"
+        },
+        {
+          "path": "configurationRows.5",
+          "requiredChange": "Expose both reports to authorized readers and engineers.",
+          "mechanism": "Inspection History menu and workspace"
+        },
+        {
+          "path": "configurationRows.6",
+          "requiredChange": "Place engineer-only Program Setup on the second tab.",
+          "mechanism": "New Model Program tab and scoped destination"
+        },
+        {
+          "path": "configurationRows.7",
+          "requiredChange": "Place both steward inventories on the third tab.",
+          "mechanism": "Settings tab and maintenance menu"
+        },
+        {
+          "path": "steps.0",
+          "requiredChange": "Associate named Rights with the permitted tab and secure each menu destination.",
+          "mechanism": "Use Application Tab and view access"
+        },
+        {
+          "path": "steps.1",
+          "requiredChange": "Set Caption to Pilot Part Data on the verified original application, remove its legacy tabs and publish the three replacements in order.",
+          "mechanism": "Application Caption and deployed tab IDs at cutover"
+        },
+        {
+          "path": "modifications.0",
+          "requiredChange": "Remove each pre-existing SRI tab while retaining the existing Object definitions.",
+          "mechanism": "Deployed SRI tab inventory and application tab removal"
+        },
+        {
+          "path": "modifications.1",
+          "requiredChange": "Change the displayed application name from Shipping, Receiving and Inspection to Pilot Part Data while retaining the application ID and System Name.",
+          "mechanism": "Caption on the existing application"
+        }
+      ],
+      "taskHash": "abe01281ad9b0b360191892ce4014d8447ffc0d0a5d273b1550c42437a835038",
+      "renderedTaskHash": "a839f778b27ad9ba6ad6df7cf8b6f9be6342fc9a68745061a9672e7b497d8187"
+    }
+  ],
+  "unchangedTaskHashes": {
+    "IMP-02": "b77df61d78e378485fbbba847d7015ccd42a9d72cd296630df5aaf9d76d59b81",
+    "IMP-04": "434054cd4b964f7e3fcb725bbb1f84cbf8cff1a91113563e03d7b7bf696203bb",
+    "IMP-05": "5bbbaca364d576bae3dd044a3b9912d8e8626210151c56cfdfae2146a4522018",
+    "IMP-06": "c10e192d5d296411159afc474cba5aecae35f8dd1d256ab438d224727a52e6e2",
+    "IMP-07": "d8fe60aaae2dee023b27212628fecb8a9e12961a2762ee11b885814aa81ca0ff",
+    "IMP-08": "6366f381aaabbcaa737d9426d5a5c391d4ee841645a8ad8bb7adcc530fbacba0",
+    "IMP-09": "bac20a34378973b5f64aa7acfc85002193b00d542490e2c9da44734cc4f772e2",
+    "IMP-10": "32ffa29fbee880385cde6ca97d459f46998cd3ba93d0dda0bce2718527405256",
+    "IMP-11": "a13ac9942e23fe867eea7d48e13f6efcc6201fdbeee28eedd6c65ebaafc5ec9e",
+    "IMP-12": "9de26cfdd86f8014857638525dd12e02d72466250f555400b5ab5fefa5bab3df",
+    "IMP-13": "867609d3daab15a12a8fa9a2f77f8aa806becdfc31510642ba71300e88855b20",
+    "IMP-14": "34d03979173408178e02da1adaaa717c8c4897d206709cc4536a7d22a1ce1c3f",
+    "IMP-15": "28553ebba6b97d2e5f910cdaaadbcf118d2e176d5c567b66aa33158a4f1393de",
+    "IMP-16": "02bbd24346b2108df00ea6f12466ca431e77c6e94191b91a6b9d8ebd74d3f62c",
+    "IMP-17": "9cd0160391699a894d3052ef033dbbc33e3e7b47cbdc87ab24efcf56b249e46a"
+  }
+}

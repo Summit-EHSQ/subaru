@@ -1,0 +1,280 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1480 2442" width="1480" height="2442" role="img" aria-labelledby="title desc">
+<title id="title">New-model object map for PPAP and Pilot Part Data</title>
+<desc id="desc">Six panels show model scheduling and part scope, event selection, shipment and inspection, failure and reinspection, drawing review and PPAP evidence, and APQP and Safe Launch connections. Arrows point from the record holding a reference to its target. Dashed arrows identify logical bindings awaiting confirmation.</desc>
+<defs>
+  <marker id="tip" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#536779" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></marker>
+  <style>
+    text { font-family: "Segoe UI", Arial, sans-serif; }
+    .title { font-size: 43px; font-weight: 680; fill: #172d3c; }
+    .draft { font-size: 16px; font-weight: 600; fill: #526778; }
+    .guide { font-size: 20px; fill: #354b5b; }
+    .key { font-size: 17px; fill: #314855; }
+    .section { font-size: 26px; font-weight: 670; fill: #193343; }
+    .detail { font-size: 17px; fill: #536676; }
+    .entity { font-size: 22px; font-weight: 650; fill: #183442; }
+    .caption { font-size: 16px; fill: #42596a; }
+    .edge-label { font-size: 15px; font-weight: 550; fill: #355064; paint-order: stroke; stroke: white; stroke-width: 4px; stroke-linejoin: round; }
+    .edge { fill: none; stroke: #536779; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; marker-end: url(#tip); }
+    .foot { font-size: 16px; fill: #3e5665; }
+  </style>
+</defs>
+<rect width="1480" height="2442" fill="#f2f5f6"/>
+<text x="52" y="60" class="title" >New-model object map</text>
+<text x="1428" y="48" class="draft" text-anchor="end">DRAFT  ·  30 NOV 2026</text>
+<text x="54" y="99" class="guide" >Arrows point from the record that holds each reference to its target. A repeated box represents the same object type.</text>
+<rect x="55" y="130" width="14" height="14" rx="3" fill="#7957ac"/>
+<text x="79" y="143" class="key" >PPAP</text>
+<rect x="181" y="130" width="14" height="14" rx="3" fill="#168568"/>
+<text x="205" y="143" class="key" >Pilot Part Data</text>
+<rect x="571" y="130" width="14" height="14" rx="3" fill="#3277a5"/>
+<text x="595" y="143" class="key" >Product Management</text>
+<rect x="826" y="130" width="14" height="14" rx="3" fill="#af7126"/>
+<text x="850" y="143" class="key" >Supplier Relationship Management</text>
+<rect x="1185" y="130" width="14" height="14" rx="3" fill="#647689"/><text x="1209" y="143" class="key">APQP / Safe Launch</text>
+<g id="panel-1" aria-label="Model schedule and part scope"><rect x="40" y="178" width="1400" height="277" rx="13" fill="#fff" stroke="#cbd7dc"/>
+<text x="69" y="215" class="section" >Model schedule and part scope</text>
+<text x="70" y="243" class="detail" >An eligible PPAP and its build events belong to the same model change.</text>
+<path class="edge" d="M398 296 H575"><title>PPAP Part.PPAP → PPAP</title></path>
+<text x="488" y="288" class="edge-label" text-anchor="middle">PPAP</text>
+<path class="edge" d="M906 296 H1079"><title>PPAP.Model Change → PPAP Model Change</title></path>
+<text x="994" y="288" class="edge-label" text-anchor="middle">Model Change</text>
+<path class="edge" d="M234 326 V369"><title>PPAP Part.Part → Operational Part</title></path>
+<text x="245" y="353" class="edge-label" text-anchor="start">Part</text>
+<path class="edge" d="M742 326 V369"><title>PPAP.Manufacturing Facility → Supplier Facility</title></path>
+<text x="753" y="353" class="edge-label" text-anchor="start">Manufacturing Facility</text>
+<path class="edge" d="M1246 372 V329"><title>PPAP Build Event.Model Change → PPAP Model Change</title></path>
+<text x="1257" y="353" class="edge-label" text-anchor="start">Model Change</text>
+<g id="ppapPart"><rect x="70" y="266" width="328" height="60" rx="7" fill="#eeeaf8" stroke="#7957ac" stroke-opacity=".48"/><path d="M73 274 V318" stroke="#7957ac" stroke-width="5" stroke-linecap="round"/>
+<text x="86" y="292" class="entity" >PPAP Part</text>
+<text x="86" y="314" class="caption" >Included part for one PPAP</text>
+</g>
+<g id="ppap"><rect x="578" y="266" width="328" height="60" rx="7" fill="#eeeaf8" stroke="#7957ac" stroke-opacity=".48"/><path d="M581 274 V318" stroke="#7957ac" stroke-width="5" stroke-linecap="round"/>
+<text x="594" y="292" class="entity" >PPAP</text>
+<text x="594" y="314" class="caption" >Type = NEW_MODEL</text>
+</g>
+<g id="model"><rect x="1082" y="266" width="328" height="60" rx="7" fill="#eeeaf8" stroke="#7957ac" stroke-opacity=".48"/><path d="M1085 274 V318" stroke="#7957ac" stroke-width="5" stroke-linecap="round"/>
+<text x="1098" y="292" class="entity" >PPAP Model Change</text>
+<text x="1098" y="314" class="caption" >Model lead and schedule</text>
+</g>
+<g id="part"><rect x="70" y="372" width="328" height="60" rx="7" fill="#e5f1f9" stroke="#3277a5" stroke-opacity=".48"/><path d="M73 380 V424" stroke="#3277a5" stroke-width="5" stroke-linecap="round"/>
+<text x="86" y="398" class="entity" >Operational Part</text>
+<text x="86" y="420" class="caption" >Canonical part identity</text>
+</g>
+<g id="facility"><rect x="578" y="372" width="328" height="60" rx="7" fill="#fbefdf" stroke="#af7126" stroke-opacity=".48"/><path d="M581 380 V424" stroke="#af7126" stroke-width="5" stroke-linecap="round"/>
+<text x="594" y="398" class="entity" >Supplier Facility</text>
+<text x="594" y="420" class="caption" >Manufacturing facility at issue</text>
+</g>
+<g id="build"><rect x="1082" y="372" width="328" height="60" rx="7" fill="#eeeaf8" stroke="#7957ac" stroke-opacity=".48"/><path d="M1085 380 V424" stroke="#7957ac" stroke-width="5" stroke-linecap="round"/>
+<text x="1098" y="398" class="entity" >PPAP Build Event</text>
+<text x="1098" y="420" class="caption" >One physical build occurrence</text>
+</g>
+</g>
+<g id="panel-2" aria-label="Event selection and inspection instructions"><rect x="40" y="471" width="1400" height="383" rx="13" fill="#fff" stroke="#cbd7dc"/>
+<text x="69" y="508" class="section" >Event selection and inspection instructions</text>
+<text x="70" y="536" class="detail" >One launch can cover several build events. Within each event, engineering selects eligible PPAP parts.</text>
+<path class="edge" d="M398 695 H428 V589 H575"><title>Pilot Event Part.Event Context → PPAP Pilot Program Link</title></path>
+<text x="503" y="581" class="edge-label" text-anchor="middle">Event Context</text>
+<path class="edge" d="M398 695 H575"><title>Pilot Event Part.PPAP Part → PPAP Part</title></path>
+<text x="488" y="687" class="edge-label" text-anchor="middle">PPAP Part</text>
+<path class="edge" d="M398 695 H428 V801 H575"><title>Pilot Event Part.Working Checklist → Working Checklist</title></path>
+<text x="503" y="793" class="edge-label" text-anchor="middle">Working Checklist</text>
+<path class="edge" d="M906 589 H1079"><title>PPAP Pilot Program Link.Build Event → PPAP Build Event</title></path>
+<text x="994" y="581" class="edge-label" text-anchor="middle">Build Event</text>
+<path class="edge" d="M906 589 H936 V695 H1079"><title>PPAP Pilot Program Link.PPAP → PPAP</title></path>
+<text x="1009" y="687" class="edge-label" text-anchor="middle">PPAP</text>
+<path class="edge" d="M906 589 H936 V801 H1079"><title>PPAP Pilot Program Link.Pilot Program → Pilot Part Program</title></path>
+<text x="1009" y="793" class="edge-label" text-anchor="middle">Pilot Program</text>
+<path class="edge" d="M1246 771 V728"><title>Pilot Part Program.PPAP → PPAP</title></path>
+<text x="1257" y="752" class="edge-label" text-anchor="start">PPAP</text>
+<g id="evtPart"><rect x="70" y="665" width="328" height="60" rx="7" fill="#e5f4ee" stroke="#168568" stroke-opacity=".48"/><path d="M73 673 V717" stroke="#168568" stroke-width="5" stroke-linecap="round"/>
+<text x="86" y="691" class="entity" >Pilot Event Part</text>
+<text x="86" y="713" class="caption" >One part enabled for one event</text>
+</g>
+<g id="link"><rect x="578" y="559" width="328" height="60" rx="7" fill="#eeeaf8" stroke="#7957ac" stroke-opacity=".48"/><path d="M581 567 V611" stroke="#7957ac" stroke-width="5" stroke-linecap="round"/>
+<text x="594" y="585" class="entity" >PPAP Pilot Program Link</text>
+<text x="594" y="607" class="caption" >One PPAP × program × event</text>
+</g>
+<g id="selPart"><rect x="578" y="665" width="328" height="60" rx="7" fill="#eeeaf8" stroke="#7957ac" stroke-opacity=".48"/><path d="M581 673 V717" stroke="#7957ac" stroke-width="5" stroke-linecap="round"/>
+<text x="594" y="691" class="entity" >PPAP Part</text>
+<text x="594" y="713" class="caption" >Selected drawing-scoped part</text>
+</g>
+<g id="working"><rect x="578" y="771" width="328" height="60" rx="7" fill="#e5f1f9" stroke="#3277a5" stroke-opacity=".48"/><path d="M581 779 V823" stroke="#3277a5" stroke-width="5" stroke-linecap="round"/>
+<text x="594" y="797" class="entity" >Working Checklist</text>
+<text x="594" y="819" class="caption" >Product Management authoring record</text>
+</g>
+<g id="build2"><rect x="1082" y="559" width="328" height="60" rx="7" fill="#eeeaf8" stroke="#7957ac" stroke-opacity=".48"/><path d="M1085 567 V611" stroke="#7957ac" stroke-width="5" stroke-linecap="round"/>
+<text x="1098" y="585" class="entity" >PPAP Build Event</text>
+<text x="1098" y="607" class="caption" >Selected event</text>
+</g>
+<g id="ppap2"><rect x="1082" y="665" width="328" height="60" rx="7" fill="#eeeaf8" stroke="#7957ac" stroke-opacity=".48"/><path d="M1085 673 V717" stroke="#7957ac" stroke-width="5" stroke-linecap="round"/>
+<text x="1098" y="691" class="entity" >PPAP</text>
+<text x="1098" y="713" class="caption" >Source approval record</text>
+</g>
+<g id="prog"><rect x="1082" y="771" width="328" height="60" rx="7" fill="#e5f4ee" stroke="#168568" stroke-opacity=".48"/><path d="M1085 779 V823" stroke="#168568" stroke-width="5" stroke-linecap="round"/>
+<text x="1098" y="797" class="entity" >Pilot Part Program</text>
+<text x="1098" y="819" class="caption" >Engineer and inspection team</text>
+</g>
+</g>
+<g id="panel-3" aria-label="Consignment, receipt and inspection assignment"><rect x="40" y="870" width="1400" height="383" rx="13" fill="#fff" stroke="#cbd7dc"/>
+<text x="69" y="907" class="section" >Consignment, receipt and inspection assignment</text>
+<text x="70" y="935" class="detail" >Each shipment line identifies its event and part. One physical shipment may serve several PPAPs or build events.</text>
+<path class="edge" d="M398 988 H575"><title>Unit Inspection.Request → Inspection Request</title></path>
+<text x="488" y="980" class="edge-label" text-anchor="middle">Request</text>
+<path class="edge" d="M906 988 H1079"><title>Inspection Request.Specification Version → Released Specification Version</title></path>
+<text x="994" y="980" class="edge-label" text-anchor="middle">Specification Version</text>
+<path class="edge" d="M742 1018 V1061"><title>Inspection Request.Data Log → Pilot Part Data Log</title></path>
+<text x="753" y="1045" class="edge-label" text-anchor="start">Data Log</text>
+<path class="edge" d="M578 1094 H401"><title>Pilot Part Data Log.Event Part → Pilot Event Part</title></path>
+<text x="488" y="1086" class="edge-label" text-anchor="middle">Event Part</text>
+<path class="edge" d="M906 1094 H1079"><title>Pilot Part Data Log.Shipment → Pilot Shipment</title></path>
+<text x="994" y="1086" class="edge-label" text-anchor="middle">Shipment</text>
+<path class="edge" d="M1246 1124 V1167"><title>Pilot Shipment.Shipping Entity → Supplier Abstract</title></path>
+<text x="1257" y="1151" class="edge-label" text-anchor="start">Shipping Entity</text>
+<path class="edge" d="M234 1124 V1167"><title>Pilot Event Part.Working Checklist → Working Checklist</title></path>
+<text x="245" y="1151" class="edge-label" text-anchor="start">Working Checklist</text>
+<g id="unit3"><rect x="70" y="958" width="328" height="60" rx="7" fill="#e5f4ee" stroke="#168568" stroke-opacity=".48"/><path d="M73 966 V1010" stroke="#168568" stroke-width="5" stroke-linecap="round"/>
+<text x="86" y="984" class="entity" >Unit Inspection</text>
+<text x="86" y="1006" class="caption" >One numbered physical unit</text>
+</g>
+<g id="req3"><rect x="578" y="958" width="328" height="60" rx="7" fill="#e5f4ee" stroke="#168568" stroke-opacity=".48"/><path d="M581 966 V1010" stroke="#168568" stroke-width="5" stroke-linecap="round"/>
+<text x="594" y="984" class="entity" >Inspection Request</text>
+<text x="594" y="1006" class="caption" >Inspector, quantity and target date</text>
+</g>
+<g id="ver3"><rect x="1082" y="958" width="328" height="60" rx="7" fill="#e5f1f9" stroke="#3277a5" stroke-opacity=".48"/><path d="M1085 966 V1010" stroke="#3277a5" stroke-width="5" stroke-linecap="round"/>
+<text x="1098" y="984" class="entity" style="font-size:20px">Released Specification Version</text>
+<text x="1098" y="1006" class="caption" >Fixed at the start of inspection</text>
+</g>
+<g id="evt3"><rect x="70" y="1064" width="328" height="60" rx="7" fill="#e5f4ee" stroke="#168568" stroke-opacity=".48"/><path d="M73 1072 V1116" stroke="#168568" stroke-width="5" stroke-linecap="round"/>
+<text x="86" y="1090" class="entity" >Pilot Event Part</text>
+<text x="86" y="1112" class="caption" >PPAP, build event and selected part</text>
+</g>
+<g id="log3"><rect x="578" y="1064" width="328" height="60" rx="7" fill="#e5f4ee" stroke="#168568" stroke-opacity=".48"/><path d="M581 1072 V1116" stroke="#168568" stroke-width="5" stroke-linecap="round"/>
+<text x="594" y="1090" class="entity" >Pilot Part Data Log</text>
+<text x="594" y="1112" class="caption" >Shipped and received quantities</text>
+</g>
+<g id="ship3"><rect x="1082" y="1064" width="328" height="60" rx="7" fill="#e5f4ee" stroke="#168568" stroke-opacity=".48"/><path d="M1085 1072 V1116" stroke="#168568" stroke-width="5" stroke-linecap="round"/>
+<text x="1098" y="1090" class="entity" >Pilot Shipment</text>
+<text x="1098" y="1112" class="caption" >One physical consignment</text>
+</g>
+<g id="srma"><rect x="1082" y="1170" width="328" height="60" rx="7" fill="#fbefdf" stroke="#af7126" stroke-opacity=".48"/><path d="M1085 1178 V1222" stroke="#af7126" stroke-width="5" stroke-linecap="round"/>
+<text x="1098" y="1196" class="entity" >Supplier Abstract</text>
+<text x="1098" y="1218" class="caption" >Authorized shipping entity</text>
+</g>
+<g id="working3"><rect x="70" y="1170" width="328" height="60" rx="7" fill="#e5f1f9" stroke="#3277a5" stroke-opacity=".48"/><path d="M73 1178 V1222" stroke="#3277a5" stroke-width="5" stroke-linecap="round"/>
+<text x="86" y="1196" class="entity" >Working Checklist</text>
+<text x="86" y="1218" class="caption" >Applicable pilot checklist</text>
+</g>
+</g>
+<g id="panel-4" aria-label="Measurements, failure and repeat inspection"><rect x="40" y="1269" width="1400" height="383" rx="13" fill="#fff" stroke="#cbd7dc"/>
+<text x="69" y="1306" class="section" >Measurements, failure and repeat inspection</text>
+<text x="70" y="1334" class="detail" >Several failed points may identify one condition. A replacement has new physical units. Rework retains the original unit identities.</text>
+<path class="edge" d="M398 1387 H575"><title>Attribute Result.Unit → Unit Inspection</title></path>
+<text x="488" y="1379" class="edge-label" text-anchor="middle">Unit</text>
+<path class="edge" d="M906 1387 H1079"><title>Unit Inspection.Request → Inspection Request</title></path>
+<text x="994" y="1379" class="edge-label" text-anchor="middle">Request</text>
+<path class="edge" d="M234 1417 V1460"><title>Attribute Result.Released Attribute → Released Attribute</title></path>
+<text x="245" y="1444" class="edge-label" text-anchor="start">Released Attribute</text>
+<path class="edge" d="M398 1387 H428 V1493 H575"><title>Attribute Result.Failure → Pilot Inspection Failure</title></path>
+<text x="503" y="1485" class="edge-label" text-anchor="middle">Failure</text>
+<path class="edge" d="M742 1417 V1460"><title>Unit Inspection.Condition Failure → Pilot Inspection Failure</title></path>
+<text x="753" y="1444" class="edge-label" text-anchor="start">Condition Failure</text>
+<path class="edge" d="M906 1493 H1079"><title>Pilot Inspection Failure.Data Log → Pilot Part Data Log</title></path>
+<text x="994" y="1485" class="edge-label" text-anchor="middle">Data Log</text>
+<path class="edge" d="M234 1569 V1549 H634 V1526"><title>Pilot Part Data Log.Originating Failure → Pilot Inspection Failure</title></path>
+<text x="434" y="1541" class="edge-label" text-anchor="middle">Originating Failure</text>
+<path class="edge" d="M1246 1569 V1549 H850 V1526"><title>Inspection Request.Source Failure → Pilot Inspection Failure</title></path>
+<text x="1048" y="1541" class="edge-label" text-anchor="middle">Source Failure</text>
+<g id="res4"><rect x="70" y="1357" width="328" height="60" rx="7" fill="#e5f4ee" stroke="#168568" stroke-opacity=".48"/><path d="M73 1365 V1409" stroke="#168568" stroke-width="5" stroke-linecap="round"/>
+<text x="86" y="1383" class="entity" >Attribute Result</text>
+<text x="86" y="1405" class="caption" >One recorded value for one point</text>
+</g>
+<g id="unit4"><rect x="578" y="1357" width="328" height="60" rx="7" fill="#e5f4ee" stroke="#168568" stroke-opacity=".48"/><path d="M581 1365 V1409" stroke="#168568" stroke-width="5" stroke-linecap="round"/>
+<text x="594" y="1383" class="entity" >Unit Inspection</text>
+<text x="594" y="1405" class="caption" >Observations and unit evidence</text>
+</g>
+<g id="req4"><rect x="1082" y="1357" width="328" height="60" rx="7" fill="#e5f4ee" stroke="#168568" stroke-opacity=".48"/><path d="M1085 1365 V1409" stroke="#168568" stroke-width="5" stroke-linecap="round"/>
+<text x="1098" y="1383" class="entity" >Inspection Request</text>
+<text x="1098" y="1405" class="caption" >Assigned execution</text>
+</g>
+<g id="attrib4"><rect x="70" y="1463" width="328" height="60" rx="7" fill="#e5f1f9" stroke="#3277a5" stroke-opacity=".48"/><path d="M73 1471 V1515" stroke="#3277a5" stroke-width="5" stroke-linecap="round"/>
+<text x="86" y="1489" class="entity" >Released Attribute</text>
+<text x="86" y="1511" class="caption" >Instructions, type and guardrails</text>
+</g>
+<g id="fail4"><rect x="578" y="1463" width="328" height="60" rx="7" fill="#e5f4ee" stroke="#168568" stroke-opacity=".48"/><path d="M581 1471 V1515" stroke="#168568" stroke-width="5" stroke-linecap="round"/>
+<text x="594" y="1489" class="entity" >Pilot Inspection Failure</text>
+<text x="594" y="1511" class="caption" >Engineer review and disposition</text>
+</g>
+<g id="log4"><rect x="1082" y="1463" width="328" height="60" rx="7" fill="#e5f4ee" stroke="#168568" stroke-opacity=".48"/><path d="M1085 1471 V1515" stroke="#168568" stroke-width="5" stroke-linecap="round"/>
+<text x="1098" y="1489" class="entity" >Pilot Part Data Log</text>
+<text x="1098" y="1511" class="caption" >Original affected line</text>
+</g>
+<g id="replacement"><rect x="70" y="1569" width="328" height="60" rx="7" fill="#e5f4ee" stroke="#168568" stroke-opacity=".48"/><path d="M73 1577 V1621" stroke="#168568" stroke-width="5" stroke-linecap="round"/>
+<text x="86" y="1595" class="entity" >Pilot Part Data Log</text>
+<text x="86" y="1617" class="caption" >New line for replacement units</text>
+</g>
+<g id="rework"><rect x="1082" y="1569" width="328" height="60" rx="7" fill="#e5f4ee" stroke="#168568" stroke-opacity=".48"/><path d="M1085 1577 V1621" stroke="#168568" stroke-width="5" stroke-linecap="round"/>
+<text x="1098" y="1595" class="entity" >Inspection Request</text>
+<text x="1098" y="1617" class="caption" >New request for same-unit rework</text>
+</g>
+</g>
+<g id="panel-5" aria-label="Drawing review and PPAP evidence"><rect x="40" y="1668" width="1400" height="383" rx="13" fill="#fff" stroke="#cbd7dc"/>
+<text x="69" y="1705" class="section" >Drawing review and PPAP evidence</text>
+<text x="70" y="1733" class="detail" >The drawing review records the need for PPAP. For a required inspection element, the engineer explicitly accepts the specialist result.</text>
+<path class="edge" d="M398 1786 H575"><title>PPAP.Drawing Review → PPAP Drawing Review</title></path>
+<text x="488" y="1778" class="edge-label" text-anchor="middle">Drawing Review</text>
+<path class="edge" d="M906 1786 H1079"><title>PPAP Drawing Review.Engineering Release → PPAP Engineering Release</title></path>
+<text x="994" y="1778" class="edge-label" text-anchor="middle">Engineering Release</text>
+<path class="edge" d="M234 1862 V1819"><title>PPAP Element.PPAP → PPAP</title></path>
+<text x="245" y="1843" class="edge-label" text-anchor="start">PPAP</text>
+<path class="edge" d="M578 1892 H401"><title>PPAP Inspection Result Link.Element → PPAP Element</title></path>
+<text x="488" y="1884" class="edge-label" text-anchor="middle">Element</text>
+<path class="edge" d="M906 1892 H1079"><title>PPAP Inspection Result Link.Evidence Snapshot → PPAP Evidence Snapshot</title></path>
+<text x="994" y="1884" class="edge-label" text-anchor="middle">Evidence Snapshot</text>
+<path class="edge" d="M742 1922 V1965" stroke-dasharray="6 5"><title>PPAP Inspection Result Link.Inspection Result → Inspection Request</title></path>
+<text x="753" y="1949" class="edge-label" text-anchor="start">Inspection Result*</text>
+<g id="p5"><rect x="70" y="1756" width="328" height="60" rx="7" fill="#eeeaf8" stroke="#7957ac" stroke-opacity=".48"/><path d="M73 1764 V1808" stroke="#7957ac" stroke-width="5" stroke-linecap="round"/>
+<text x="86" y="1782" class="entity" >PPAP</text>
+<text x="86" y="1804" class="caption" >New-model origin and scope</text>
+</g>
+<g id="review5"><rect x="578" y="1756" width="328" height="60" rx="7" fill="#eeeaf8" stroke="#7957ac" stroke-opacity=".48"/><path d="M581 1764 V1808" stroke="#7957ac" stroke-width="5" stroke-linecap="round"/>
+<text x="594" y="1782" class="entity" >PPAP Drawing Review</text>
+<text x="594" y="1804" class="caption" >Records the engineering decision</text>
+</g>
+<g id="rel5"><rect x="1082" y="1756" width="328" height="60" rx="7" fill="#eeeaf8" stroke="#7957ac" stroke-opacity=".48"/><path d="M1085 1764 V1808" stroke="#7957ac" stroke-width="5" stroke-linecap="round"/>
+<text x="1098" y="1782" class="entity" >PPAP Engineering Release</text>
+<text x="1098" y="1804" class="caption" >Accepted drawing and ECS context</text>
+</g>
+<g id="ele5"><rect x="70" y="1862" width="328" height="60" rx="7" fill="#eeeaf8" stroke="#7957ac" stroke-opacity=".48"/><path d="M73 1870 V1914" stroke="#7957ac" stroke-width="5" stroke-linecap="round"/>
+<text x="86" y="1888" class="entity" >PPAP Element</text>
+<text x="86" y="1910" class="caption" >An issued requirement</text>
+</g>
+<g id="link5"><rect x="578" y="1862" width="328" height="60" rx="7" fill="#eeeaf8" stroke="#7957ac" stroke-opacity=".48"/><path d="M581 1870 V1914" stroke="#7957ac" stroke-width="5" stroke-linecap="round"/>
+<text x="594" y="1888" class="entity" style="font-size:20px">PPAP Inspection Result Link</text>
+<text x="594" y="1910" class="caption" >Version references and acceptance</text>
+</g>
+<g id="snap5"><rect x="1082" y="1862" width="328" height="60" rx="7" fill="#eeeaf8" stroke="#7957ac" stroke-opacity=".48"/><path d="M1085 1870 V1914" stroke="#7957ac" stroke-width="5" stroke-linecap="round"/>
+<text x="1098" y="1888" class="entity" >PPAP Evidence Snapshot</text>
+<text x="1098" y="1910" class="caption" >Submission-specific evidence</text>
+</g>
+<g id="req5"><rect x="578" y="1968" width="328" height="60" rx="7" fill="#e5f4ee" stroke="#168568" stroke-opacity=".48"/><path d="M581 1976 V2020" stroke="#168568" stroke-width="5" stroke-linecap="round"/>
+<text x="594" y="1994" class="entity" >Inspection Request</text>
+<text x="594" y="2016" class="caption" >Proposed completed result binding</text>
+</g>
+</g>
+<g id="panel-6" aria-label="APQP development and Safe Launch handover"><rect x="40" y="2067" width="1400" height="277" rx="13" fill="#fff" stroke="#cbd7dc"/>
+<text x="69" y="2104" class="section">APQP development and Safe Launch handover</text>
+<text x="70" y="2132" class="detail">APQP preserves the development context. The shared inspection request can also originate from a PPAP sample element or a Safe Launch record.</text>
+<path class="edge" d="M578 2185 H401" stroke-dasharray="6 5"/><text x="489.5" y="2177" class="edge-label" text-anchor="middle">Program schedule</text>
+<path class="edge" d="M906 2185 H1079"/><text x="992.5" y="2177" class="edge-label" text-anchor="middle">PPAP Abstract</text>
+<path class="edge" d="M578 2291 H401" stroke-dasharray="6 5"/><text x="489.5" y="2283" class="edge-label" text-anchor="middle">Safe Launch Context</text>
+<path class="edge" d="M906 2291 H1079"/><text x="992.5" y="2283" class="edge-label" text-anchor="middle">Source Element</text>
+<g id="progsched"><rect x="70" y="2155" width="328" height="60" rx="7" fill="#edf0f4" stroke="#647689" stroke-opacity=".48"/><path d="M73 2163 V2207" stroke="#647689" stroke-width="5" stroke-linecap="round"/><text x="86" y="2181" class="entity" style="font-size:19px">APQP Model / Program Schedule</text><text x="86" y="2203" class="caption">Proposed shared development milestones</text></g>
+<g id="apqp"><rect x="578" y="2155" width="328" height="60" rx="7" fill="#edf0f4" stroke="#647689" stroke-opacity=".48"/><path d="M581 2163 V2207" stroke="#647689" stroke-width="5" stroke-linecap="round"/><text x="594" y="2181" class="entity">APQP</text><text x="594" y="2203" class="caption">Development plan and history</text></g>
+<g id="ppap6"><rect x="1082" y="2155" width="328" height="60" rx="7" fill="#eeeaf8" stroke="#7957ac" stroke-opacity=".48"/><path d="M1085 2163 V2207" stroke="#7957ac" stroke-width="5" stroke-linecap="round"/><text x="1098" y="2181" class="entity">PPAP</text><text x="1098" y="2203" class="caption">Associated production part approval</text></g>
+<g id="safe6"><rect x="70" y="2261" width="328" height="60" rx="7" fill="#edf0f4" stroke="#647689" stroke-opacity=".48"/><path d="M73 2269 V2313" stroke="#647689" stroke-width="5" stroke-linecap="round"/><text x="86" y="2287" class="entity">Safe Launch Context</text><text x="86" y="2309" class="caption">External source pending owner binding</text></g>
+<g id="req6"><rect x="578" y="2261" width="328" height="60" rx="7" fill="#e5f4ee" stroke="#168568" stroke-opacity=".48"/><path d="M581 2269 V2313" stroke="#168568" stroke-width="5" stroke-linecap="round"/><text x="594" y="2287" class="entity">Inspection Request</text><text x="594" y="2309" class="caption">One primary source per request</text></g>
+<g id="el6"><rect x="1082" y="2261" width="328" height="60" rx="7" fill="#eeeaf8" stroke="#7957ac" stroke-opacity=".48"/><path d="M1085 2269 V2313" stroke="#7957ac" stroke-width="5" stroke-linecap="round"/><text x="1098" y="2287" class="entity">PPAP Element</text><text x="1098" y="2309" class="caption">Source of a PPAP sample inspection</text></g>
+</g>
+<text x="52" y="2376" class="foot">Dashed arrows identify logical bindings awaiting confirmation. * PPAP references an Inspection Result. The proposed Pilot binding is a completed Inspection Request.</text>
+<a href="new-model-object-model.md"><text x="52" y="2407" class="foot" fill="#205c78" text-decoration="underline">Complete object relationships and sources · new-model-object-model.md</text></a>
+</svg>
