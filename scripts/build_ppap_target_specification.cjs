@@ -7,6 +7,8 @@ const dir = path.join(root, 'docs/phase 2/ppap/solution_specification');
 fs.mkdirSync(dir, {recursive:true});
 const baselinePath = path.join(root,'docs/phase 2/ppap/ootb-ppap-baseline-model/baseline-model.json');
 const baseline = JSON.parse(fs.readFileSync(baselinePath,'utf8'));
+const revisionDate = '2026-11-27';
+const baselineFields = JSON.parse(fs.readFileSync(path.join(path.dirname(baselinePath),'field-contract.json'),'utf8'));
 const decisions = JSON.parse(fs.readFileSync(path.join(root,'docs/phase 2/ppap/target-requirements-decisions.json'),'utf8')).decisions;
 const objects = [];
 const obj = (id,name,purpose,domain='operation',extra={}) => {const o={id,name,purpose,domain,evidence:'Proposed',inheritance_parent:null,fields:[],initial_values:[],...extra};objects.push(o);return o;};
@@ -36,8 +38,8 @@ const catalogue=(id,name,values=[])=>{
 // Shared authorities are referenced, never recreated or reparented by this design.
 const project=ext('project','Project Framework Project','Existing abstract direct inheritance base, all 27 declared fields remain under the baseline authority.','../ootb-ppap-baseline-model/field-catalogue.md',{stable_id:'89351fdb-6445-4899-86da-d888a1787563',internal_name:'ProjectFwk_ProjectAbstractObject',abstract:true,inheritance_parent:null,baseline_declared_fields:27});
 const employee=ext('employee','Employee','Authenticated individual actor and assignee.','../ootb-ppap-baseline-model/field-catalogue.md',{stable_id:'6afb3ac6-96db-4072-9293-4d02699d1264',internal_name:'SysEmployeeEntity'});
-const group=ext('group','Group','Native group membership, internal pools and notification recipients; do not invent a second identity store.','../../supplier-relationship-management/solution_specification/object_model/supplier-management-role-logical-model.md');
-const facility=ext('facility','Supplier Facility','Authoritative manufacturing facility and shipping-depot entity, distinguished by governed SRM entity semantics.','../../supplier-relationship-management/solution_specification/object_model/supplier-management-role-logical-model.md',{internal_name:'SupplierMgmt_FacilityObject'});
+const group=ext('group','Group','Native identity for internal pools and notification recipients. Membership is governed at the source.','../../supplier-relationship-management/solution_specification/object_model/supplier-management-role-logical-model.md',{internal_name:'SysGroupEntity'});
+const facility=ext('facility','Supplier Facility','Authoritative manufacturing facility and shipping-depot entity, distinguished by governed SRM entity semantics.','../../supplier-relationship-management/ootb-srm-baseline-model/object-inventory.csv',{internal_name:'SupplierMgmt_FacilityObject',stable_id:'df5c58cd-a62e-4a11-8ff3-a49936e53fbb',source_package:'SIA - OOTB SRM Export(v1.0.0.0).ipack',source_pointer:'/GraphData/Items/0/GraphData/Items/3',baseline_declared_fields:7,system:false});
 const supplierAbstract=ext('supplier_abstract','Supplier Abstract','Exact supplier entity for role resolution, including facility/depot; never infer membership from company.','../../supplier-relationship-management/solution_specification/object_model/supplier-management-role-logical-model.md',{internal_name:'SupplierMgmt_SupAbstractObject',abstract:true});
 const supplierRole=ext('supplier_role','Supplier Specific Role','Shared target Group-derived exact-entity role; current inherited Members determine action eligibility; tenant deployment binding unverified.','../../supplier-relationship-management/solution_specification/object_model/supplier-management-role-logical-model.md');
 const managementRole=ext('management_role','Supplier Management Role','Shared governed target role library used to resolve Supplier Specific Role; no new PPAP role catalogue; tenant deployment binding unverified.','../../supplier-relationship-management/solution_specification/object_model/supplier-management-role-logical-model.md');
@@ -87,22 +89,56 @@ const answer=obj('answer','PPAP Answer','One editable typed answer per element a
 const evidence=obj('evidence','PPAP Evidence Snapshot','Immutable multi-file/answer submission, approval and reuse lineage required by ADR-023; native audit alone cannot provide independent copied evidence containers.');
 const evidenceAnswer=obj('evidence_answer','PPAP Evidence Answer','Immutable typed answer component copied into an evidence snapshot.');
 const resultLink=obj('result_link','PPAP Inspection Result Link','Links a required element to a specialist result/version with engineer acceptance evidence.');
-const pilotLink=obj('pilot_link','PPAP Pilot Program Link','Links new-model PPAP and physical build event to an externally owned pilot program.');
+const pilotLink=obj('pilot_link','PPAP Pilot Program Link','One association per selected build event for an externally owned pilot program initiated from a new-model PPAP.');
 const thread=obj('thread','PPAP Discussion Thread','Subject and immutable audience boundary, independent of workflow tasks.','discussion');
 const post=obj('post','PPAP Discussion Post','Append-only posted body and attachments, optional reply relationship.','discussion');
+
+// Append evidenced inheritance dependencies so existing numbered sections keep their anchors.
+const baselineAuthority='../ootb-ppap-baseline-model/field-catalogue.md';
+for(const [id,internal] of [
+ ['subject','SysSubjectEntity'], ['project_task','ProjectFwk_ProjectTaskObject'],
+ ['action_plan','ActionPlans_ActionPlanAbsObject'], ['corrective_action','FragApplication_AbCorrectivActiObject']
+]){
+ const source=baseline.objects.find(b=>b.internal_name===internal);
+ ext(id,source.display_name,'Shared inheritance declaration. PPAP consumes it through its documented concrete objects.',baselineAuthority,{internal_name:internal});
+}
+for(const o of objects){
+ const source=o.stable_id?baseline.objects.find(b=>b.stable_id===o.stable_id):baseline.objects.find(b=>b.internal_name===o.internal_name);
+ if(!source)continue;
+ o.stable_id=source.stable_id;
+ o.source_pointer=source.source_pointer;
+ o.source_package=source.package;
+ o.exported_display_name=source.display_name;
+ o.system=source.metadata.IsSystem;
+ o.abstract=source.metadata.IsAbstract;
+ o.baseline_declared_fields=source.declared_fields.length;
+ if(o.domain==='external')o.evidence='Extracted package declaration';
+ const declaredBase=source.inheritance_parent_id && baseline.objects.find(b=>b.stable_id===source.inheritance_parent_id);
+ const base=declaredBase && objects.find(t=>t.stable_id===declaredBase.stable_id || t.internal_name===declaredBase.internal_name);
+ if(source.inheritance_parent_id&&!base)throw Error('Missing extracted inheritance dependency for '+o.id);
+ o.inheritance_parent=base ? base.id : null;
+ o.inheritance_verified=true;
+}
+facility.evidence='Extracted SRM declaration';
+facility.inheritance_verified=true;
 
 // Existing concrete fields retained for ACTIVE target use. Remaining legacy schema is outside target capture.
 const baselineField=(o,internal,edit,life,req=null)=>{
  const b=baseline.fields.find(f=>f.owner_id===o.stable_id&&f.internal_name===internal);if(!b)throw Error('Missing baseline '+internal);
- const fc=JSON.parse(fs.readFileSync(path.join(root,'docs/phase 2/ppap/ootb-ppap-baseline-model/field-contract.json'),'utf8')).find(f=>f.field_id===b.stable_id);
+ const fc=baselineFields.find(f=>f.field_id===b.stable_id);
  return field(o,b.display_name,fc.row[1],req||(b.metadata.IsRequired?'Y':'N'),fc.row[3],edit,life,{evidence:'Extracted field / Proposed target behavior',stable_id:b.stable_id,internal_name:internal,source_pointer:b.source_pointer});
 };
 baselineField(ppap,'Id','Native identity only; no user edit','Native creation allocates identity; preserve duplicate-name binding ambiguity with inherited Id until tenant verification.');
 const ownerField=baselineField(ppap,'ProjectOwner','Responsible engineer or administrator selects current eligible internal engineer; required before Issue; audited reassignment while open','Issue and all engineer actions recheck assignment; existing ProjectOwner is the sole responsible-engineer field.','Conditional');ownerField.target=employee.id;ownerField.relationship='M:1';ownerField.inverse=null;
+ownerField.default='NULL until an authorized Draft assignment resolves the individual';
+ownerField.edit='Internal engineer or administrator selects an active member of the resolved Engineer Role for the exact Engineer Routing Entity. Issue requires an eligible individual. Recheck and audit reassignment while open. Retain the last actor relationship at closure.';
+ownerField.lifecycle+=' The exported OOTB group filter is baseline selector metadata. The target selector and action-time checks use current role membership.';
 const overallDue=baselineField(ppap,'SubmissionDate','Engineer editable while open with mandatory date-change reason; supplier read only','Current overall PPAP due date; target adapter stops unguarded bidirectional Task.DueDate overwrites; audit old/new/reason.');overallDue.default='None; engineer supplies overall due date at Draft creation, or originating APQP launch explicitly copies its linked Task due date once when present; no unconditional Task expression';
 const settingsField=baselineField(ppap,'Settings','System selected existing APQP Settings; hidden from suppliers','Create handler satisfies required compatibility metadata; guard old settings-dependent handlers for target branch.');settingsField.target=settings.id;settingsField.relationship='M:1';settingsField.inverse=null;
-const taskField=baselineField(ppap,'Task','System populated by originating APQP launch; authorized internal navigation only','Compatibility relationship unchanged; approval emits outcome and completes only a single explicitly bound obligation after scope-aware checks; multiple linked PPAPs require originating owner/adapter resolution. Cancellation flags owner without successful fulfilment.');taskField.target=integratedTask.id;taskField.relationship='M:1';taskField.inverse=null;
-const apqpField=baselineField(ppap,'APQPAbstract','Read-only authorized internal navigation','Existing inverse relationship from APQP.PPAPAbstract; no duplicate stored relationship.');apqpField.target=apqp.id;apqpField.relationship='legacy-inverse';
+const taskField=baselineField(ppap,'Task','System populated by originating APQP launch; authorized internal navigation only','Approval emits an outcome to the explicitly linked obligation. Multiple PPAPs may reference the same task. Its owner resolves outstanding obligations. Cancellation flags the owner for resolution.');taskField.target=integratedTask.id;taskField.relationship='M:1';taskField.inverse='PPAPs';taskField.default='NULL unless an originating APQP launch binds the exact task';
+const taskGrid=baselineField(integratedTask,'PPAPs','Read only within authorized task and PPAP scope','Existing navigation over PPAP.Task. The baseline owns the field definition and security.');Object.assign(taskGrid,{type:'Inverse 1:M grid from PPAP.Task',relationship:'1:M',source:ppap.id,source_field:taskField.name,default:'None',evidence:'Extracted shared endpoint / Inferred cardinality from package relation'});
+const apqpField=baselineField(ppap,'APQPAbstract','Read-only authorized internal navigation','Existing navigation over APQP.PPAPAbstract. Each linked APQP and PPAP requires its own access check.');Object.assign(apqpField,{type:'Inverse 1:M grid from APQP.PPAP Abstract (PPAPAbstract)',relationship:'1:M',source:apqp.id,source_field:'PPAP Abstract',default:'None'});
+const apqpRef=baselineField(apqp,'PPAPAbstract','Existing APQP-owned association. PPAP users have read-only navigation within authorized scope.','APQP retains its existing relationship behavior. PPAP may follow the inverse for launch reconciliation and outcome delivery.');Object.assign(apqpRef,{relationship:'M:1',target:ppap.id,inverse:apqpField.name,default:'None',evidence:'Extracted shared endpoint / Inferred cardinality from package relation'});
 baselineField(ppap,'PPAPCompDate','System read only','Approve PPAP or non-safety Complete PPAP Action Handler writes local business date once; closed immutability.');
 const display=baselineField(ppap,'DisplayField','System calculated read only','Target display calculation uses inherited RecordNo (Record No.), Drawing Number and Drawing Revision Code in that order, separator " / "; NULL context components omitted; verify expression syntax and input/output length before binding; never silently truncate identity.');display.default='Declarative continuing display calculation from inherited Project Framework Project.RecordNo, PPAP.Drawing Number and PPAP.Drawing Revision Code; no Product dependency';display.type='Text (nvarchar); proposed target max 512 characters (baseline exported no maximum)';
 bool(ppap,'Target Configuration?','Y','FALSE for existing; TRUE for target create path only','System read only; hidden','Target Create handler sets TRUE before guarded shared handlers run; never toggle after creation.');
@@ -112,11 +148,12 @@ ref(ppap,'Drawing Revision',drawing,'Conditional','System maps accepted operatio
 link(ppap,'Engineering Release',release,'PPAPs','Conditional','Engineer selects accepted authoritative drawing/part context in Draft; mandatory before Issue for ALL origins including PCR/manual','PCR/manual may reference the existing accepted released drawing context without a new ECS event; controlled intake captures it if absent. Create initializes source; Issue snapshots classifications; no in-flight absorption.');
 txt(ppap,'Drawing Number','Conditional','PPAP Engineering Release.Drawing Number at source selection','System read only; must be populated before Issue','Controlled manual fallback imports authoritative source; issue locks number, no PPAP override.',100);
 txt(ppap,'Drawing Revision Code','Conditional','PPAP Engineering Release.Drawing Revision Code at source selection','System read only; mandatory before Issue','Issue freezes original revision; later change creates new PPAP.',100);
-link(ppap,'Drawing Review',review,'PPAPs','N','System set by Launch PPAP; read only','Retain initial review provenance.');
+link(ppap,'Drawing Review',review,'PPAPs','N','System read only','Launch PPAP binds the originating review, including a controlled manual launch from a completed no-PPAP review. Preserve the original decision. Reconcile the same source change and intended obligation before creating another Draft.');
 ref(ppap,'Originating PCR',pcr,'N','System set by authorized Proceed to PPAP adapter; internal read only','Idempotent launch per PCR decision token and approved scope; no shipment authorization.');
 ref(ppap,'Replaces PPAP',ppap,'N','Engineer selects relevant cancelled PPAP in Draft; read only after Issue','Informational lineage only; does not bypass cancelled-source evidence exclusion.');
 bool(ppap,'Service Parts Only?','Y','FALSE','Engineer in Draft; mandatory validation against approved part purpose before Issue','Eligibility adapter queries central supplier status capabilities; service flag is purpose, not a supplier-status override.');
-ref(ppap,'Visibility Classification',visibility,'Y','Designated visibility manager only; supplier read only','Controlled audited ADR-084 handover may change access without changing criticality, workflow or ownership.');
+const visibilitySelection='Designated visibility manager selects a governed value authorized for this context. Require the shared active-value equivalent of Active?=TRUE for new selection and preserve existing inactive references. The shared catalogue owner must confirm the field binding.';
+ref(ppap,'Visibility Classification',visibility,'Y',visibilitySelection,'Require explicit classification on Draft creation. A management-authorized handover updates the existing PPAP and applicable related access under ADR-084. Preserve entity scope, confidential fields, engineering flags, work ownership and workflow stage.',null,false,'None');
 link(ppap,'Model Change',model,'PPAPs','Conditional','Engineer in Draft; required when Type.Code=NEW_MODEL; optional for explicit connected other types','Changing Type away from NEW_MODEL does not silently clear populated context: Draft user confirms retention or clears all model fields together; immutable context after Issue.');
 ref(ppap,'Manufacturing Stage',stage,'Conditional','Engineer in Draft; required when Model Change populated; hidden and NULL when no Model Change','Draft context clearing clears stage after warning; issued context locked.',null,true);
 bool(ppap,'Schedule Connected?','Y','TRUE when Model Change selected; FALSE otherwise','Engineer may Disconnect/Reconnect while open with warning and reason; FALSE forced if Model Change NULL','Schedule recalculation handler operates only when TRUE; manual dates persist disconnected.');
@@ -125,7 +162,7 @@ ref(ppap,'Template Version',templateVersion,'Conditional','System read only; man
 ref(ppap,'Operating Policy',policy,'Y','System read only','Create handler binds single active operating policy; current configurable settings govern future reminders; issued deadline snapshots remain fixed.');
 ref(ppap,'Engineer Routing Entity',supplierAbstract,'Conditional','Engineer or administrator in Draft; required before Issue; exact governed supplier context','Resolve internal supplier-specific engineer role by Type and Operating Policy role mapping; no company-to-facility/depot fallback; issued routing context retained.');
 ref(ppap,'Engineer Role',supplierRole,'Conditional','System read only; required before Issue','Resolve Engineer Routing Entity plus current policy role for Type; Project Owner must be current eligible member at Issue and on engineer action; reassignment stays in eligible role.');
-ref(ppap,'Management Approver Pool',group,'Conditional','Administrator sets governed eligible group; mandatory before Issue when any selected part Important Safety?=TRUE','Current membership validated on final action; no HR Immediate Supervisor shortcut.');
+ref(ppap,'Management Approver Pool',group,'Conditional','Administrator selects the governed group. Show internally and require at Issue if any selected PPAP Part.Important Safety?=TRUE. Otherwise keep an existing default available internally with no approval authority until safety applies.','Draft creation copies the policy pool if available. Revalidate eligible current membership at Issue and final approval.',null,false,'PPAP.Operating Policy.Default Management Approver Pool at Draft creation, otherwise NULL');
 ref(ppap,'Final Management Approver',employee,'Conditional','Engineer selects current eligible pool member before Complete PPAP when management required; otherwise NULL and hidden','Assign/reassign only while open, notify; engineer can select self if eligible; no automatic stage bypass.');
 date(ppap,'Issued Overall Due Date','Conditional','NULL','System read only; mandatory once issued','Issue snapshots PPAP Due Date once.');
 stamp(ppap,'Issued At','Issue writes authenticated server timestamp once; retained after closure.');
@@ -143,14 +180,16 @@ ref(ppap,'Cancelled By',employee,'N','System read only','Cancel PPAP writes actu
 stamp(ppap,'Approved At','Final approval or non-safety Complete PPAP writes once, in same logical transaction as immutable output creation.');
 ref(ppap,'Approved By',employee,'N','System read only','Records actual authenticated approving actor; engineer for non-safety; eligible management actor for safety.');
 txt(ppap,'Approved Manufacturing Facility Label','Conditional','NULL','System read only; required at approval, NULL beforehand','Approval Action Handler snapshots Manufacturing Facility native display value with its stable identity; native display-field binding verified under certificate gate; immutable source for certificate rendering/authorized retry.',255);
-txt(ppap,'Approved Supplier Label','Conditional','NULL','System read only; required at approval, NULL beforehand','Approval Action Handler snapshots Manufacturing Facility.ParentCompany native display value; exact existing shared field binding verified before build; stable facility/company identity remains in shared relationship; immutable certificate evidence.',255);
+txt(ppap,'Approved Supplier Label','Conditional','NULL','System read only; required at approval, NULL beforehand','Approval snapshots the display value reached through Supplier Facility.ParentCompany. The SRM baseline identifies field 22a0255f-8f98-4f9f-abde-47fe70d9d0a7. Verify tenant binding before rendering. Read the frozen label on retries.',255);
 txt(ppap,'Approved Authority Label','Conditional','NULL','System read only; required at approval, NULL beforehand','Approval Action Handler snapshots authenticated Approved By native display value; actual actor identity remains Approved By; label immutable so later person-name changes cannot rewrite certificate.',255);
 txt(ppap,'Certificate Reference','N','NULL','System read only; authorized supplier/internal view after approval','Approve allocates unique opaque reference; verification always requires authorized access; QR optional, no public endpoint assumed.',100);
-files(ppap,'Approval Certificate','Read only authorized download after approval','Approval renderer creates controlled PDF from approved frozen package; exactly one active issued artifact, retry by Certificate Reference; retain original bytes.');
+const certificateFile=files(ppap,'Approval Certificate','Authorized readers may download the issued certificate after approval. System rendering and controlled repair own the artifact.','Approval renders the controlled PDF from frozen facts. Require one complete artifact for the approval reference. Use the same reference and immutable inputs on retry.');
+certificateFile.required='Conditional';
 
 // Per-part approval scope and separate shipping-depot routing.
-link(ppapPart,'PPAP',ppap,'Parts');
-ref(ppapPart,'Part',part,'Y','Engineer selects active drawing-associated part in Draft','Validate exact drawing association and facility eligibility; no free-text part identity.');
+const partScope=link(ppapPart,'PPAP',ppap,'Parts','Y','System binds the owning Draft on initial selection or engineer adjustment. Read only thereafter.','When an accepted drawing is bound to a new Draft and authoritative associations are available, initialize one row per active drawing-associated part. Run initialization once for that draft and source. An engineer may remove inapplicable parts, add eligible parts and resolve discrepancies before Issue. Guard duplicate delivery with native operation identity so retry never restores an intentional deselection. Freeze the approved set at Issue.');
+ppap.fields.find(f=>f.name===partScope.inverse).lifecycle+=' Draft initialization exposes the active drawing-associated parts for engineer confirmation or adjustment. Retry must preserve deliberate deselections. Issue requires at least one retained row.';
+ref(ppapPart,'Part',part,'Y','Initial Draft action preselects currently active drawing-associated parts when authoritative associations are available. The engineer may deselect or add eligible parts before Issue.','Unique PPAP + Part. Require authoritative drawing association and facility eligibility. Copy Source Release Part classifications at selection. If the authoritative list is unavailable, permit verified manual selection in Draft and block Issue while any selected identity or classification is unresolved.');
 ref(ppapPart,'Source Release Part',releasePart,'Conditional','System read only; mandatory before Issue for ALL origins','Selection handler requires Part equal selected Part, Engineering Release equal PPAP.Engineering Release and its Drawing Revision equal PPAP.Drawing Revision; copies authoritative flags and identity; missing/mismatched provenance blocks Issue.');
 txt(ppapPart,'Part Number','Y','Source Release Part.Part Number','System read only','Select Part copies display identity; frozen at Issue.',100);
 txt(ppapPart,'Part Description','N','Source Release Part.Part Description','System read only','Select Part captures description for approved certificate and historical scope.',255);
@@ -167,11 +206,11 @@ ref(element,'Template Requirement Version',lineVersion,'Conditional','System rea
 txt(element,'Setup Addition Reason','Conditional','NULL','Engineer in Draft; mandatory when Template Requirement Version=NULL; otherwise NULL','Add Governed Element records reason and exact requirement version; source identity and applicability lock at Issue.');
 bool(element,'Required?','Y','Template Requirement Version applicability evaluation; TRUE for Add Governed Element','Engineer in Draft only; supplier read only','Protected requirements cannot become FALSE; FALSE requires Exclusion Reason; after Issue never change.');
 bool(element,'Protected?','Y','Requirement Version.Protected? OR applicable Template Requirement Version.Protected?; absent template row contributes FALSE','System read only','Initialize Elements/Add Governed Element computes combined mandate; requirement-set and flags freeze at Issue.');
-txt(element,'Exclusion Reason','Conditional','NULL','Engineer in Draft; required when Required?=FALSE; visible internal and supplier applicable explanation; cleared on Draft change back to TRUE','Issue retains excluded row and reason as scope evidence; no operational task/reminders for excluded work.');
+txt(element,'Exclusion Reason','Conditional','NULL','Responsible engineer enters the reason in Draft. Restrict the full rationale to authorized internal users. The engineer may give a supplier-safe explanation through an authorized discussion.','Issue preserves the excluded row and reason. Excluded work receives no operational workflow or reminders.');
 ref(element,'Work Pattern',workPattern,'Y','System read only','Initialize Elements copies Requirement Version.Work Pattern; issue locks routing pattern.',null,true,'Requirement Version.Work Pattern');
-ref(element,'Routing Entity',supplierAbstract,'Conditional','Engineer chooses exact linked depot/facility in Draft; required for SUPPLIER pattern and where internal supplier-specific route applies; otherwise NULL','Resolve exact-entity Supplier Specific Role; no company/facility/depot fallback; preserve used entity after Issue.');
-ref(element,'Assigned Role',supplierRole,'Conditional','System resolves exact Routing Entity plus Requirement Version.Routing Role; engineer can resolve missing assignment before issue','Required when pattern SUPPLIER or configured role routing applies; recheck current membership at actions; no automatic fallback.');
-ref(element,'Assigned Team',group,'Conditional','Engineer selects inspection team for Work Pattern.Code=INSPECTION or JOINT; hidden/NULL for other patterns unless requirement config defines internal team','Current eligible members can act; no copy of members into another group.');
+ref(element,'Routing Entity',supplierAbstract,'Conditional','Engineer selects the exact linked facility/depot in Draft for required role-routed work. Keep NULL and hide the selector when routing does not apply.','Resolve exact-entity Supplier Specific Role, preserve used entity after Issue and recheck the entity on actions.');
+ref(element,'Assigned Role',supplierRole,'Conditional','System read only. Show the resolved role for required role-routed work. If resolution fails, the engineer must correct the source configuration or entity before Issue.','Resolve Routing Entity plus Requirement Version.Routing Role, recheck current membership at actions and reject ambiguous or empty required roles. Where no role route applies clear the unissued assignment.');
+ref(element,'Assigned Team',group,'Conditional','Engineer selects an eligible inspection team when Work Pattern.Code=INSPECTION or JOINT and Required?=TRUE. Hide and clear the team for other patterns before Issue. Retain issued assignment history.','Issue validates current members. Reassignment while open requires an eligible team in the same scope. The team coordinates JOINT work.');
 ref(element,'Assigned Person',employee,'N','Engineer may assign/reassign eligible individual while open; person must remain eligible for entity/team/role context','Initialize defaults PPAP.Project Owner for INTERNAL when no separate configured route; otherwise NULL leaves current eligible role/team responsible. Issue requires a real eligible route. Assignment handler audits/notifies; no automatic overdue reassignment.');
 ref(element,'Schedule Phase',phase,'N','Engineer may assign in Draft or Move Schedule Phase for open schedule-connected work with mandatory reason; supplier read only','Initialize copies Template Requirement Version.Schedule Phase; NULL for manual date rules. Model-specific bulk phase move validates new cell, warns/clears incompatible Manual Due Date only on connected work, recalculates open work; disconnected manual dates await explicit Reconnect; completed/closed work and issued baseline/config lineage preserved.',null,true,'Template Requirement Version.Schedule Phase, otherwise NULL');
 integer(element,'Offset Days','Y','Template Requirement Version.Offset Days, otherwise 0','Read only for template row; engineer in Draft for governed addition','Integer calendar offset frozen at Issue; may be negative.');
@@ -210,7 +249,11 @@ txt(evidence,'Review Feedback','Conditional','NULL','System read only; assignee 
 
 function typedValues(o,edit,sourcePrefix=null){
  const types=[['Answer - Text','Text; max 8000 characters','TEXT'],['Answer - Number','Float; finite; no silent rounding','NUMBER'],['Answer - Yes or No','Nullable Boolean; NULL is unanswered','BOOLEAN'],['Answer - Date','Date; no time component','DATE']];
- for(const [n,t,c] of types)field(o,n,t,'Conditional',sourcePrefix?`Submit: ${sourcePrefix}.${n}; Retain: selected source PPAP Evidence Answer.${n}, or reconciled receiving PPAP Answer.${n}`:'NULL',edit+`; visible when Question Version.Answer Type.Code=${c}; required only when that type matches AND Question Version.Required?=TRUE; optional matching-type questions remain visible; other types hidden`,sourcePrefix?`Submit/Retain Action Handler copies named source value; immutable, other typed values NULL. Preserve original source question version; receiving required answers must also be satisfied, never coerce changed answer types.`:`Save clears other typed fields only in editable preparation; if published type changes it creates a new Question Version, never mutate old question/answer context. Submit validates the matching value (FALSE and numeric 0 count as answered).`);
+ for(const [n,t,c] of types){
+  const f=field(o,n,t,'Conditional',sourcePrefix?`Submit copies ${sourcePrefix}.${n}. Retain copies selected source PPAP Evidence Answer.${n} or reconciled receiving PPAP Answer.${n}.`:'NULL',edit+`. Show when Question Version.Answer Type.Code=${c}.`,sourcePrefix?'Submit or Retain copies once. Preserve the original question version and validate receiving required answers.':'Save clears nonmatching working values. Submit validates the matching value. FALSE and numerical zero count as answered.');
+  f.condition=`Question Version.Answer Type.Code=${c} and Question Version.Required?=TRUE at Submit or Retain`;
+  f.otherwise='A matching optional value may remain NULL. Hide nonmatching fields and keep them NULL. Preserve published and frozen evidence values.';
+ }
 }
 link(answer,'Element',element,'Answers');
 ref(answer,'Question Version',questionVersion,'Y','System read only','Initialize Elements creates exactly one answer per Element+Question Version; resubmission edits same working answer.');
@@ -226,16 +269,16 @@ bool(resultLink,'Accepted?','Y','FALSE','Responsible engineer in Engineer Review
 txt(resultLink,'Acceptance Comment','Conditional','NULL','Engineer; required when rejecting result for use; optional when Accepted?=TRUE; retain on review','Native audit captures acceptance change; signed-off result links locked with approved snapshot, correction creates fresh working links rather than editing historical ones.');
 ref(resultLink,'Evidence Snapshot',evidence,'N','System read only','Submit binds result links to current snapshot; snapshot-specific links immutable after decision; new correction creates new links.');
 link(pilotLink,'PPAP',ppap,'Pilot Programs');
-ref(pilotLink,'Build Event',buildEvent,'Y','Engineer selects event for same Model Change','Launch Pilot validates PPAP.Type.Code=NEW_MODEL; event model must equal PPAP.Model Change.');
-ref(pilotLink,'Pilot Program',pilot,'Y','System read only','External program launch adapter creates/links once per explicit launch token; no auto-creation merely because Drawing Review completes.');
+ref(pilotLink,'Build Event',buildEvent,'Y','Responsible engineer selects one or more distinct events from the same Model Change in the launch action. Each saved link holds one selected event.','Launch Pilot Program requires PPAP.Type.Code=NEW_MODEL. Validate every Build Event.Model Change against PPAP.Model Change and restrict program parts to PPAP.Parts. Direct navigation applies both model and PPAP security.');
+ref(pilotLink,'Pilot Program',pilot,'Y','System read only','Launch Pilot Program obtains one program identity per launch token from the Pilot Part Data owner. After external acknowledgement, create one association per selected event, unique on PPAP + Pilot Program + Build Event. On retry resume the same launch and fill missing associations. Report completion only after every selected event is linked.');
 
 // Discussion policy chooses the ADR-107 permitted separate-thread fallback to make audience immutable.
 link(thread,'PPAP',ppap,'Discussion Threads');
 txt(thread,'Subject','Y','None','Authorized participant prepares before first post; immutable after first post','Thread create checks PPAP open, record access and scope.',255);
-bool(thread,'Internal Only?','Y','TRUE for internal author; FALSE forced for supplier author','Internal author chooses before first post; supplier forced FALSE/read only; immutable after first post','External thread requires authorized supplier-visible audience; internal content cannot become external.');
+bool(thread,'Internal Only?','Y','TRUE for internal author; FALSE forced for supplier author','Internal author chooses before first post; supplier forced FALSE/read only; immutable after first post','Commit the subject, immutable audience and first nonblank post together. Preserve the audience for every further post. Roll back a thread creation if its initial post cannot commit.');
 field(thread,'Notification Recipients','Native M:N to Employee; inverse disabled; no junction attributes','N','None','Thread author/authorized participants select only users eligible to see thread while PPAP open','Notify on new post; membership never grants record access; native notification deduplication, no workflow tasks.',{target:employee.id,relationship:'M:N',inverse:null});
 link(post,'Thread',thread,'Posts');
-ref(post,'Reply To',post,'N','Author chooses visible post in same Thread before Post; immutable afterward','Validate same Thread; no mixed visibility within a thread.');
+ref(post,'Reply To',post,'N','Author may cite an earlier visible post in the same Thread before posting. Store once.','Display posts in one chronological thread, ordered by Posted At then native identity. Reply To identifies the cited post only. Thread determines audience and navigation. A reply cannot acquire a separate audience or initiate a nested thread.');
 txt(post,'Body','Y','None','Authorized thread participant before Post only; nonblank text mandatory including attachment posts; never edit/delete after Post','Post validates PPAP open; encode/sanitize rich content through native controls; corrections require a new reply.',8000);
 files(post,'Attachments','Author prepares before Post; append-only immutable after Post; same access as thread','Post freezes native attachment collection including additions/deletions; both discussion objects read only after PPAP Approved/Cancelled.');
 ref(post,'Posted By',employee,'Y','System read only','Post writes authenticated actor once; external supplier-to-native actor identity binding must be verified, no invented contact-to-Employee conversion.');
@@ -322,6 +365,7 @@ policy.initial_values=[{Code:'PPAP_DEFAULT','Business Time Zone':'Pending SIA/te
 txt(model,'Code','Y','None','Designated model lead; immutable after first related PPAP Issue','Unique model/program code; not ECS number.',100);
 txt(model,'Name','Y','None','Designated model lead; audited','Display label; not a schedule key.',255);
 ref(model,'Model Lead',employee,'Y','Designated schedule administrator','Current designated lead maintains date matrix/build events; does not inherit ownership of linked PPAP.');
+ref(model,'Visibility Classification',visibility,'Y',visibilitySelection,'ADR-084 requires a classified model summary. At creation require the authorized initial classification. Management-controlled handover audits the prior and new class, actor, time and applicable records. Recalculate permitted access without transferring open work. Shared dates and build-event selections require model access. Viewing a linked PPAP, pilot or file also requires its governing entity, classification and lifecycle permissions.',null,false,'None');
 bool(model,'Active?','Y','TRUE','Schedule administrator','FALSE blocks new connections; current PPAP and published historical context retained.');
 link(modelDate,'Model Change',model,'Dates','Y','Model lead or schedule administrator','Unique Model Change+Phase+Manufacturing Stage; update triggers connected-open-work recalculation.');
 ref(modelDate,'Phase',phase,'Y','Model lead; active values for new row','Freeze identity once referenced by issued work; changing key means a deliberate new row.',null,true);
@@ -349,7 +393,8 @@ field(release,'Candidate Manufacturing Facilities','Native M:N to Supplier Facil
 bool(release,'Manual Intake?','Y','FALSE','System read only','Controlled manual creation sets TRUE and requires source evidence; automated reconciliation matches same canonical release identity, does not generate another review.');
 txt(release,'Content Fingerprint','Y','Integration computes SHA-256 of agreed canonical semantic payload','System read only','Payload canonicalization/transport mapping requires interface agreement; replay same identity+fingerprint is idempotent, conflicting content uses controlled source-correction route.',64);
 ref(release,'Corrects Release',release,'N','Integration service or controlled intake administrator before acceptance','Only a genuine source correction to same source event/drawing revision; preserve both immutable contexts. New engineering change never uses this field to absorb into older PPAP.');
-files(release,'Source Evidence','Integration service or intake administrator before accept; read only after acceptance','Retain original source/file evidence; no automatic deletion; native execution logs own retry diagnostics.');
+const sourceFiles=files(release,'Source Evidence','Integration service or controlled intake administrator may attach source material before acceptance. Read only on accepted records.','Accept Release validates the supporting file for controlled manual intake. Retain original source bytes under the governed release scope.');
+sourceFiles.required='Conditional';
 stamp(release,'Accepted At','Accept Release handler stamps only after full release+part graph validation; no partial accepted graph.');
 link(releasePart,'Engineering Release',release,'Parts','Y','Integration service or intake administrator before acceptance','Unique Engineering Release+Part canonical identity.');
 ref(releasePart,'Part',part,'Y','Integration maps; restricted administrator resolves authoritative mapping','Accepted graph requires canonical operational part; no isolated API-object relationship.');
@@ -365,11 +410,65 @@ date(review,'Due Date','Y','Engineering Release.Drawing Release Date + Operating
 ref(review,'Operating Policy',policy,'Y','System read only','Accept Release binds current policy; initial Due Date snapshot preserved.');
 bool(review,'PPAP Required?','Y','TRUE','Responsible engineer while review open','No-PPAP decision requires active Exception Reason and mandatory rationale; new revision cannot be absorbed by an older PPAP.');
 ref(review,'Exception Reason',noPpapReason,'Conditional','Engineer when PPAP Required?=FALSE; hidden/NULL when TRUE; active values only','Save clears only before review closure if PPAP Required? returns TRUE; no-PPAP completion requires controlled source-backed reason.',null,true);
-txt(review,'Decision Rationale','Conditional','NULL','Engineer; mandatory if PPAP Required?=FALSE; retained on closure','Records governed exception or PPAP launch explanation; native workflow preserves decision.');
+txt(review,'Decision Rationale','Conditional','NULL','Responsible engineer enters a nonblank rationale for either PPAP Required? decision in the open review. Read only after completion.','Complete Drawing Review preserves the rationale with the original outcome, actual reviewer and timestamp in native workflow history.');
 ref(review,'Already Created PPAP',ppap,'N','Engineer may link only PPAP created for SAME canonical source change and intended facility/scope','This is duplicate-link reconciliation only; never address a different engineering change using an existing open PPAP.');
 bool(review,'Inspection Specification Review Required?','Y','TRUE','Engineer while review open','Initial review explicitly decides specification-review need; detailed spec version control stays in Product Management.');
 txt(review,'Inspection Specification Disposition','Conditional','NULL','Engineer; required to complete initial review; records linked spec-review outcome or routed work reference','Review completion does not auto-create pilot program or require all later inspection execution complete.');
-ref(review,'Released Inspection Specification Version',specVersion,'Conditional','Engineer selects released version covering affected drawing/revision/parts; mandatory when Inspection Specification Review Required?=TRUE','Complete Drawing Review validates released status, correct scope and version binding; pending routed work/text alone cannot satisfy this checkpoint; NULL retained only when review not required with rationale.');
+ref(review,'Released Inspection Specification Version',specVersion,'Conditional','Engineer selects a released version covering the affected drawing/revision/parts. Show and require it at completion if Inspection Specification Review Required?=TRUE. If FALSE, hide and clear this uncommitted selection in the open review and retain the reason in Inspection Specification Disposition.','Complete Drawing Review validates released status, scope and version. Preserve the closed decision and version reference.');
+
+// Pair each conditional declaration with its action or business predicate and its other-state behavior.
+function condition(owner,names,predicate,otherwise){
+ for(const name of names){
+  const f=owner.fields.find(x=>x.name===name);
+  if(!f||f.required!=='Conditional')throw Error('Unknown conditional field '+owner.name+'.'+name);
+  Object.assign(f,{condition:predicate,otherwise});
+ }
+}
+const draftIssue='Issue PPAP is invoked, or PPAP.Issued At is populated';
+const draftScope='Visible to eligible internal Draft users. Retain valid preparation while the Draft is open. An incomplete Draft may be saved. Preserve issued values after closure.';
+condition(ppap,['Project Owner','Manufacturing Facility','Drawing Revision','Engineering Release','Drawing Number','Drawing Revision Code','Engineer Routing Entity','Engineer Role'],draftIssue,draftScope);
+condition(ppap,['Template','Template Version'],draftIssue,'Visible internally in Draft. Keep an existing template/version during preparation. Reset Draft Elements must clear generated rows and the version before switching templates. Preserve issued values.');
+condition(ppap,['Model Change'],'Type.Code=NEW_MODEL','For RUNNING_CHANGE or PROCESS_CHANGE the engineer may explicitly retain or select model context in Draft. Clearing it clears stage and disconnects the schedule. Preserve issued context.');
+condition(ppap,['Manufacturing Stage'],'Model Change is populated','If Model Change is NULL in Draft, clear and hide the stage. Preserve issued scope.');
+condition(ppap,['Management Approver Pool'],'Issue PPAP with at least one selected PPAP Part.Important Safety?=TRUE','Without a selected safety part the internal pool may remain as a policy default. Its presence alone never starts management review.');
+condition(ppap,['Final Management Approver'],'Complete PPAP with at least one selected PPAP Part.Important Safety?=TRUE','Hide and leave NULL for the non-safety route. Validate the selected active pool member at submission and decision, then preserve the approval actor.');
+condition(ppap,['Issued Overall Due Date'],'Issue PPAP succeeds','Leave NULL before issue. Display the frozen date to authorized readers once issued, including after closure.');
+condition(ppap,['Replacement Reason'],'Replacement Required?=TRUE','When FALSE keep NULL and hide. Preserve reason and source hold on cancellation.');
+condition(ppap,['Management Return Comment'],'Return for More Information is invoked','Keep previous comments in restricted native history. Outside that action the current comment is read only for authorized internal users.');
+condition(ppap,['Cancellation Reason'],'Cancel PPAP is invoked','Before cancellation leave NULL and hide the input outside the action. Retain the committed reason as read-only audit evidence.');
+condition(ppap,['Approval Certificate'],'Approve PPAP or the non-safety Complete PPAP commits Approved','Keep empty and hidden before approval. Once issued, expose the single frozen PDF to authorized readers.');
+condition(ppap,['Approved Manufacturing Facility Label','Approved Supplier Label','Approved Authority Label'],'Approve PPAP or the non-safety Complete PPAP commits Approved','Keep NULL before approval. Expose frozen labels through the governed approval output after approval.');
+condition(modelDate,['Change Reason'],'Save changes the persisted Planned Date','For initial entry no prior-date reason is required. Keep the last reason read only on other saves and record each date change in native audit.');
+const flagNames=['Important Safety?','Important Quality?','Regulated?'];
+condition(release,['Source Evidence'],'Accept Release is invoked with Manual Intake?=TRUE','For automated releases files are optional. Retain any existing files, freeze accepted files, and keep their direct links restricted.');
+condition(releasePart,flagNames,'Issue PPAP uses the selected Source Release Part','If unknown keep NULL visible to the authorized source administrator. Preserve explicit FALSE. Correct accepted source data through a separately accepted correction.');
+condition(review,['Exception Reason'],'PPAP Required?=FALSE on Complete Drawing Review','Switching to TRUE before closure clears and hides the exception selector. Preserve the original closed decision.');
+condition(review,['Decision Rationale'],'Complete Drawing Review is invoked for either value of PPAP Required?','Show throughout the open review. Permit NULL until completion and preserve the original rationale on later manual PPAP launch.');
+condition(review,['Inspection Specification Disposition'],'Complete Drawing Review is invoked','Show to the internal reviewer during preparation. Permit incomplete Draft text. Retain the completed disposition as read only.');
+condition(review,['Released Inspection Specification Version'],'Complete Drawing Review with Inspection Specification Review Required?=TRUE','Clear and hide the reference if no review is required before closure. The engineer records the reason in the disposition.');
+condition(ppapPart,['Source Release Part',...flagNames],draftIssue,'Before issue permit NULL if source mapping or flags are missing. Show unresolved data to the engineer, retain explicit FALSE and refresh from the selected release in Draft. Freeze the issued source.');
+condition(ppapPart,['Average Actual Mass (kg)','Average Metal Mass (kg)'],'Complete PPAP is invoked for this included part','Before final submission show the fields to the authorized supplier during In Progress. Permit NULL. Lock both at management submission or approval. Only a targeted Request Mass Correction after management return reopens both.');
+condition(element,['Template Requirement Version'],'Initialize Elements generates this element','Add Governed Element leaves the template-row link NULL. Show the populated reference read only to authorized engineers.');
+condition(element,['Setup Addition Reason'],'Template Requirement Version is NULL for Add Governed Element','For a template-generated row hide the input and keep NULL. Freeze the recorded addition reason at issue.');
+condition(element,['Exclusion Reason'],'Required?=FALSE','Clear and hide in Draft if Required? returns TRUE. Preserve the issued disposition.');
+condition(element,['Routing Entity','Assigned Role'],'Required?=TRUE and either Work Pattern.Code=SUPPLIER or Requirement Version.Routing Role is populated','For other patterns with no role route or excluded Draft rows keep the role route inactive. Clear unused role and entity before issue. Never rewrite historical issued assignments.');
+condition(element,['Assigned Team'],'Required?=TRUE and Work Pattern.Code is INSPECTION or JOINT','Hide and clear the team in Draft for other patterns. Historical issued assignments remain auditable.');
+condition(element,['Effective Due Date'],'Required?=TRUE on Issue PPAP','Allow NULL in Draft or for excluded work. Recalculate valid open dates as configured. Preserve completed work.');
+condition(element,['Issued Baseline Due Date'],'Required?=TRUE and Issue PPAP succeeds','Keep NULL until issued. Excluded elements receive no issued due-date snapshot. Expose the frozen issued value to authorized readers.');
+condition(element,['Date Change Reason'],'Change Due Dates, Move Schedule Phase, Disconnect Schedule or Reconnect Schedule changes a governed date','Show input only to the authorized actor during the change. Retain earlier reasons in native audit. Model-date recalculation references its governing Model Date.Change Reason.');
+condition(element,['Review Feedback'],'Return Element is invoked','Show input to the engineer on return and committed feedback to the authorized assignee. Preserve prior values with the reviewed evidence.');
+condition(element,['Correction Reason'],'Reopen for Correction is invoked','Keep previous reasons read only in native history. Hide the input on other actions.');
+condition(evidence,['Compatibility Confirmation'],'Retain Evidence and Reused From is populated','Leave NULL on a fresh submission. Freeze the engineer confirmation inside the receiving snapshot.');
+condition(evidence,['Nonlatest Selection Reason'],'Retain Evidence selects an eligible snapshot other than the latest at commit time','Hide and keep NULL on a fresh submission or latest selection. Preserve the reason on the frozen receiving snapshot.');
+condition(evidence,['Review Feedback'],'Return Element marks this snapshot rejected','Keep NULL until return. Preserve authorized feedback and immutable rejection history.');
+condition(resultLink,['Acceptance Comment'],'Engineer rejects a linked result for use during Engineer Review','Initial unanswered review can keep NULL while Accepted?=FALSE. On acceptance the comment is optional. Preserve the decision with its snapshot.');
+
+// These three records share their source record's read audience. File and field restrictions still apply.
+for (const [owner, name] of [[answer, 'Element'], [evidenceAnswer, 'Evidence Snapshot'], [post, 'Thread']]) {
+ const field = owner.fields.find(f => f.name === name);
+ field.permission_source = { status: 'Proposed', operations: ['View'] };
+ field.lifecycle += ' Proposed M:1 Permission Source for View only. Access follows the scoped source record and ends on loss of source View. Enforce field and file restrictions independently.';
+}
 
 // General object-level constraints used by generated docs and validation.
 const constraints={
@@ -384,20 +483,58 @@ const constraints={
 for(const o of objects){o.constraints=constraints[o.id]||[];if(o.domain==='catalogue'&&!o.initial_values.length)o.pending_initial_values='Source-backed SIA values pending PPAP-INPUT-001; do not invent phases, stages or exception reasons.';}
 for(const o of [release,releasePart])for(const f of o.fields)if(f.relationship!=='1:M'){f.edit+='; immutable after Engineering Release.Accepted At is populated';f.lifecycle+=' Corrections create controlled replacement source context; never overwrite an accepted release graph.';}
 
+for(const o of objects){
+ for(const f of o.fields){
+  if(f.required==='Conditional'){
+   if(!f.condition||!f.otherwise)throw Error('Missing condition or other-state behavior for '+o.name+'.'+f.name);
+   f.edit=f.edit.replace(/[.\s]+$/, '')+'. Required when '+f.condition+'. '+f.otherwise;
+  }
+ }
+}
+
 function cell(x){return String(x).replace(/\|/g,'\\|').replace(/\r?\n/g,'<br>');}
 function csv(rows){return rows.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(',')).join('\r\n')+'\r\n';}
 function write(n,s){fs.writeFileSync(path.join(dir,n),s,'utf8');}
 const fieldRows=objects.flatMap(o=>o.fields.map(f=>({object_id:o.id,object:o.name,...f})));
-const modelData={title:'PPAP target logical Intelex model',date:'2026-11-17',status:'Draft for technical review; not deployed',baseline_sha256:crypto.createHash('sha256').update(fs.readFileSync(baselinePath)).digest('hex'),source_decision_ids:decisions.filter(x=>x.status==='confirmed').map(x=>x.id),objects};
+const modelData={title:'PPAP target logical Intelex model',date:revisionDate,status:'Revision 2. Proposed for technical review',baseline_sha256:crypto.createHash('sha256').update(fs.readFileSync(baselinePath)).digest('hex'),source_decision_ids:decisions.filter(x=>x.status==='confirmed').map(x=>x.id),objects};
 write('ppap-target-model.json',JSON.stringify(modelData,null,2)+'\n');
 write('ppap-target-field-contract.json',JSON.stringify(fieldRows,null,2)+'\n');
-write('ppap-target-object-inventory.csv',csv([['Logical ID','Object','Disposition / evidence','Inheritance parent','Stable metadata ID','Purpose'],...objects.map(o=>[o.id,o.name,o.evidence,o.inheritance_parent?objects.find(x=>x.id===o.inheritance_parent).name:o.id==='project'?'None (extracted)':o.domain==='external'?'Unresolved; shared authority, no change proposed':'None (proposed)',o.stable_id||'Not allocated; logical design only',o.purpose])]));
-let md='# PPAP target — canonical field-level implementation contract\n\n**Draft · 17 November 2026 · Logical Intelex model · Proposed unless explicitly extracted.**\n\n[Technical specification](ppap-target-technical-specification.md) · [Object model](ppap-target-object-model.md) · [Machine-readable contract](ppap-target-field-contract.json)\n\nThis contract defines the active target configuration. Existing compatibility fields that are not used by target forms, calculations, workflows or reporting are dispositioned individually in [baseline impact](ppap-baseline-change-impact.md); they remain in the historical schema and the unchanged baseline, not in target data capture. Shared objects have one linked field authority; no divergent replica field definitions or inheritance are proposed here. Logical IDs in this document are design identifiers, not allocated Intelex GUIDs.\n\nNew operational objects use native identity, workflow and audit infrastructure. No extra custom identity/state/audit fields are implied. Native attachment collections and M:N maps are explicitly identified. Date arithmetic and filters below are declarative requirements, not executable Intelex expressions. Native bindings, transaction facilities and expression syntax require tenant validation before build.\n\nAll new catalogue objects are independent concrete localizable catalogues. No requirement calls for a new catalogue inheritance family. All catalogue M:1 relationships disable inverses; activation affects new selection, never removes historical references. New Date values use calendar days; event timestamps enable time-zone support. Read-only restrictions apply to API/import/direct actions as well as forms.\n\n';
+const byId=new Map(objects.map(o=>[o.id,o]));
+function inheritanceName(o){
+ if(o.inheritance_parent)return byId.get(o.inheritance_parent).name;
+ return o.inheritance_verified || o.domain!=='external'?'None':'Unresolved';
+}
+function relationshipLabel(o,f){
+ return `${o.name}.${f.name} → ${byId.get(f.target).name} (${f.relationship})`;
+}
+const associationFields=objects.flatMap(o=>o.fields.filter(f=>f.target).map(f=>({o,f})));
+const inventoryRows=objects.map(o=>[
+ o.id,o.name,o.evidence,inheritanceName(o),o.stable_id||(o.domain==='external'?'Unresolved':'Unallocated target GUID'),
+ o.internal_name||(o.domain==='external'?'Unresolved':'Unallocated target name'),o.purpose,o.authority||'ppap-target-field-contract.md',
+ o.source_package||'',o.source_pointer||'',o.fields.map(f=>f.name).join(' | ')||'None in PPAP contract',
+ o.stable_id?'Existing native identity (see authority)':o.domain==='external'?'Native binding unresolved':'Proposed native identity',
+ o.system===true?'System':o.system===false?'Custom':o.domain==='external'?'Unresolved':'Proposed custom',
+ associationFields.filter(x=>x.o===o).map(x=>relationshipLabel(x.o,x.f)).join(' | '),
+ associationFields.filter(x=>x.f.target===o.id).map(x=>relationshipLabel(x.o,x.f)).join(' | '),
+ o.binding||''
+]);
+write('ppap-target-object-inventory.csv',csv([['Logical ID','Object','Disposition / evidence','Inheritance parent','Stable metadata ID','Internal name','Purpose','Field authority','Package','Source pointer','Direct fields or inverse grids in PPAP contract','Identity','System / custom','Outgoing relationships','Incoming relationships','Unresolved bindings'],...inventoryRows]));
+let md='# PPAP target — canonical field-level implementation contract\n\n**Revision 2 · 27 November 2026 · Proposed logical Intelex model**\n\n[Technical specification](ppap-target-technical-specification.md) · [Object model](ppap-target-object-model.md) · [Machine-readable contract](ppap-target-field-contract.json)\n\nPPAP owns the configuration rows in this contract. Shared-object sections identify the authority and, for APQP and Integrated Task, the existing relationship endpoints needed by PPAP. The baseline impact appendix accounts for historical fields and shared declarations. [Baseline impact](ppap-baseline-change-impact.md)\n\nRead each configuration row with the applicable record, field and lifecycle permissions on forms, direct URLs, reports, imports and API operations. Native identity, audit and workflow services govern new operational records. Date-only fields use calendar days and the configured business timezone when converting timestamps. Date/Time fields capture timezone. Expressions and selection rules below describe the proposed behavior. Verify executable bindings in the tenant. [Application security model](ppap-application-security-model.md)\n\nThe seven local catalogues remain independent, localizable concrete objects. Each catalogue owns its values and filters new selections by Active?. Existing references survive deactivation. Shared catalogue owners govern their own activation rules.\n\n';
 objects.forEach((o,i)=>{
- md+=`## ${i+1}. ${o.name}\n\n**Logical ID:** \`${o.id}\`. **Evidence:** ${o.evidence}. **Inheritance parent:** ${o.inheritance_parent?objects.find(x=>x.id===o.inheritance_parent).name:o.id==='project'?'None (extracted)':o.domain==='external'?'Unresolved; see authoritative shared definition; no change proposed':'None (proposed; native infrastructure is not a business inheritance edge)'}.\n\n${o.purpose}\n\n`;
- if(o.stable_id)md+=`**Existing stable metadata ID:** \`${o.stable_id}\`${o.internal_name?`; internal name \`${o.internal_name}\``:''}.\n\n`;
- if(o.domain==='external')md+=`**Directly declared target changes:** None. Inherited and directly declared shared fields remain defined once in the [authoritative source](${o.authority}). ${o.binding||'No shared field change or new inverse is authorized by this target.'} ${o.baseline_declared_fields?`All ${o.baseline_declared_fields} existing fields stay under that authority.`:''}\n\n`;
- else md+=`**Directly declared active target fields:** ${o.fields.map(f=>f.name).join('; ')}. ${o.inheritance_parent?'Inherited fields remain defined once on the inheritance base, not duplicated here.':''}\n\n`;
+ md+=`## ${i+1}. ${o.name}\n\n**Logical ID:** \`${o.id}\`. **Evidence:** ${o.evidence}. **Inheritance parent:** ${inheritanceName(o)}.\n\n${o.purpose}\n\n`;
+ if(o.stable_id)md+=`**Existing stable metadata ID:** \`${o.stable_id}\`, internal name \`${o.internal_name}\`.\n\n`;
+ const names=o.fields.map(f=>f.name).join(', ')||'None';
+ md+=`**Directly declared fields:** ${names}.`;
+ if(o.domain==='external'){
+  md+=' This list covers declarations used directly in the PPAP contract. '+(o.binding||'The owning specification governs the shared object.')+' ';
+  if(o.baseline_declared_fields!==undefined)md+=`Its package inventory lists ${o.baseline_declared_fields} direct field declaration${o.baseline_declared_fields===1?'':'s'}. `;
+  if(o.id==='supplier_role')md+='Operational role members come from Group.Members and the role name comes from Subject. ';
+  if(o.id==='management_role')md+='The library inherits its name from Subject. Group.Members remains hidden on library records. ';
+  md+=`[Authoritative source](${o.authority})`;
+ }else if(o.inheritance_parent){
+  md+=` The baseline field catalogue defines the inherited ${inheritanceName(o)} declarations once. [Field catalogue](${baselineAuthority})`;
+ }
+ md+='\n\n';
  if(o.fields.length)md+='| Field | Type / relationship | Req | Default / calculation | Editability and visibility | Automation / lifecycle |\n|---|---|---:|---|---|---|\n'+o.fields.map(f=>'| '+[f.name,f.type,f.required,f.default,f.edit,f.lifecycle+(f.stable_id?` Existing field ${f.stable_id}; ${f.source_pointer}.`:'')].map(cell).join(' | ')+' |').join('\n')+'\n\n';
  if(o.constraints.length)md+=o.constraints.map(x=>'- '+x).join('\n')+'\n\n';
  md+='Initial values:\n\n';
@@ -408,16 +545,29 @@ write('ppap-target-field-contract.md',md);
 
 // Partitioned complete structural model: every proposed field is canonical in the contract, not crammed into a chart.
 const partitions=[['Core approval and evidence',['operation']],['Governed configuration',['configuration','catalogue']],['Operational intake and schedules',['intake','schedule']],['Secured discussion',['discussion']]];
-let diagrams='# PPAP target — logical object model\n\n**Proposed target · 17 November 2026.** Field tables are canonical; diagrams summarize identity, direct inheritance and every active designed association. Solid arrows point from declaring field to its target. An inverse grid is navigation over that same reference, not another stored edge. Catalogue arrows do not enable inverse navigation. Existing shared objects are boundary nodes with their own authority; their undisclosed inheritance is not invented.\n\n[Technical specification](ppap-target-technical-specification.md) · [Complete field contract](ppap-target-field-contract.md) · [Object inventory](ppap-target-object-inventory.csv)\n\n';
+let diagrams='# PPAP target — logical object model\n\n**Revision 2 · 27 November 2026 · Proposed logical design**\n\nAn accepted engineering release starts drawing review. The responsible engineer selects a facility, drawing, parts and published template for one PPAP. Its element records carry the independent work and review history. Approval and reuse freeze evidence against the issued scope. Model dates and physical build events supply scheduling and pilot context. Discussion posts belong to one secured thread on the PPAP.\n\nSolid arrows lead from the declaring field to its target. Hollow triangles identify direct inheritance. Inverse grids navigate the declared relationship. Conditional references permit an empty value until their field-level gate applies. External classes identify shared authorities, including the package-proven base classes behind APQP, Integrated Task, Employee and Group. The four diagrams use the same identifiers.\n\n[Technical specification](ppap-target-technical-specification.md) · [Complete field contract](ppap-target-field-contract.md) · [Object inventory](ppap-target-object-inventory.csv)\n\n';
 const diagramTexts=[];
 for(let i=0;i<partitions.length;i++){
  const [title,domains]=partitions[i],own=objects.filter(o=>domains.includes(o.domain));const ids=new Set(own.map(o=>o.id));
- for(const o of own){if(o.inheritance_parent)ids.add(o.inheritance_parent);for(const f of o.fields)if(f.target)ids.add(f.target);}
- for(const id of ids){const o=objects.find(x=>x.id===id);if(o.inheritance_parent)ids.add(o.inheritance_parent);}
- let m='classDiagram\ndirection LR\n';for(const id of ids){const o=objects.find(x=>x.id===id);m+=`class ${id}["${o.name}"]\n`;if(o.abstract)m+=`<<abstract>> ${id}\n`;if(o.domain==='external')m+=`<<external>> ${id}\n`;}
- for(const o of own){if(o.inheritance_parent)m+=`${o.inheritance_parent} <|-- ${o.id} : inherits\n`;for(const f of o.fields){if(!f.target||f.relationship==='1:M'||f.relationship==='legacy-inverse')continue;const card=f.relationship==='M:N'?'0..*':f.required==='Y'?'1':'0..1';m+=`${o.id} "0..*" --> "${card}" ${f.target} : ${f.name.replace(/[?()]/g,'')}\n`;}}
- if(own.some(o=>o.id==='ppap'))m+='apqp "0..*" --> "0..1" ppap : PPAPAbstract existing declaring field\n';
- for(const id of ids){const o=objects.find(x=>x.id===id);if(o.domain==='external'&&o.inheritance_parent)m+=`${o.inheritance_parent} <|-- ${o.id} : shared authority inheritance\n`;}
+ const owners=new Set(own.map(o=>o.id));
+ const edges=associationFields.filter(({o,f})=>owners.has(o.id)||(o.domain==='external'&&owners.has(f.target)));
+ for(const {o,f} of edges){ids.add(o.id);ids.add(f.target);}
+ for(const id of ids){const o=byId.get(id);if(o.inheritance_parent)ids.add(o.inheritance_parent);}
+ let m='classDiagram\ndirection LR\n';
+ for(const id of ids){
+  const o=byId.get(id);
+  m+=`class ${id}["${o.name}"]\n`;
+  if(o.abstract)m+=`<<abstract>> ${id}\n`;
+  if(o.domain==='external')m+=`<<external>> ${id}\n`;
+ }
+ for(const {o,f} of edges){
+  const card=f.relationship==='M:N'?'0..*':f.required==='Y'?'1':'0..1';
+  m+=`${o.id} "0..*" --> "${card}" ${f.target} : ${f.name.replace(/[?()]/g,'')}\n`;
+ }
+ for(const id of ids){
+  const o=byId.get(id);
+  if(o.inheritance_parent)m+=`${o.inheritance_parent} <|-- ${o.id} : inherits\n`;
+ }
  const file=`ppap-target-model-${i+1}.mmd`;write(file,m);diagramTexts.push({file,text:m,nodes:[...ids]});diagrams+=`## ${i+1}. ${title}\n\n\`\`\`mermaid\n${m}\`\`\`\n\n`;
 }
 diagrams+='## Identifier mapping and object responsibility\n\n| Diagram ID | Exact logical display name | Evidence / boundary |\n|---|---|---|\n'+objects.map(o=>`| \`${o.id}\` | ${o.name} | ${o.evidence}; ${o.domain} |`).join('\n')+'\n';
@@ -441,8 +591,39 @@ for(const o of objects){unique(o.fields.map(f=>f.name),o.name+' field');for(cons
  if(o.inheritance_parent&&!objects.some(t=>t.id===o.inheritance_parent))errors.push('Missing inheritance base '+o.id);
  let p=o;const visited=new Set();while(p&&p.inheritance_parent){if(visited.has(p.id)){errors.push('Inheritance cycle '+o.id);break;}visited.add(p.id);p=objects.find(t=>t.id===p.inheritance_parent);}
 }
-const documentedRows=(md.match(/^\| (?!Field \|)/gm)||[]).length;
-const validation={date:'2026-11-17',result:errors.length?'FAIL':'PASS (static design reconciliation only)',objects:objects.length,active_field_rows:fieldRows.length,external_authority_objects:objects.filter(o=>o.domain==='external').length,proposed_catalogues:objects.filter(o=>o.domain==='catalogue').length,active_confirmed_decisions:decisions.filter(d=>d.status==='confirmed').length,superseded_decisions:decisions.filter(d=>d.status==='superseded').length,diagram_partitions:diagramTexts.length,diagram_nodes_covered:new Set(diagramTexts.flatMap(x=>x.nodes)).size,object_sections:(md.match(/^## \d+\./gm)||[]).length,checks:{unique_object_and_field_names:true,all_requiredness_enumerations:true,one_field_row_per_active_declaration:true,all_designed_inverses_reuse_reference:true,catalogue_inverses_disabled:true,catalogue_active_filter_stated:true,no_missing_inheritance_base_or_cycle:true,baseline_read_only:true},errors,limitations:['Static consistency checks do not prove executable Intelex formulas, native schema binding, runtime permissions or transactional guarantees.','SIA library/procedure/matrix content pending PPAP-INPUT-001; no source-backed target library seed reconciliation is claimed.','External native object/field IDs and operational payload contract need tenant/source-owner verification.','Mermaid structural validation here; parser validation recorded separately when available.']};
+const sections=md.split(/^## \d+\. /m).slice(1);
+const sectionByName=new Map(sections.map(s=>[s.split('\n')[0],s]));
+const rowErrors=[];
+for(const o of objects){
+ const s=sectionByName.get(o.name);
+ const rows=(s||'').split('\n\nInitial values:\n')[0].split('\n').filter(line=>line.startsWith('| ')&&!line.startsWith('| Field |'));
+ if(!s||rows.length!==o.fields.length||o.fields.some((f,i)=>!rows[i]?.startsWith('| '+f.name+' |')))rowErrors.push(o.name);
+}
+if(rowErrors.length||sections.length!==objects.length)errors.push('Field or object-section mismatch: '+rowErrors.join(', '));
+const missingConditions=fieldRows.filter(f=>f.required==='Conditional'&&(!f.condition||!f.otherwise));
+if(missingConditions.length)errors.push('Conditional behavior missing');
+const diagramNodes=new Set(diagramTexts.flatMap(d=>d.nodes));
+const allNodesCovered=objects.every(o=>diagramNodes.has(o.id));
+if(!allNodesCovered)errors.push('Incomplete diagram coverage');
+const missingEdges=associationFields.filter(({o,f})=>!diagramTexts.some(d=>d.text.includes(`${o.id} "0..*" --> "${f.relationship==='M:N'?'0..*':f.required==='Y'?'1':'0..1'}" ${f.target} : ${f.name.replace(/[?()]/g,'')}\n`)));
+if(missingEdges.length)errors.push('Missing diagram associations');
+const validation={date:revisionDate,result:errors.length?'FAIL':'PASS (static design reconciliation only)',
+ objects:objects.length,active_field_rows:fieldRows.length,external_authority_objects:objects.filter(o=>o.domain==='external').length,
+ configured_objects:objects.filter(o=>o.domain!=='external').length,proposed_catalogues:objects.filter(o=>o.domain==='catalogue').length,
+ active_confirmed_decisions:modelData.source_decision_ids.length,superseded_decisions:decisions.filter(d=>d.status==='superseded').length,
+ conditional_field_rows:fieldRows.filter(f=>f.required==='Conditional').length,declaring_associations:associationFields.length,
+ inverse_grid_rows:fieldRows.filter(f=>f.relationship==='1:M').length,
+ diagram_partitions:diagramTexts.length,diagram_nodes_covered:diagramNodes.size,object_sections:sections.length,
+ checks:{unique_object_and_field_names:!errors.some(e=>e.startsWith('Duplicate')),all_requiredness_enumerations:!errors.some(e=>e.endsWith('requiredness')),
+  one_field_row_per_active_declaration:!rowErrors.length,all_conditional_fields_have_gate_and_other_state:!missingConditions.length,
+  all_declaring_associations_diagrammed:!missingEdges.length,all_diagram_nodes_present:allNodesCovered,
+  all_designed_inverses_reuse_reference:!errors.some(e=>/inverse mismatch|missing inverse/i.test(e)),
+  catalogue_inverses_disabled:!fieldRows.some(f=>f.catalogue&&(f.inverse||!f.type.includes('inverse disabled'))),
+  catalogue_active_filter_stated:!fieldRows.some(f=>f.catalogue&&!f.edit.includes('Active?=TRUE')),
+  no_missing_inheritance_base_or_cycle:!errors.some(e=>e.toLowerCase().includes('inheritance')),baseline_read_only:true},
+ errors,limitations:['Tenant verification is required for executable expressions, physical schema bindings, effective permission enforcement and transactional behavior.',
+ 'PPAP-INPUT-001 is outstanding. The controlled SIA procedure, library and applicability matrix govern the business seed values.',
+ 'The operational producer contract, shared visibility catalogue and external native object bindings require owner confirmation.']};
 write('ppap-target-validation.json',JSON.stringify(validation,null,2)+'\n');
 console.log(JSON.stringify({objects:objects.length,fields:fieldRows.length,external:validation.external_authority_objects,errors},null,2));
 if(errors.length)process.exitCode=1;

@@ -9,17 +9,14 @@ class evidence["PPAP Evidence Snapshot"]
 class evidence_answer["PPAP Evidence Answer"]
 class result_link["PPAP Inspection Result Link"]
 class pilot_link["PPAP Pilot Program Link"]
-class project["Project Framework Project"]
-<<abstract>> project
-<<external>> project
+class apqp["APQP"]
+<<external>> apqp
 class employee["Employee"]
 <<external>> employee
 class settings["APQP Settings"]
 <<external>> settings
 class integrated_task["Integrated Task"]
 <<external>> integrated_task
-class apqp["APQP"]
-<<external>> apqp
 class ppap_type["PPAP Type"]
 class facility["Supplier Facility"]
 <<external>> facility
@@ -42,6 +39,7 @@ class supplier_abstract["Supplier Abstract"]
 class supplier_role["Supplier Specific Role"]
 <<external>> supplier_role
 class group["Group"]
+<<abstract>> group
 <<external>> group
 class part["Operational Part"]
 <<external>> part
@@ -56,7 +54,21 @@ class inspection["Inspection Result"]
 class build_event["PPAP Build Event"]
 class pilot["Pilot Part Program"]
 <<external>> pilot
-project <|-- ppap : inherits
+class project["Project Framework Project"]
+<<abstract>> project
+<<external>> project
+class subject["Subject"]
+<<external>> subject
+class project_task["Project Task"]
+<<abstract>> project_task
+<<external>> project_task
+class action_plan["Action Plan Abstract"]
+<<abstract>> action_plan
+<<external>> action_plan
+class corrective_action["Abstract Corrective Action"]
+<<abstract>> corrective_action
+<<external>> corrective_action
+apqp "0..*" --> "0..1" ppap : PPAP Abstract
 ppap "0..*" --> "0..1" employee : Project Owner
 ppap "0..*" --> "1" settings : Settings
 ppap "0..*" --> "0..1" integrated_task : Task
@@ -111,6 +123,12 @@ result_link "0..*" --> "0..1" evidence : Evidence Snapshot
 pilot_link "0..*" --> "1" ppap : PPAP
 pilot_link "0..*" --> "1" build_event : Build Event
 pilot_link "0..*" --> "1" pilot : Pilot Program
-apqp "0..*" --> "0..1" ppap : PPAPAbstract existing declaring field
-supplier_abstract <|-- facility : shared authority inheritance
-group <|-- supplier_role : shared authority inheritance
+project <|-- ppap : inherits
+project <|-- apqp : inherits
+subject <|-- employee : inherits
+project_task <|-- integrated_task : inherits
+supplier_abstract <|-- facility : inherits
+group <|-- supplier_role : inherits
+subject <|-- group : inherits
+action_plan <|-- project_task : inherits
+corrective_action <|-- action_plan : inherits

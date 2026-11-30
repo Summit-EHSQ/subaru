@@ -1,6 +1,6 @@
 # PPAP target technical specification
 
-**Subaru of Indiana Automotive · Intelex Phase 2 · Draft 1 · 17 November 2026**
+**Subaru of Indiana Automotive · Intelex Phase 2 · Revision 2 · 27 November 2026 · Proposed**
 
 | Property | Value |
 |---|---|
@@ -19,7 +19,7 @@ The design retains the existing concrete `APQP_PPAPAbstractObject` and its direc
 
 Every engineering change that requires PPAP creates **a new PPAP**, even when an earlier one is still open. The older PPAP normally continues against its original revision; the engineer may cancel it in an edge case. Non-engineering evidence corrections are different: an approved element in an open PPAP may be reopened for correction, while its last approved evidence snapshot remains reusable. Closed approved PPAPs cannot be reopened, cancelled or withdrawn in this release.
 
-Issued manufacturing facility, drawing number, engineering revision context, selected parts, classification snapshots and requirement applicability are locked. Scope, requirement-set or applicable classification changes require cancellation and replacement. Schedule updates, eligible reassignment, controlled visibility handover and permitted evidence correction remain possible while work is open, with audit history.
+Issue locks the manufacturing facility, drawing and revision, selected parts, engineering classifications and requirement applicability. Changing that approved scope while work is open requires cancellation and replacement. Engineers may update schedules, reassign eligible staff and correct evidence under the controls below. A management-authorized handover can change access to open **and closed** records. The handover preserves engineering classifications, workflow ownership and the original approval.
 
 ## 2. Specification set and reading order
 
@@ -30,10 +30,11 @@ This entry document and the linked contracts form one specification. The field c
 | [Logical object model](ppap-target-object-model.md) | Four Mermaid partitions covering all modeled objects and active designed associations; direct inheritance and shared boundaries |
 | [Canonical field contract](ppap-target-field-contract.md) | One numbered subsection per object and one row per active directly declared field or designed inverse grid; initial values under their own object |
 | [Workflows and automation](ppap-workflows-and-automation.md) | Stages, termination states, actors, ordered actions, native services, publishing, scheduling, cancellation and retry semantics |
-| [Interfaces, security and reporting](ppap-interfaces-security-and-reporting.md) | Shared authorities, separate operational BOMEX/ECS connection, central supplier eligibility, permission matrix, PCR/inspection boundaries and metric definitions |
+| [Application security model](ppap-application-security-model.md) | Exact Group and Right names, object permissions, conditional grants, shared-object dependencies and direct-access acceptance cases |
+| [Interfaces, security and reporting](ppap-interfaces-security-and-reporting.md) | Shared authorities, operational BOMEX/ECS connection, supplier eligibility, stage responsibilities, PCR/inspection boundaries and metric definitions |
 | [Baseline change impact](ppap-baseline-change-impact.md) | Disposition of all 48 directly declared PPAP fields and 27 inherited Project Framework fields; handler/view changes and APQP safeguards |
 | [Requirements and ADR traceability](ppap-requirements-and-adr-traceability.md) | All 42 confirmed decisions, the superseded decision, and all 18 PPAP ADR dispositions with acceptance links |
-| [Acceptance scenarios](ppap-acceptance-scenarios.md) | 56 review and implementation acceptance scenarios; these are specifications, not executed test results |
+| [Acceptance scenarios](ppap-acceptance-scenarios.md) | Expected behavior and evidence for implementation testing, including authorized and out-of-scope access |
 | [Validation and open inputs](ppap-validation-and-open-inputs.md) | Static checks, material limitations, source/configuration inputs and tenant verification gates |
 | [Machine-readable model](ppap-target-model.json) | Logical design identities, field properties, source IDs and object constraints; not a deployment schema |
 | [Machine-readable fields](ppap-target-field-contract.json) / [object inventory](ppap-target-object-inventory.csv) | Review and reconciliation aids |
@@ -73,6 +74,8 @@ The main reconciliations are:
 | OOTB Interim Approval and rejection-as-cancellation | Omit interim approval. Return individual elements or management work for correction; expose explicit Cancel PPAP |
 | ADR-105 title names the discarded separate PPAP request option | Retain one supplier PCR lifecycle under MOC, delivered incrementally; Proceed to PPAP creates linked work |
 | Broader older running-change pilot wording | Pilot programs are new-model only; other contexts use inspection elements and linked evidence/results |
+| Pilot Part Data ADR-100 called for importing closed PPAP history | The later confirmed `PPAP-MIGRATION-001` limits PPAP to new records. Legacy approvals and files stay in their existing repository. Only evidence approved on a new target submission enters the reusable evidence pool. |
+| ADR-084 makes the model summary and related records eligible for management handover. ADR-115 defines an exception for aggregate scorecards. | Apply the governed visibility classification to the model summary and its applicable PPAP work. Access to complete supplier-scoped aggregates for authorized internal scorecard users confers no PPAP detail or file access. |
 | ADR-031 shipment integration; ADR-102 recurring validation; ADR-070 dedicated TACT-TRI | Deferred from this release; generic run-at-rate evidence may still be a required element |
 
 ## 4. Release scope
@@ -84,6 +87,28 @@ Existing APQP behavior, Project Framework base contracts and the isolated Produc
 Only new operational PPAPs are in scope. No active/historical PPAP records or reusable legacy evidence baseline will be migrated. New reusable evidence starts with fresh submissions approved in the target application. Reconciliation of SIA's configuration library is still required and is distinct from operational migration.
 
 ## 5. Logical architecture and ownership
+
+The drawing release supplies the engineering context. The PPAP identifies the facility, the selected parts identify approval scope, and each element points to the exact published requirement used to review its evidence. The diagram shows these declaring relationships. Four detailed diagrams cover configuration, scheduling, discussion, interfaces and inheritance. [Detailed logical object model](ppap-target-object-model.md)
+
+```mermaid
+classDiagram
+direction LR
+class ppap["PPAP"]
+class facility["Supplier Facility"]
+class release["PPAP Engineering Release"]
+class ppap_part["PPAP Part"]
+class element["PPAP Element"]
+class requirement_version["PPAP Requirement Version"]
+class evidence["PPAP Evidence Snapshot"]
+ppap "0..*" --> "0..1" facility : Manufacturing Facility
+ppap "0..*" --> "0..1" release : Engineering Release
+ppap_part "0..*" --> "1" ppap : PPAP
+element "0..*" --> "1" ppap : PPAP
+element "0..*" --> "1" requirement_version : Requirement Version
+evidence "0..*" --> "1" element : Element
+```
+
+The facility and engineering release may be empty while the engineer prepares a Draft. Issue requires exactly one of each and at least one verified PPAP Part.
 
 ### 5.1 Object responsibilities
 
@@ -135,11 +160,11 @@ All PPAP origins require accepted authoritative drawing/part provenance before I
 
 The initial review belongs to the governed current internal engineer role for its exact routing entity and change type. The due date is drawing release date plus 14 calendar days. An overdue date is allowed with a warning.
 
-PPAP Required? defaults TRUE. A no-PPAP outcome requires an active governed exception reason and meaningful rationale. Exception-reason contents are pending the SIA controlled procedure. A link to an already-created PPAP is allowed only to reconcile the **same source change** and intended scope; it cannot absorb a different new change into an older open PPAP.
+PPAP Required? defaults TRUE. Completing the review records the authenticated reviewer, decision date, outcome and rationale for each disposition. A no-PPAP outcome also needs an active governed exception reason from the controlled SIA procedure. The reviewer may identify an existing PPAP that already addresses the **same source change** and intended scope. A different PPAP-requiring change starts a new package.
 
 The engineer explicitly decides inspection-specification review need. When needed, completion requires a linked **released inspection specification version** covering the affected drawing/revision/parts; free text or a promise of later review is insufficient. Product Management owns that version lifecycle. This checkpoint does not require all subsequent pilot/inspection execution to finish, and it does not create a pilot program automatically.
 
-Launch PPAP creates internal draft work with the source review link. Multiple manufacturing facilities may need separate PPAPs from the reviewed drawing context. The initial review is drawing-scoped; the resulting approval packages are facility-scoped. The producer mapping and controlled procedure must identify applicable candidate entities; no unsupported automatic all-facility generation is assumed.
+Launch PPAP creates an internal draft linked to the drawing review. If a completed no-PPAP decision later proves incorrect, an authorized manual launch may create the linked draft while preserving the original outcome, reviewer, date and rationale. Multiple facilities may need separate PPAPs from one reviewed drawing. The producer mapping and controlled procedure identify eligible facilities for the launch.
 
 ### 6.3 Other initiation paths
 
@@ -157,7 +182,7 @@ Templates reference stable requirement identities during authoring. Initializati
 
 ### 7.2 Draft assembly and applicability
 
-The engineer selects active drawing-associated parts and exactly one manufacturing facility. Each model-change PPAP has one governing Model Change and one Manufacturing Stage. Other PPAP types may use explicit model context or independent dates.
+When the full authoritative drawing-to-part list is available, initialize the Draft once with every active part associated with the drawing. The engineer selects one manufacturing facility and may deselect parts before Issue. A retry must preserve that selection. When intake supplies only the affected parts, the engineer can select parts from verified mappings. Issue requires authoritative identity and classification for every included part. A model-change PPAP also requires one governing Model Change and one Manufacturing Stage. Other PPAP types may use explicit model context or independent dates. [Drawing and part scope decision](../ADR-021-model-ppap-as-a-drawing-scoped-parent-with-selected-part-numbers-and-an-integrated-part-warrant.md)
 
 Initialize Elements creates one row per governed template requirement, evaluates the union of applicable safety/quality/regulated triggers, and preserves the exact template row/version. The engineer can add an **existing published governed requirement** before Issue with a reason and explicit date rule. Arbitrary ad hoc requirement types are not permitted. Unique PPAP + stable Requirement identity prevents duplicates.
 
@@ -190,7 +215,7 @@ Submit validates required typed answers, minimum/allowed files, result/version r
 
 Working answers use one record per Element + Question Version. Optional questions remain visible for their matching answer type. Nonmatching typed fields are NULL; FALSE and numeric zero are valid answers. Submission copies typed values and files into the snapshot. Reworking the current answer never rewrites previous submitted answers/files.
 
-Only inspection/run-at-rate results explicitly required by an element gate its acceptance. The engineer accepts the relevant result/version; unrelated pilot failures do not automatically block PPAP. If the external result is mutable, retain a controlled result artifact within the evidence snapshot. New-model pilot programs are launched deliberately from PPAP and the correct model Build Event; running/process-change PPAPs use inspection elements/results without creating pilot programs.
+Only an inspection or run-at-rate result explicitly required by an element gates its acceptance. The engineer accepts the relevant result/version. If the external result is mutable, retain a controlled artifact in the evidence snapshot. For a new-model PPAP, the engineer may launch one pilot program covering one or more selected build events on its governing model. Retain a PPAP Pilot Program Link for each selected event. Retrying the same launch reuses the same program and links. Running-change and process-change PPAPs use inspection elements and linked results. [Pilot initiation decision](../../pilot-part-data/ADR-098-initiate-pilot-part-programs-from-ppap-build-event-context.md)
 
 ### 8.2 Evidence reuse and correction
 
@@ -211,6 +236,8 @@ Complete PPAP requires every required element approved, no pending correction/re
 Management Review locks supplier evidence and warrant editing. Approve PPAP rechecks current pool membership and closes explicitly; the engineer can perform this action if they belong to the pool. Return for More Information requires an internal comment and returns PPAP to In Progress without invalidating unrelated approved elements. The engineer decides which permitted corrections to request with separate supplier-safe feedback. The supplier sees pending/in-progress status, not internal management commentary. No automatic approval, extra signing step, segregation-of-duties restriction or interim approval is added.
 
 ### 8.4 Cancellation and closed records
+
+If the responsible engineer or designated administrator cancels a Draft, the package retains its internal audience. A null Issued At means the supplier receives no cancellation message, history, file access or submission metric. Keep the internal cancellation and any originating-system outcome auditable.
 
 Responsible engineers and designated PPAP administrators can Cancel PPAP while open with a mandatory reason. Stop only outstanding element work and reminders; preserve already completed/cancelled work, files, answers, all approvals, submissions and discussion. Complete the cascade and durably queue the originating cancelled outcome before terminal commit; deliver it afterward with retry. A partial technical failure leaves a retryable action with native diagnostics; never report successful cancellation while work remains actionable.
 
@@ -236,7 +263,7 @@ Use the central supplier capability policy for exact manufacturing facility, com
 
 At action time, resolve exact Supplier Abstract + Supplier Management Role to one Supplier Specific Role and current eligible members. No company-to-facility/depot fallback is allowed. Empty or duplicate required roles block issue/assignment with an actionable message. Preserve the group responsible and the actual individual actor. Engineer/team reassignment is authorized, audited and notified; notification recipients never gain access merely by being selected. Governed ADR-084 security handover can change access metadata on open or closed records without changing approved content, certificates, workflow or ownership; audit that exception to ordinary closed-content editing restrictions.
 
-Enable native security/audit on governed target records and relevant relationships. Enforce draft invisibility, internal element/history restrictions, supplier entity scope, record visibility classification, immutable evidence and closed-record restrictions at forms, direct URLs, APIs/imports, exports, search, relationship navigation and attachment download. OOTB view read-only styling and inherited ACL declarations are not sufficient proof. See the [security matrix](ppap-interfaces-security-and-reporting.md#52-stage-and-role-matrix).
+Pair each human PPAP Group with its named Right. Grant object-wide permissions only where they are valid across the records the Right can reach. For transactional work, resolve the current entity, visibility classification, workflow stage and action eligibility before granting access. Rights are additive. A broad grant through an existing Group, inherited permission or application can expose records after a stage closes. Test effective access with representative accounts, including accounts in multiple Groups, across forms, direct links, reports, selectors, imports and files. The object matrix and the workflow responsibilities are complementary parts of this contract. [Application security model](ppap-application-security-model.md) · [Stage and role matrix](ppap-interfaces-security-and-reporting.md#52-stage-and-role-matrix)
 
 Discussion uses the ADR-107 accepted **separate immutable-audience thread** approach. Internal users may create internal or authorized supplier-visible threads; suppliers create supplier-visible threads only. Replies inherit thread visibility, and internal threads cannot become external. Each posted comment requires text context; files may accompany it. Body/files are append-only after posting; corrections use a new reply. Both audiences become read only after PPAP approval/cancellation. Preparing before Post is allowed. Posts do not create workflow tasks.
 
@@ -262,6 +289,6 @@ Index supported relationship and filter keys for source identity, PPAP scope, wo
 
 ## 12. Review and implementation readiness
 
-The target design is reviewable with explicit fields, relationships, actions, publication mappings, change impacts and acceptance criteria. It is not yet a source-complete build baseline because the controlled SIA library has not been supplied and several external/tenant bindings are unverified. These are listed with owners, impact and exit evidence in [validation and open inputs](ppap-validation-and-open-inputs.md).
+The model is ready for design review. Source-complete configuration still requires SIA's controlled procedure, IntelliQuest library and applicability matrix. The operational feed, native permissions and effective access, immutable evidence and retry behavior each have a named owner and an acceptance condition. [Validation and open inputs](ppap-validation-and-open-inputs.md)
 
-Before configuration is released, reconcile the SIA library row by row; allocate/verify actual metadata IDs; prove target-only schema/handler guards; agree operational payload, identity and correction semantics; bind roles, timezone and central capability adapters; verify native reopen/audit/transaction/file mechanisms; and execute the acceptance scenarios. Preserve all source packages and the OOTB baseline. This specification does not promote the target to a replacement baseline or claim those runtime checks have passed.
+The existing implementation plan predates Revision 2. Its assignments for drawing review, Draft part initialization, pilot launch, visibility handover and access configuration depend on the revised field, workflow and security contracts. The revision history identifies the affected decisions for build reconciliation. [Revision history](ppap-baseline-change-impact.md#revision-history)

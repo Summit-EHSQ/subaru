@@ -1,6 +1,10 @@
 # PPAP target — logical object model
 
-**Proposed target · 17 November 2026.** Field tables are canonical; diagrams summarize identity, direct inheritance and every active designed association. Solid arrows point from declaring field to its target. An inverse grid is navigation over that same reference, not another stored edge. Catalogue arrows do not enable inverse navigation. Existing shared objects are boundary nodes with their own authority; their undisclosed inheritance is not invented.
+**Revision 2 · 27 November 2026 · Proposed logical design**
+
+An accepted engineering release starts drawing review. The responsible engineer selects a facility, drawing, parts and published template for one PPAP. Its element records carry the independent work and review history. Approval and reuse freeze evidence against the issued scope. Model dates and physical build events supply scheduling and pilot context. Discussion posts belong to one secured thread on the PPAP.
+
+Solid arrows lead from the declaring field to its target. Hollow triangles identify direct inheritance. Inverse grids navigate the declared relationship. Conditional references permit an empty value until their field-level gate applies. External classes identify shared authorities, including the package-proven base classes behind APQP, Integrated Task, Employee and Group. The four diagrams use the same identifiers.
 
 [Technical specification](ppap-target-technical-specification.md) · [Complete field contract](ppap-target-field-contract.md) · [Object inventory](ppap-target-object-inventory.csv)
 
@@ -18,17 +22,14 @@ class evidence["PPAP Evidence Snapshot"]
 class evidence_answer["PPAP Evidence Answer"]
 class result_link["PPAP Inspection Result Link"]
 class pilot_link["PPAP Pilot Program Link"]
-class project["Project Framework Project"]
-<<abstract>> project
-<<external>> project
+class apqp["APQP"]
+<<external>> apqp
 class employee["Employee"]
 <<external>> employee
 class settings["APQP Settings"]
 <<external>> settings
 class integrated_task["Integrated Task"]
 <<external>> integrated_task
-class apqp["APQP"]
-<<external>> apqp
 class ppap_type["PPAP Type"]
 class facility["Supplier Facility"]
 <<external>> facility
@@ -51,6 +52,7 @@ class supplier_abstract["Supplier Abstract"]
 class supplier_role["Supplier Specific Role"]
 <<external>> supplier_role
 class group["Group"]
+<<abstract>> group
 <<external>> group
 class part["Operational Part"]
 <<external>> part
@@ -65,7 +67,21 @@ class inspection["Inspection Result"]
 class build_event["PPAP Build Event"]
 class pilot["Pilot Part Program"]
 <<external>> pilot
-project <|-- ppap : inherits
+class project["Project Framework Project"]
+<<abstract>> project
+<<external>> project
+class subject["Subject"]
+<<external>> subject
+class project_task["Project Task"]
+<<abstract>> project_task
+<<external>> project_task
+class action_plan["Action Plan Abstract"]
+<<abstract>> action_plan
+<<external>> action_plan
+class corrective_action["Abstract Corrective Action"]
+<<abstract>> corrective_action
+<<external>> corrective_action
+apqp "0..*" --> "0..1" ppap : PPAP Abstract
 ppap "0..*" --> "0..1" employee : Project Owner
 ppap "0..*" --> "1" settings : Settings
 ppap "0..*" --> "0..1" integrated_task : Task
@@ -120,9 +136,15 @@ result_link "0..*" --> "0..1" evidence : Evidence Snapshot
 pilot_link "0..*" --> "1" ppap : PPAP
 pilot_link "0..*" --> "1" build_event : Build Event
 pilot_link "0..*" --> "1" pilot : Pilot Program
-apqp "0..*" --> "0..1" ppap : PPAPAbstract existing declaring field
-supplier_abstract <|-- facility : shared authority inheritance
-group <|-- supplier_role : shared authority inheritance
+project <|-- ppap : inherits
+project <|-- apqp : inherits
+subject <|-- employee : inherits
+project_task <|-- integrated_task : inherits
+supplier_abstract <|-- facility : inherits
+group <|-- supplier_role : inherits
+subject <|-- group : inherits
+action_plan <|-- project_task : inherits
+corrective_action <|-- action_plan : inherits
 ```
 
 ## 2. Governed configuration
@@ -151,7 +173,10 @@ class management_role["Supplier Management Role"]
 class employee["Employee"]
 <<external>> employee
 class group["Group"]
+<<abstract>> group
 <<external>> group
+class subject["Subject"]
+<<external>> subject
 requirement "0..*" --> "1" requirement_category : Category
 requirement "0..*" --> "1" work_pattern : Work Pattern
 requirement "0..*" --> "0..1" management_role : Routing Role
@@ -181,7 +206,9 @@ policy "0..*" --> "0..1" group : Default Management Approver Pool
 policy "0..*" --> "1" management_role : Model Engineer Role
 policy "0..*" --> "1" management_role : Running Change Engineer Role
 policy "0..*" --> "1" management_role : Process Change Engineer Role
-group <|-- management_role : shared authority inheritance
+group <|-- management_role : inherits
+subject <|-- employee : inherits
+subject <|-- group : inherits
 ```
 
 ## 3. Operational intake and schedules
@@ -197,6 +224,8 @@ class release_part["PPAP Engineering Release Part"]
 class review["PPAP Drawing Review"]
 class employee["Employee"]
 <<external>> employee
+class visibility["Shared Record Visibility Classification"]
+<<external>> visibility
 class phase["PPAP Schedule Phase"]
 class stage["PPAP Manufacturing Stage"]
 class drawing["Operational Drawing Revision"]
@@ -216,12 +245,16 @@ class no_ppap_reason["PPAP Drawing Review Exception Reason"]
 class ppap["PPAP"]
 class inspection_specification_version["Released Inspection Specification Version"]
 <<external>> inspection_specification_version
+class subject["Subject"]
+<<external>> subject
 class group["Group"]
+<<abstract>> group
 <<external>> group
 class project["Project Framework Project"]
 <<abstract>> project
 <<external>> project
 model "0..*" --> "1" employee : Model Lead
+model "0..*" --> "1" visibility : Visibility Classification
 model_date "0..*" --> "1" model : Model Change
 model_date "0..*" --> "1" phase : Phase
 model_date "0..*" --> "1" stage : Manufacturing Stage
@@ -243,8 +276,11 @@ review "0..*" --> "1" policy : Operating Policy
 review "0..*" --> "0..1" no_ppap_reason : Exception Reason
 review "0..*" --> "0..1" ppap : Already Created PPAP
 review "0..*" --> "0..1" inspection_specification_version : Released Inspection Specification Version
-supplier_abstract <|-- facility : shared authority inheritance
-group <|-- supplier_role : shared authority inheritance
+subject <|-- employee : inherits
+supplier_abstract <|-- facility : inherits
+group <|-- supplier_role : inherits
+project <|-- ppap : inherits
+subject <|-- group : inherits
 ```
 
 ## 4. Secured discussion
@@ -260,22 +296,26 @@ class employee["Employee"]
 class project["Project Framework Project"]
 <<abstract>> project
 <<external>> project
+class subject["Subject"]
+<<external>> subject
 thread "0..*" --> "1" ppap : PPAP
 thread "0..*" --> "0..*" employee : Notification Recipients
 post "0..*" --> "1" thread : Thread
 post "0..*" --> "0..1" post : Reply To
 post "0..*" --> "1" employee : Posted By
+project <|-- ppap : inherits
+subject <|-- employee : inherits
 ```
 
 ## Identifier mapping and object responsibility
 
 | Diagram ID | Exact logical display name | Evidence / boundary |
 |---|---|---|
-| `project` | Project Framework Project | Extracted / Unresolved binding; external |
-| `employee` | Employee | Extracted / Unresolved binding; external |
-| `group` | Group | Extracted / Unresolved binding; external |
-| `facility` | Supplier Facility | Extracted / Unresolved binding; external |
-| `supplier_abstract` | Supplier Abstract | Extracted / Unresolved binding; external |
+| `project` | Project Framework Project | Extracted package declaration; external |
+| `employee` | Employee | Extracted package declaration; external |
+| `group` | Group | Extracted package declaration; external |
+| `facility` | Supplier Facility | Extracted SRM declaration; external |
+| `supplier_abstract` | Supplier Abstract | Extracted package declaration; external |
 | `supplier_role` | Supplier Specific Role | Proposed shared contract / Unresolved native tenant binding; external |
 | `management_role` | Supplier Management Role | Proposed shared contract / Unresolved native tenant binding; external |
 | `visibility` | Shared Record Visibility Classification | Proposed shared contract / Unresolved native tenant binding; external |
@@ -285,9 +325,9 @@ post "0..*" --> "1" employee : Posted By
 | `inspection` | Inspection Result | Proposed shared contract / Unresolved native tenant binding; external |
 | `inspection_specification_version` | Released Inspection Specification Version | Proposed shared contract / Unresolved native tenant binding; external |
 | `pilot` | Pilot Part Program | Proposed shared contract / Unresolved native tenant binding; external |
-| `integrated_task` | Integrated Task | Extracted / Unresolved binding; external |
-| `apqp` | APQP | Extracted / Unresolved binding; external |
-| `settings` | APQP Settings | Extracted / Unresolved binding; external |
+| `integrated_task` | Integrated Task | Extracted package declaration; external |
+| `apqp` | APQP | Extracted package declaration; external |
+| `settings` | APQP Settings | Extracted package declaration; external |
 | `ppap_type` | PPAP Type | Proposed; catalogue |
 | `work_pattern` | PPAP Work Pattern | Proposed; catalogue |
 | `answer_type` | PPAP Answer Type | Proposed; catalogue |
@@ -321,3 +361,7 @@ post "0..*" --> "1" employee : Posted By
 | `pilot_link` | PPAP Pilot Program Link | Proposed; operation |
 | `thread` | PPAP Discussion Thread | Proposed; discussion |
 | `post` | PPAP Discussion Post | Proposed; discussion |
+| `subject` | Subject | Extracted package declaration; external |
+| `project_task` | Project Task | Extracted package declaration; external |
+| `action_plan` | Action Plan Abstract | Extracted package declaration; external |
+| `corrective_action` | Abstract Corrective Action | Extracted package declaration; external |

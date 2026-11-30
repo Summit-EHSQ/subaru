@@ -21,7 +21,10 @@ class management_role["Supplier Management Role"]
 class employee["Employee"]
 <<external>> employee
 class group["Group"]
+<<abstract>> group
 <<external>> group
+class subject["Subject"]
+<<external>> subject
 requirement "0..*" --> "1" requirement_category : Category
 requirement "0..*" --> "1" work_pattern : Work Pattern
 requirement "0..*" --> "0..1" management_role : Routing Role
@@ -51,4 +54,6 @@ policy "0..*" --> "0..1" group : Default Management Approver Pool
 policy "0..*" --> "1" management_role : Model Engineer Role
 policy "0..*" --> "1" management_role : Running Change Engineer Role
 policy "0..*" --> "1" management_role : Process Change Engineer Role
-group <|-- management_role : shared authority inheritance
+group <|-- management_role : inherits
+subject <|-- employee : inherits
+subject <|-- group : inherits

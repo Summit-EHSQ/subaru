@@ -1,7 +1,7 @@
 {
   "title": "PPAP target logical Intelex model",
-  "date": "2026-11-17",
-  "status": "Draft for technical review; not deployed",
+  "date": "2026-11-27",
+  "status": "Revision 2. Proposed for technical review",
   "baseline_sha256": "780f5a6022959a6b19d27a66ca9bb0d3ec94cc4bf890ef015c7ecf7c77f5ada6",
   "source_decision_ids": [
     "PPAP-SCOPE-001",
@@ -53,7 +53,7 @@
       "name": "Project Framework Project",
       "purpose": "Existing abstract direct inheritance base, all 27 declared fields remain under the baseline authority.",
       "domain": "external",
-      "evidence": "Extracted / Unresolved binding",
+      "evidence": "Extracted package declaration",
       "inheritance_parent": null,
       "fields": [],
       "initial_values": [],
@@ -62,6 +62,11 @@
       "internal_name": "ProjectFwk_ProjectAbstractObject",
       "abstract": true,
       "baseline_declared_fields": 27,
+      "source_pointer": "/GraphData/Items/6",
+      "source_package": "APQP & PPAP Manager(v1.0.0.0).ipack",
+      "exported_display_name": "Project Abstract",
+      "system": false,
+      "inheritance_verified": true,
       "constraints": []
     },
     {
@@ -69,25 +74,41 @@
       "name": "Employee",
       "purpose": "Authenticated individual actor and assignee.",
       "domain": "external",
-      "evidence": "Extracted / Unresolved binding",
-      "inheritance_parent": null,
+      "evidence": "Extracted package declaration",
+      "inheritance_parent": "subject",
       "fields": [],
       "initial_values": [],
       "authority": "../ootb-ppap-baseline-model/field-catalogue.md",
       "stable_id": "6afb3ac6-96db-4072-9293-4d02699d1264",
       "internal_name": "SysEmployeeEntity",
+      "source_pointer": "/GraphData/Items/51",
+      "source_package": "APQP & PPAP Manager(v1.0.0.0).ipack",
+      "exported_display_name": "Employee",
+      "system": false,
+      "abstract": false,
+      "baseline_declared_fields": 1,
+      "inheritance_verified": true,
       "constraints": []
     },
     {
       "id": "group",
       "name": "Group",
-      "purpose": "Native group membership, internal pools and notification recipients; do not invent a second identity store.",
+      "purpose": "Native identity for internal pools and notification recipients. Membership is governed at the source.",
       "domain": "external",
-      "evidence": "Extracted / Unresolved binding",
-      "inheritance_parent": null,
+      "evidence": "Extracted package declaration",
+      "inheritance_parent": "subject",
       "fields": [],
       "initial_values": [],
       "authority": "../../supplier-relationship-management/solution_specification/object_model/supplier-management-role-logical-model.md",
+      "internal_name": "SysGroupEntity",
+      "stable_id": "dc95c2f3-4325-40d5-91af-046ef46fdfc4",
+      "source_pointer": "/GraphData/Items/356",
+      "source_package": "APQP & PPAP Manager(v1.0.0.0).ipack",
+      "exported_display_name": "Group",
+      "system": false,
+      "abstract": true,
+      "baseline_declared_fields": 0,
+      "inheritance_verified": true,
       "constraints": []
     },
     {
@@ -95,12 +116,18 @@
       "name": "Supplier Facility",
       "purpose": "Authoritative manufacturing facility and shipping-depot entity, distinguished by governed SRM entity semantics.",
       "domain": "external",
-      "evidence": "Extracted / Unresolved binding",
+      "evidence": "Extracted SRM declaration",
       "inheritance_parent": "supplier_abstract",
       "fields": [],
       "initial_values": [],
-      "authority": "../../supplier-relationship-management/solution_specification/object_model/supplier-management-role-logical-model.md",
+      "authority": "../../supplier-relationship-management/ootb-srm-baseline-model/object-inventory.csv",
       "internal_name": "SupplierMgmt_FacilityObject",
+      "stable_id": "df5c58cd-a62e-4a11-8ff3-a49936e53fbb",
+      "source_package": "SIA - OOTB SRM Export(v1.0.0.0).ipack",
+      "source_pointer": "/GraphData/Items/0/GraphData/Items/3",
+      "baseline_declared_fields": 7,
+      "system": false,
+      "inheritance_verified": true,
       "constraints": []
     },
     {
@@ -108,13 +135,20 @@
       "name": "Supplier Abstract",
       "purpose": "Exact supplier entity for role resolution, including facility/depot; never infer membership from company.",
       "domain": "external",
-      "evidence": "Extracted / Unresolved binding",
+      "evidence": "Extracted package declaration",
       "inheritance_parent": null,
       "fields": [],
       "initial_values": [],
       "authority": "../../supplier-relationship-management/solution_specification/object_model/supplier-management-role-logical-model.md",
       "internal_name": "SupplierMgmt_SupAbstractObject",
       "abstract": true,
+      "stable_id": "904aac63-aa3d-42d5-8a35-9c8426e7b96a",
+      "source_pointer": "/GraphData/Items/415",
+      "source_package": "APQP & PPAP Manager(v1.0.0.0).ipack",
+      "exported_display_name": "Supplier Abstract",
+      "system": false,
+      "baseline_declared_fields": 1,
+      "inheritance_verified": true,
       "constraints": []
     },
     {
@@ -237,13 +271,36 @@
       "name": "Integrated Task",
       "purpose": "Existing linked originating APQP work item; successful closure only on actual PPAP approval.",
       "domain": "external",
-      "evidence": "Extracted / Unresolved binding",
-      "inheritance_parent": null,
-      "fields": [],
+      "evidence": "Extracted package declaration",
+      "inheritance_parent": "project_task",
+      "fields": [
+        {
+          "name": "PPAPs",
+          "type": "Inverse 1:M grid from PPAP.Task",
+          "required": "N",
+          "default": "None",
+          "edit": "Read only within authorized task and PPAP scope",
+          "lifecycle": "Existing navigation over PPAP.Task. The baseline owns the field definition and security.",
+          "evidence": "Extracted shared endpoint / Inferred cardinality from package relation",
+          "stable_id": "38442ff4-7378-4624-9ac0-54349c7ad98d",
+          "internal_name": "PPAPs",
+          "source_pointer": "/GraphData/Items/235",
+          "relationship": "1:M",
+          "source": "ppap",
+          "source_field": "Task"
+        }
+      ],
       "initial_values": [],
       "authority": "../ootb-ppap-baseline-model/field-catalogue.md",
       "stable_id": "04b40719-eb5d-4202-9811-60b039739c78",
       "internal_name": "ProjectFwk_TaskObject",
+      "source_pointer": "/GraphData/Items/236",
+      "source_package": "APQP & PPAP Manager(v1.0.0.0).ipack",
+      "exported_display_name": "Integrated Task",
+      "system": false,
+      "abstract": false,
+      "baseline_declared_fields": 9,
+      "inheritance_verified": true,
       "constraints": []
     },
     {
@@ -251,13 +308,36 @@
       "name": "APQP",
       "purpose": "Existing APQP owns PPAP association; existing behavior retained.",
       "domain": "external",
-      "evidence": "Extracted / Unresolved binding",
-      "inheritance_parent": null,
-      "fields": [],
+      "evidence": "Extracted package declaration",
+      "inheritance_parent": "project",
+      "fields": [
+        {
+          "name": "PPAP Abstract",
+          "type": "M:1 to PPAP (APQP_PPAPAbstractObject); many → 0..1; reverse APQPAbstract; Inferred from foreign-key relation and declaring start; requiredness extracted",
+          "required": "N",
+          "default": "None",
+          "edit": "Existing APQP-owned association. PPAP users have read-only navigation within authorized scope.",
+          "lifecycle": "APQP retains its existing relationship behavior. PPAP may follow the inverse for launch reconciliation and outcome delivery.",
+          "evidence": "Extracted shared endpoint / Inferred cardinality from package relation",
+          "stable_id": "dfb50215-0b52-4c99-8278-6dde82e68c9f",
+          "internal_name": "PPAPAbstract",
+          "source_pointer": "/GraphData/Items/620",
+          "relationship": "M:1",
+          "target": "ppap",
+          "inverse": "APQP Abstract"
+        }
+      ],
       "initial_values": [],
       "authority": "../ootb-ppap-baseline-model/field-catalogue.md",
       "stable_id": "f03e2731-655c-4af2-9c84-d3035e3fc61a",
       "internal_name": "APQP_APQPObject",
+      "source_pointer": "/GraphData/Items/9",
+      "source_package": "APQP & PPAP Manager(v1.0.0.0).ipack",
+      "exported_display_name": "APQP",
+      "system": false,
+      "abstract": false,
+      "baseline_declared_fields": 20,
+      "inheritance_verified": true,
       "constraints": []
     },
     {
@@ -265,13 +345,20 @@
       "name": "APQP Settings",
       "purpose": "Existing required compatibility setting on concrete PPAP; not authority for new policy.",
       "domain": "external",
-      "evidence": "Extracted / Unresolved binding",
+      "evidence": "Extracted package declaration",
       "inheritance_parent": null,
       "fields": [],
       "initial_values": [],
       "authority": "../ootb-ppap-baseline-model/field-catalogue.md",
       "stable_id": "79918b70-a3d1-48a1-9708-80b2f8dfba92",
       "internal_name": "APQP_SettingsObject",
+      "source_pointer": "/GraphData/Items/38",
+      "source_package": "APQP & PPAP Manager(v1.0.0.0).ipack",
+      "exported_display_name": "APQP Settings",
+      "system": false,
+      "abstract": false,
+      "baseline_declared_fields": 14,
+      "inheritance_verified": true,
       "constraints": []
     },
     {
@@ -707,16 +794,18 @@
           "name": "Project Owner",
           "type": "M:1 to Employee (SysEmployeeEntity); many → 0..1; no named inverse exported; Inferred from foreign-key relation and declaring start; requiredness extracted",
           "required": "Conditional",
-          "default": "FilterExpression: {\"__type\":\"Expression\",\"Operator\":0,\"Predicates\":[{\"__type\":\"BelongsToGroup\",\"For\":\"ID\",\"Negate\":false,\"GroupId\":\"bfbec27b-d0b6-47b2-b6d4-9241abf697c7\"}]} [F 1235abd4-f363-46d1-a1b6-314aefe130b9 FilterExpression]",
-          "edit": "Responsible engineer or administrator selects current eligible internal engineer; required before Issue; audited reassignment while open",
-          "lifecycle": "Issue and all engineer actions recheck assignment; existing ProjectOwner is the sole responsible-engineer field.",
+          "default": "NULL until an authorized Draft assignment resolves the individual",
+          "edit": "Internal engineer or administrator selects an active member of the resolved Engineer Role for the exact Engineer Routing Entity. Issue requires an eligible individual. Recheck and audit reassignment while open. Retain the last actor relationship at closure. Required when Issue PPAP is invoked, or PPAP.Issued At is populated. Visible to eligible internal Draft users. Retain valid preparation while the Draft is open. An incomplete Draft may be saved. Preserve issued values after closure.",
+          "lifecycle": "Issue and all engineer actions recheck assignment; existing ProjectOwner is the sole responsible-engineer field. The exported OOTB group filter is baseline selector metadata. The target selector and action-time checks use current role membership.",
           "evidence": "Extracted field / Proposed target behavior",
           "stable_id": "1235abd4-f363-46d1-a1b6-314aefe130b9",
           "internal_name": "ProjectOwner",
           "source_pointer": "/GraphData/Items/201",
           "target": "employee",
           "relationship": "M:1",
-          "inverse": null
+          "inverse": null,
+          "condition": "Issue PPAP is invoked, or PPAP.Issued At is populated",
+          "otherwise": "Visible to eligible internal Draft users. Retain valid preparation while the Draft is open. An incomplete Draft may be saved. Preserve issued values after closure."
         },
         {
           "name": "PPAP Due Date",
@@ -749,30 +838,31 @@
           "name": "Task",
           "type": "M:1 to Integrated Task (ProjectFwk_TaskObject); many → 0..1; reverse PPAPs; Inferred from foreign-key relation and declaring start; requiredness extracted",
           "required": "N",
-          "default": "None exported",
+          "default": "NULL unless an originating APQP launch binds the exact task",
           "edit": "System populated by originating APQP launch; authorized internal navigation only",
-          "lifecycle": "Compatibility relationship unchanged; approval emits outcome and completes only a single explicitly bound obligation after scope-aware checks; multiple linked PPAPs require originating owner/adapter resolution. Cancellation flags owner without successful fulfilment.",
+          "lifecycle": "Approval emits an outcome to the explicitly linked obligation. Multiple PPAPs may reference the same task. Its owner resolves outstanding obligations. Cancellation flags the owner for resolution.",
           "evidence": "Extracted field / Proposed target behavior",
           "stable_id": "e34df78d-5613-42e8-88e9-e32f3dd12f0b",
           "internal_name": "Task",
           "source_pointer": "/GraphData/Items/503",
           "target": "integrated_task",
           "relationship": "M:1",
-          "inverse": null
+          "inverse": "PPAPs"
         },
         {
           "name": "APQP Abstract",
-          "type": "1:M to APQP (APQP_APQPObject); inverse collection; no new stored reference; reverse PPAPAbstract; Inferred from foreign-key inverse and declaring end",
+          "type": "Inverse 1:M grid from APQP.PPAP Abstract (PPAPAbstract)",
           "required": "N",
-          "default": "None exported",
+          "default": "None",
           "edit": "Read-only authorized internal navigation",
-          "lifecycle": "Existing inverse relationship from APQP.PPAPAbstract; no duplicate stored relationship.",
+          "lifecycle": "Existing navigation over APQP.PPAPAbstract. Each linked APQP and PPAP requires its own access check.",
           "evidence": "Extracted field / Proposed target behavior",
           "stable_id": "67abec90-f697-4696-a3f8-75f14bdf14c8",
           "internal_name": "APQPAbstract",
           "source_pointer": "/GraphData/Items/461",
-          "target": "apqp",
-          "relationship": "legacy-inverse"
+          "relationship": "1:M",
+          "source": "apqp",
+          "source_field": "PPAP Abstract"
         },
         {
           "name": "PPAP Completion Date",
@@ -825,65 +915,75 @@
           "type": "M:1 to Supplier Facility; target 0..1; source 0..*; inverse disabled",
           "required": "Conditional",
           "default": "NULL",
-          "edit": "Engineer selects current eligible manufacturing facility in Draft; supplier read only; mandatory before Issue",
+          "edit": "Engineer selects current eligible manufacturing facility in Draft; supplier read only; mandatory before Issue. Required when Issue PPAP is invoked, or PPAP.Issued At is populated. Visible to eligible internal Draft users. Retain valid preparation while the Draft is open. An incomplete Draft may be saved. Preserve issued values after closure.",
           "lifecycle": "Issue freezes scope; never use inherited Location or Supplier as this relationship.",
           "evidence": "Proposed",
           "target": "facility",
           "inverse": null,
           "catalogue": false,
-          "relationship": "M:1"
+          "relationship": "M:1",
+          "condition": "Issue PPAP is invoked, or PPAP.Issued At is populated",
+          "otherwise": "Visible to eligible internal Draft users. Retain valid preparation while the Draft is open. An incomplete Draft may be saved. Preserve issued values after closure."
         },
         {
           "name": "Drawing Revision",
           "type": "M:1 to Operational Drawing Revision; target 0..1; source 0..*; inverse disabled",
           "required": "Conditional",
           "default": "NULL",
-          "edit": "System maps accepted operational source; engineer selects validated source in Draft; mandatory before Issue",
+          "edit": "System maps accepted operational source; engineer selects validated source in Draft; mandatory before Issue. Required when Issue PPAP is invoked, or PPAP.Issued At is populated. Visible to eligible internal Draft users. Retain valid preparation while the Draft is open. An incomplete Draft may be saved. Preserve issued values after closure.",
           "lifecycle": "Issue freezes released engineering context; a different engineering change creates a NEW PPAP.",
           "evidence": "Proposed",
           "target": "drawing",
           "inverse": null,
           "catalogue": false,
-          "relationship": "M:1"
+          "relationship": "M:1",
+          "condition": "Issue PPAP is invoked, or PPAP.Issued At is populated",
+          "otherwise": "Visible to eligible internal Draft users. Retain valid preparation while the Draft is open. An incomplete Draft may be saved. Preserve issued values after closure."
         },
         {
           "name": "Engineering Release",
           "type": "M:1 to PPAP Engineering Release; target 0..1; source 0..*; inverse PPAP Engineering Release.PPAPs",
           "required": "Conditional",
           "default": "NULL",
-          "edit": "Engineer selects accepted authoritative drawing/part context in Draft; mandatory before Issue for ALL origins including PCR/manual",
+          "edit": "Engineer selects accepted authoritative drawing/part context in Draft; mandatory before Issue for ALL origins including PCR/manual. Required when Issue PPAP is invoked, or PPAP.Issued At is populated. Visible to eligible internal Draft users. Retain valid preparation while the Draft is open. An incomplete Draft may be saved. Preserve issued values after closure.",
           "lifecycle": "PCR/manual may reference the existing accepted released drawing context without a new ECS event; controlled intake captures it if absent. Create initializes source; Issue snapshots classifications; no in-flight absorption.",
           "evidence": "Proposed",
           "target": "release",
           "inverse": "PPAPs",
           "catalogue": false,
-          "relationship": "M:1"
+          "relationship": "M:1",
+          "condition": "Issue PPAP is invoked, or PPAP.Issued At is populated",
+          "otherwise": "Visible to eligible internal Draft users. Retain valid preparation while the Draft is open. An incomplete Draft may be saved. Preserve issued values after closure."
         },
         {
           "name": "Drawing Number",
           "type": "Text; max 100 characters",
           "required": "Conditional",
           "default": "PPAP Engineering Release.Drawing Number at source selection",
-          "edit": "System read only; must be populated before Issue",
+          "edit": "System read only; must be populated before Issue. Required when Issue PPAP is invoked, or PPAP.Issued At is populated. Visible to eligible internal Draft users. Retain valid preparation while the Draft is open. An incomplete Draft may be saved. Preserve issued values after closure.",
           "lifecycle": "Controlled manual fallback imports authoritative source; issue locks number, no PPAP override.",
-          "evidence": "Proposed"
+          "evidence": "Proposed",
+          "condition": "Issue PPAP is invoked, or PPAP.Issued At is populated",
+          "otherwise": "Visible to eligible internal Draft users. Retain valid preparation while the Draft is open. An incomplete Draft may be saved. Preserve issued values after closure."
         },
         {
           "name": "Drawing Revision Code",
           "type": "Text; max 100 characters",
           "required": "Conditional",
           "default": "PPAP Engineering Release.Drawing Revision Code at source selection",
-          "edit": "System read only; mandatory before Issue",
+          "edit": "System read only; mandatory before Issue. Required when Issue PPAP is invoked, or PPAP.Issued At is populated. Visible to eligible internal Draft users. Retain valid preparation while the Draft is open. An incomplete Draft may be saved. Preserve issued values after closure.",
           "lifecycle": "Issue freezes original revision; later change creates new PPAP.",
-          "evidence": "Proposed"
+          "evidence": "Proposed",
+          "condition": "Issue PPAP is invoked, or PPAP.Issued At is populated",
+          "otherwise": "Visible to eligible internal Draft users. Retain valid preparation while the Draft is open. An incomplete Draft may be saved. Preserve issued values after closure."
         },
         {
           "name": "Drawing Review",
           "type": "M:1 to PPAP Drawing Review; target 0..1; source 0..*; inverse PPAP Drawing Review.PPAPs",
           "required": "N",
           "default": "NULL",
-          "edit": "System set by Launch PPAP; read only",
-          "lifecycle": "Retain initial review provenance.",
+          "edit": "System read only",
+          "lifecycle": "Launch PPAP binds the originating review, including a controlled manual launch from a completed no-PPAP review. Preserve the original decision. Reconcile the same source change and intended obligation before creating another Draft.",
           "evidence": "Proposed",
           "target": "review",
           "inverse": "PPAPs",
@@ -929,9 +1029,9 @@
           "name": "Visibility Classification",
           "type": "M:1 to Shared Record Visibility Classification; target 1; source 0..*; inverse disabled",
           "required": "Y",
-          "default": "NULL",
-          "edit": "Designated visibility manager only; supplier read only",
-          "lifecycle": "Controlled audited ADR-084 handover may change access without changing criticality, workflow or ownership.",
+          "default": "None",
+          "edit": "Designated visibility manager selects a governed value authorized for this context. Require the shared active-value equivalent of Active?=TRUE for new selection and preserve existing inactive references. The shared catalogue owner must confirm the field binding.",
+          "lifecycle": "Require explicit classification on Draft creation. A management-authorized handover updates the existing PPAP and applicable related access under ADR-084. Preserve entity scope, confidential fields, engineering flags, work ownership and workflow stage.",
           "evidence": "Proposed",
           "target": "visibility",
           "inverse": null,
@@ -943,26 +1043,30 @@
           "type": "M:1 to PPAP Model Change; target 0..1; source 0..*; inverse PPAP Model Change.PPAPs",
           "required": "Conditional",
           "default": "NULL",
-          "edit": "Engineer in Draft; required when Type.Code=NEW_MODEL; optional for explicit connected other types",
+          "edit": "Engineer in Draft; required when Type.Code=NEW_MODEL; optional for explicit connected other types. Required when Type.Code=NEW_MODEL. For RUNNING_CHANGE or PROCESS_CHANGE the engineer may explicitly retain or select model context in Draft. Clearing it clears stage and disconnects the schedule. Preserve issued context.",
           "lifecycle": "Changing Type away from NEW_MODEL does not silently clear populated context: Draft user confirms retention or clears all model fields together; immutable context after Issue.",
           "evidence": "Proposed",
           "target": "model",
           "inverse": "PPAPs",
           "catalogue": false,
-          "relationship": "M:1"
+          "relationship": "M:1",
+          "condition": "Type.Code=NEW_MODEL",
+          "otherwise": "For RUNNING_CHANGE or PROCESS_CHANGE the engineer may explicitly retain or select model context in Draft. Clearing it clears stage and disconnects the schedule. Preserve issued context."
         },
         {
           "name": "Manufacturing Stage",
           "type": "M:1 to PPAP Manufacturing Stage; target 0..1; source 0..*; inverse disabled",
           "required": "Conditional",
           "default": "NULL",
-          "edit": "Engineer in Draft; required when Model Change populated; hidden and NULL when no Model Change; new selection filters Active?=TRUE; preserve existing inactive references read only",
+          "edit": "Engineer in Draft; required when Model Change populated; hidden and NULL when no Model Change; new selection filters Active?=TRUE; preserve existing inactive references read only. Required when Model Change is populated. If Model Change is NULL in Draft, clear and hide the stage. Preserve issued scope.",
           "lifecycle": "Draft context clearing clears stage after warning; issued context locked.",
           "evidence": "Proposed",
           "target": "stage",
           "inverse": null,
           "catalogue": true,
-          "relationship": "M:1"
+          "relationship": "M:1",
+          "condition": "Model Change is populated",
+          "otherwise": "If Model Change is NULL in Draft, clear and hide the stage. Preserve issued scope."
         },
         {
           "name": "Schedule Connected?",
@@ -978,26 +1082,30 @@
           "type": "M:1 to PPAP Template; target 0..1; source 0..*; inverse disabled",
           "required": "Conditional",
           "default": "NULL",
-          "edit": "Engineer in Draft; active published template matching Type; mandatory before Issue",
+          "edit": "Engineer in Draft; active published template matching Type; mandatory before Issue. Required when Issue PPAP is invoked, or PPAP.Issued At is populated. Visible internally in Draft. Keep an existing template/version during preparation. Reset Draft Elements must clear generated rows and the version before switching templates. Preserve issued values.",
           "lifecycle": "Select Template action resolves exact active published version; cannot switch while generated elements remain.",
           "evidence": "Proposed",
           "target": "template",
           "inverse": null,
           "catalogue": false,
-          "relationship": "M:1"
+          "relationship": "M:1",
+          "condition": "Issue PPAP is invoked, or PPAP.Issued At is populated",
+          "otherwise": "Visible internally in Draft. Keep an existing template/version during preparation. Reset Draft Elements must clear generated rows and the version before switching templates. Preserve issued values."
         },
         {
           "name": "Template Version",
           "type": "M:1 to PPAP Template Version; target 0..1; source 0..*; inverse disabled",
           "required": "Conditional",
           "default": "NULL",
-          "edit": "System read only; mandatory before Issue",
+          "edit": "System read only; mandatory before Issue. Required when Issue PPAP is invoked, or PPAP.Issued At is populated. Visible internally in Draft. Keep an existing template/version during preparation. Reset Draft Elements must clear generated rows and the version before switching templates. Preserve issued values.",
           "lifecycle": "Initialize Elements resolves exact active version under lock, stores and never refreshes on later publication.",
           "evidence": "Proposed",
           "target": "template_version",
           "inverse": null,
           "catalogue": false,
-          "relationship": "M:1"
+          "relationship": "M:1",
+          "condition": "Issue PPAP is invoked, or PPAP.Issued At is populated",
+          "otherwise": "Visible internally in Draft. Keep an existing template/version during preparation. Reset Draft Elements must clear generated rows and the version before switching templates. Preserve issued values."
         },
         {
           "name": "Operating Policy",
@@ -1017,61 +1125,71 @@
           "type": "M:1 to Supplier Abstract; target 0..1; source 0..*; inverse disabled",
           "required": "Conditional",
           "default": "NULL",
-          "edit": "Engineer or administrator in Draft; required before Issue; exact governed supplier context",
+          "edit": "Engineer or administrator in Draft; required before Issue; exact governed supplier context. Required when Issue PPAP is invoked, or PPAP.Issued At is populated. Visible to eligible internal Draft users. Retain valid preparation while the Draft is open. An incomplete Draft may be saved. Preserve issued values after closure.",
           "lifecycle": "Resolve internal supplier-specific engineer role by Type and Operating Policy role mapping; no company-to-facility/depot fallback; issued routing context retained.",
           "evidence": "Proposed",
           "target": "supplier_abstract",
           "inverse": null,
           "catalogue": false,
-          "relationship": "M:1"
+          "relationship": "M:1",
+          "condition": "Issue PPAP is invoked, or PPAP.Issued At is populated",
+          "otherwise": "Visible to eligible internal Draft users. Retain valid preparation while the Draft is open. An incomplete Draft may be saved. Preserve issued values after closure."
         },
         {
           "name": "Engineer Role",
           "type": "M:1 to Supplier Specific Role; target 0..1; source 0..*; inverse disabled",
           "required": "Conditional",
           "default": "NULL",
-          "edit": "System read only; required before Issue",
+          "edit": "System read only; required before Issue. Required when Issue PPAP is invoked, or PPAP.Issued At is populated. Visible to eligible internal Draft users. Retain valid preparation while the Draft is open. An incomplete Draft may be saved. Preserve issued values after closure.",
           "lifecycle": "Resolve Engineer Routing Entity plus current policy role for Type; Project Owner must be current eligible member at Issue and on engineer action; reassignment stays in eligible role.",
           "evidence": "Proposed",
           "target": "supplier_role",
           "inverse": null,
           "catalogue": false,
-          "relationship": "M:1"
+          "relationship": "M:1",
+          "condition": "Issue PPAP is invoked, or PPAP.Issued At is populated",
+          "otherwise": "Visible to eligible internal Draft users. Retain valid preparation while the Draft is open. An incomplete Draft may be saved. Preserve issued values after closure."
         },
         {
           "name": "Management Approver Pool",
           "type": "M:1 to Group; target 0..1; source 0..*; inverse disabled",
           "required": "Conditional",
-          "default": "NULL",
-          "edit": "Administrator sets governed eligible group; mandatory before Issue when any selected part Important Safety?=TRUE",
-          "lifecycle": "Current membership validated on final action; no HR Immediate Supervisor shortcut.",
+          "default": "PPAP.Operating Policy.Default Management Approver Pool at Draft creation, otherwise NULL",
+          "edit": "Administrator selects the governed group. Show internally and require at Issue if any selected PPAP Part.Important Safety?=TRUE. Otherwise keep an existing default available internally with no approval authority until safety applies. Required when Issue PPAP with at least one selected PPAP Part.Important Safety?=TRUE. Without a selected safety part the internal pool may remain as a policy default. Its presence alone never starts management review.",
+          "lifecycle": "Draft creation copies the policy pool if available. Revalidate eligible current membership at Issue and final approval.",
           "evidence": "Proposed",
           "target": "group",
           "inverse": null,
           "catalogue": false,
-          "relationship": "M:1"
+          "relationship": "M:1",
+          "condition": "Issue PPAP with at least one selected PPAP Part.Important Safety?=TRUE",
+          "otherwise": "Without a selected safety part the internal pool may remain as a policy default. Its presence alone never starts management review."
         },
         {
           "name": "Final Management Approver",
           "type": "M:1 to Employee; target 0..1; source 0..*; inverse disabled",
           "required": "Conditional",
           "default": "NULL",
-          "edit": "Engineer selects current eligible pool member before Complete PPAP when management required; otherwise NULL and hidden",
+          "edit": "Engineer selects current eligible pool member before Complete PPAP when management required; otherwise NULL and hidden. Required when Complete PPAP with at least one selected PPAP Part.Important Safety?=TRUE. Hide and leave NULL for the non-safety route. Validate the selected active pool member at submission and decision, then preserve the approval actor.",
           "lifecycle": "Assign/reassign only while open, notify; engineer can select self if eligible; no automatic stage bypass.",
           "evidence": "Proposed",
           "target": "employee",
           "inverse": null,
           "catalogue": false,
-          "relationship": "M:1"
+          "relationship": "M:1",
+          "condition": "Complete PPAP with at least one selected PPAP Part.Important Safety?=TRUE",
+          "otherwise": "Hide and leave NULL for the non-safety route. Validate the selected active pool member at submission and decision, then preserve the approval actor."
         },
         {
           "name": "Issued Overall Due Date",
           "type": "Date; no time component; business-day boundary uses PPAP Operating Policy.Business Time Zone",
           "required": "Conditional",
           "default": "NULL",
-          "edit": "System read only; mandatory once issued",
+          "edit": "System read only; mandatory once issued. Required when Issue PPAP succeeds. Leave NULL before issue. Display the frozen date to authorized readers once issued, including after closure.",
           "lifecycle": "Issue snapshots PPAP Due Date once.",
-          "evidence": "Proposed"
+          "evidence": "Proposed",
+          "condition": "Issue PPAP succeeds",
+          "otherwise": "Leave NULL before issue. Display the frozen date to authorized readers once issued, including after closure."
         },
         {
           "name": "Issued At",
@@ -1131,9 +1249,11 @@
           "type": "Text; max 2000 characters",
           "required": "Conditional",
           "default": "NULL",
-          "edit": "System read only; required when Replacement Required?=TRUE, otherwise NULL",
+          "edit": "System read only; required when Replacement Required?=TRUE, otherwise NULL. Required when Replacement Required?=TRUE. When FALSE keep NULL and hide. Preserve reason and source hold on cancellation.",
           "lifecycle": "Source correction handler stores affected context and changed flags; reason persists on cancellation.",
-          "evidence": "Proposed"
+          "evidence": "Proposed",
+          "condition": "Replacement Required?=TRUE",
+          "otherwise": "When FALSE keep NULL and hide. Preserve reason and source hold on cancellation."
         },
         {
           "name": "Management Submitted At",
@@ -1158,18 +1278,22 @@
           "type": "Text; max 2000 characters",
           "required": "Conditional",
           "default": "NULL",
-          "edit": "Current eligible management approver; internal only; required for Return for More Information; otherwise retain prior value read only",
+          "edit": "Current eligible management approver; internal only; required for Return for More Information; otherwise retain prior value read only. Required when Return for More Information is invoked. Keep previous comments in restricted native history. Outside that action the current comment is read only for authorized internal users.",
           "lifecycle": "Return Action Handler validates nonblank, writes audit/workflow history; never include in supplier notification.",
-          "evidence": "Proposed"
+          "evidence": "Proposed",
+          "condition": "Return for More Information is invoked",
+          "otherwise": "Keep previous comments in restricted native history. Outside that action the current comment is read only for authorized internal users."
         },
         {
           "name": "Cancellation Reason",
           "type": "Text; max 2000 characters",
           "required": "Conditional",
           "default": "NULL",
-          "edit": "Responsible engineer or PPAP administrator through Cancel PPAP only; required on cancellation; otherwise NULL",
+          "edit": "Responsible engineer or PPAP administrator through Cancel PPAP only; required on cancellation; otherwise NULL. Required when Cancel PPAP is invoked. Before cancellation leave NULL and hide the input outside the action. Retain the committed reason as read-only audit evidence.",
           "lifecycle": "Cancel writes before cascade; preserve after terminal cancellation.",
-          "evidence": "Proposed"
+          "evidence": "Proposed",
+          "condition": "Cancel PPAP is invoked",
+          "otherwise": "Before cancellation leave NULL and hide the input outside the action. Retain the committed reason as read-only audit evidence."
         },
         {
           "name": "Cancelled At",
@@ -1220,27 +1344,33 @@
           "type": "Text; max 255 characters",
           "required": "Conditional",
           "default": "NULL",
-          "edit": "System read only; required at approval, NULL beforehand",
+          "edit": "System read only; required at approval, NULL beforehand. Required when Approve PPAP or the non-safety Complete PPAP commits Approved. Keep NULL before approval. Expose frozen labels through the governed approval output after approval.",
           "lifecycle": "Approval Action Handler snapshots Manufacturing Facility native display value with its stable identity; native display-field binding verified under certificate gate; immutable source for certificate rendering/authorized retry.",
-          "evidence": "Proposed"
+          "evidence": "Proposed",
+          "condition": "Approve PPAP or the non-safety Complete PPAP commits Approved",
+          "otherwise": "Keep NULL before approval. Expose frozen labels through the governed approval output after approval."
         },
         {
           "name": "Approved Supplier Label",
           "type": "Text; max 255 characters",
           "required": "Conditional",
           "default": "NULL",
-          "edit": "System read only; required at approval, NULL beforehand",
-          "lifecycle": "Approval Action Handler snapshots Manufacturing Facility.ParentCompany native display value; exact existing shared field binding verified before build; stable facility/company identity remains in shared relationship; immutable certificate evidence.",
-          "evidence": "Proposed"
+          "edit": "System read only; required at approval, NULL beforehand. Required when Approve PPAP or the non-safety Complete PPAP commits Approved. Keep NULL before approval. Expose frozen labels through the governed approval output after approval.",
+          "lifecycle": "Approval snapshots the display value reached through Supplier Facility.ParentCompany. The SRM baseline identifies field 22a0255f-8f98-4f9f-abde-47fe70d9d0a7. Verify tenant binding before rendering. Read the frozen label on retries.",
+          "evidence": "Proposed",
+          "condition": "Approve PPAP or the non-safety Complete PPAP commits Approved",
+          "otherwise": "Keep NULL before approval. Expose frozen labels through the governed approval output after approval."
         },
         {
           "name": "Approved Authority Label",
           "type": "Text; max 255 characters",
           "required": "Conditional",
           "default": "NULL",
-          "edit": "System read only; required at approval, NULL beforehand",
+          "edit": "System read only; required at approval, NULL beforehand. Required when Approve PPAP or the non-safety Complete PPAP commits Approved. Keep NULL before approval. Expose frozen labels through the governed approval output after approval.",
           "lifecycle": "Approval Action Handler snapshots authenticated Approved By native display value; actual actor identity remains Approved By; label immutable so later person-name changes cannot rewrite certificate.",
-          "evidence": "Proposed"
+          "evidence": "Proposed",
+          "condition": "Approve PPAP or the non-safety Complete PPAP commits Approved",
+          "otherwise": "Keep NULL before approval. Expose frozen labels through the governed approval output after approval."
         },
         {
           "name": "Certificate Reference",
@@ -1254,12 +1384,14 @@
         {
           "name": "Approval Certificate",
           "type": "Native Intelex attachment collection; native file identity, name, length and content type; no new file table",
-          "required": "N",
+          "required": "Conditional",
           "default": "None",
-          "edit": "Read only authorized download after approval",
-          "lifecycle": "Approval renderer creates controlled PDF from approved frozen package; exactly one active issued artifact, retry by Certificate Reference; retain original bytes.",
+          "edit": "Authorized readers may download the issued certificate after approval. System rendering and controlled repair own the artifact. Required when Approve PPAP or the non-safety Complete PPAP commits Approved. Keep empty and hidden before approval. Once issued, expose the single frozen PDF to authorized readers.",
+          "lifecycle": "Approval renders the controlled PDF from frozen facts. Require one complete artifact for the approval reference. Use the same reference and immutable inputs on retry.",
           "evidence": "Proposed",
-          "native": true
+          "native": true,
+          "condition": "Approve PPAP or the non-safety Complete PPAP commits Approved",
+          "otherwise": "Keep empty and hidden before approval. Once issued, expose the single frozen PDF to authorized readers."
         },
         {
           "name": "Parts",
@@ -1267,7 +1399,7 @@
           "required": "N",
           "default": "None",
           "edit": "Read only; apply record and attachment security independently",
-          "lifecycle": "Navigation over source relationship only; no second stored relationship.",
+          "lifecycle": "Navigation over source relationship only; no second stored relationship. Draft initialization exposes the active drawing-associated parts for engineer confirmation or adjustment. Retry must preserve deliberate deselections. Issue requires at least one retained row.",
           "evidence": "Proposed",
           "source": "ppap_part",
           "source_field": "PPAP",
@@ -1326,6 +1458,13 @@
       "stable_id": "a99ca3b8-48ed-43eb-9696-a1dd26122c39",
       "internal_name": "APQP_PPAPAbstractObject",
       "workflow": "PPAP target workflow",
+      "source_pointer": "/GraphData/Items/45",
+      "source_package": "APQP & PPAP Manager(v1.0.0.0).ipack",
+      "exported_display_name": "PPAP",
+      "system": false,
+      "abstract": false,
+      "baseline_declared_fields": 48,
+      "inheritance_verified": true,
       "constraints": [
         "Native audit/security enabled on PPAP and all target operational children; hard delete denied after creation.",
         "Issue requires >=1 selected part, all authoritative flags, exact source mapping, approved template/version, required due dates, and nonempty required role memberships.",
@@ -2567,6 +2706,19 @@
           "relationship": "M:1"
         },
         {
+          "name": "Visibility Classification",
+          "type": "M:1 to Shared Record Visibility Classification; target 1; source 0..*; inverse disabled",
+          "required": "Y",
+          "default": "None",
+          "edit": "Designated visibility manager selects a governed value authorized for this context. Require the shared active-value equivalent of Active?=TRUE for new selection and preserve existing inactive references. The shared catalogue owner must confirm the field binding.",
+          "lifecycle": "ADR-084 requires a classified model summary. At creation require the authorized initial classification. Management-controlled handover audits the prior and new class, actor, time and applicable records. Recalculate permitted access without transferring open work. Shared dates and build-event selections require model access. Viewing a linked PPAP, pilot or file also requires its governing entity, classification and lifecycle permissions.",
+          "evidence": "Proposed",
+          "target": "visibility",
+          "inverse": null,
+          "catalogue": false,
+          "relationship": "M:1"
+        },
+        {
           "name": "Active?",
           "type": "Yes/No (Boolean)",
           "required": "Y",
@@ -2664,9 +2816,11 @@
           "type": "Text; max 2000 characters",
           "required": "Conditional",
           "default": "NULL",
-          "edit": "Model lead; required when Planned Date changes; otherwise retain read only",
+          "edit": "Model lead; required when Planned Date changes; otherwise retain read only. Required when Save changes the persisted Planned Date. For initial entry no prior-date reason is required. Keep the last reason read only on other saves and record each date change in native audit.",
           "lifecycle": "Native audit preserves old/new date, reason, actor/time; metadata-only handler changes must not recurse.",
-          "evidence": "Proposed"
+          "evidence": "Proposed",
+          "condition": "Save changes the persisted Planned Date",
+          "otherwise": "For initial entry no prior-date reason is required. Keep the last reason read only on other saves and record each date change in native audit."
         }
       ],
       "initial_values": [],
@@ -2905,12 +3059,14 @@
         {
           "name": "Source Evidence",
           "type": "Native Intelex attachment collection; native file identity, name, length and content type; no new file table",
-          "required": "N",
+          "required": "Conditional",
           "default": "None",
-          "edit": "Integration service or intake administrator before accept; read only after acceptance; immutable after Engineering Release.Accepted At is populated",
-          "lifecycle": "Retain original source/file evidence; no automatic deletion; native execution logs own retry diagnostics. Corrections create controlled replacement source context; never overwrite an accepted release graph.",
+          "edit": "Integration service or controlled intake administrator may attach source material before acceptance. Read only on accepted records.; immutable after Engineering Release.Accepted At is populated. Required when Accept Release is invoked with Manual Intake?=TRUE. For automated releases files are optional. Retain any existing files, freeze accepted files, and keep their direct links restricted.",
+          "lifecycle": "Accept Release validates the supporting file for controlled manual intake. Retain original source bytes under the governed release scope. Corrections create controlled replacement source context; never overwrite an accepted release graph.",
           "evidence": "Proposed",
-          "native": true
+          "native": true,
+          "condition": "Accept Release is invoked with Manual Intake?=TRUE",
+          "otherwise": "For automated releases files are optional. Retain any existing files, freeze accepted files, and keep their direct links restricted."
         },
         {
           "name": "Accepted At",
@@ -3009,27 +3165,33 @@
           "type": "Yes/No (Boolean)",
           "required": "Conditional",
           "default": "NULL until explicit TRUE or FALSE from authority",
-          "edit": "Integration service only; no PPAP editing; incomplete source may enter review/draft, never Issue; immutable after Engineering Release.Accepted At is populated",
+          "edit": "Integration service only; no PPAP editing; incomplete source may enter review/draft, never Issue; immutable after Engineering Release.Accepted At is populated. Required when Issue PPAP uses the selected Source Release Part. If unknown keep NULL visible to the authorized source administrator. Preserve explicit FALSE. Correct accepted source data through a separately accepted correction.",
           "lifecycle": "Preserve unknown/conflict in source preparation diagnostics; all three explicit flags required at PPAP Issue. Source correction creates controlled accepted context and impacts only matching issued original context. Corrections create controlled replacement source context; never overwrite an accepted release graph.",
-          "evidence": "Proposed"
+          "evidence": "Proposed",
+          "condition": "Issue PPAP uses the selected Source Release Part",
+          "otherwise": "If unknown keep NULL visible to the authorized source administrator. Preserve explicit FALSE. Correct accepted source data through a separately accepted correction."
         },
         {
           "name": "Important Quality?",
           "type": "Yes/No (Boolean)",
           "required": "Conditional",
           "default": "NULL until explicit TRUE or FALSE from authority",
-          "edit": "Integration service only; no PPAP editing; incomplete source may enter review/draft, never Issue; immutable after Engineering Release.Accepted At is populated",
+          "edit": "Integration service only; no PPAP editing; incomplete source may enter review/draft, never Issue; immutable after Engineering Release.Accepted At is populated. Required when Issue PPAP uses the selected Source Release Part. If unknown keep NULL visible to the authorized source administrator. Preserve explicit FALSE. Correct accepted source data through a separately accepted correction.",
           "lifecycle": "Preserve unknown/conflict in source preparation diagnostics; all three explicit flags required at PPAP Issue. Source correction creates controlled accepted context and impacts only matching issued original context. Corrections create controlled replacement source context; never overwrite an accepted release graph.",
-          "evidence": "Proposed"
+          "evidence": "Proposed",
+          "condition": "Issue PPAP uses the selected Source Release Part",
+          "otherwise": "If unknown keep NULL visible to the authorized source administrator. Preserve explicit FALSE. Correct accepted source data through a separately accepted correction."
         },
         {
           "name": "Regulated?",
           "type": "Yes/No (Boolean)",
           "required": "Conditional",
           "default": "NULL until explicit TRUE or FALSE from authority",
-          "edit": "Integration service only; no PPAP editing; incomplete source may enter review/draft, never Issue; immutable after Engineering Release.Accepted At is populated",
+          "edit": "Integration service only; no PPAP editing; incomplete source may enter review/draft, never Issue; immutable after Engineering Release.Accepted At is populated. Required when Issue PPAP uses the selected Source Release Part. If unknown keep NULL visible to the authorized source administrator. Preserve explicit FALSE. Correct accepted source data through a separately accepted correction.",
           "lifecycle": "Preserve unknown/conflict in source preparation diagnostics; all three explicit flags required at PPAP Issue. Source correction creates controlled accepted context and impacts only matching issued original context. Corrections create controlled replacement source context; never overwrite an accepted release graph.",
-          "evidence": "Proposed"
+          "evidence": "Proposed",
+          "condition": "Issue PPAP uses the selected Source Release Part",
+          "otherwise": "If unknown keep NULL visible to the authorized source administrator. Preserve explicit FALSE. Correct accepted source data through a separately accepted correction."
         }
       ],
       "initial_values": [],
@@ -3156,22 +3318,26 @@
           "type": "M:1 to PPAP Drawing Review Exception Reason; target 0..1; source 0..*; inverse disabled",
           "required": "Conditional",
           "default": "NULL",
-          "edit": "Engineer when PPAP Required?=FALSE; hidden/NULL when TRUE; active values only; new selection filters Active?=TRUE; preserve existing inactive references read only",
+          "edit": "Engineer when PPAP Required?=FALSE; hidden/NULL when TRUE; active values only; new selection filters Active?=TRUE; preserve existing inactive references read only. Required when PPAP Required?=FALSE on Complete Drawing Review. Switching to TRUE before closure clears and hides the exception selector. Preserve the original closed decision.",
           "lifecycle": "Save clears only before review closure if PPAP Required? returns TRUE; no-PPAP completion requires controlled source-backed reason.",
           "evidence": "Proposed",
           "target": "no_ppap_reason",
           "inverse": null,
           "catalogue": true,
-          "relationship": "M:1"
+          "relationship": "M:1",
+          "condition": "PPAP Required?=FALSE on Complete Drawing Review",
+          "otherwise": "Switching to TRUE before closure clears and hides the exception selector. Preserve the original closed decision."
         },
         {
           "name": "Decision Rationale",
           "type": "Text; max 2000 characters",
           "required": "Conditional",
           "default": "NULL",
-          "edit": "Engineer; mandatory if PPAP Required?=FALSE; retained on closure",
-          "lifecycle": "Records governed exception or PPAP launch explanation; native workflow preserves decision.",
-          "evidence": "Proposed"
+          "edit": "Responsible engineer enters a nonblank rationale for either PPAP Required? decision in the open review. Read only after completion. Required when Complete Drawing Review is invoked for either value of PPAP Required?. Show throughout the open review. Permit NULL until completion and preserve the original rationale on later manual PPAP launch.",
+          "lifecycle": "Complete Drawing Review preserves the rationale with the original outcome, actual reviewer and timestamp in native workflow history.",
+          "evidence": "Proposed",
+          "condition": "Complete Drawing Review is invoked for either value of PPAP Required?",
+          "otherwise": "Show throughout the open review. Permit NULL until completion and preserve the original rationale on later manual PPAP launch."
         },
         {
           "name": "Already Created PPAP",
@@ -3200,22 +3366,26 @@
           "type": "Text; max 2000 characters",
           "required": "Conditional",
           "default": "NULL",
-          "edit": "Engineer; required to complete initial review; records linked spec-review outcome or routed work reference",
+          "edit": "Engineer; required to complete initial review; records linked spec-review outcome or routed work reference. Required when Complete Drawing Review is invoked. Show to the internal reviewer during preparation. Permit incomplete Draft text. Retain the completed disposition as read only.",
           "lifecycle": "Review completion does not auto-create pilot program or require all later inspection execution complete.",
-          "evidence": "Proposed"
+          "evidence": "Proposed",
+          "condition": "Complete Drawing Review is invoked",
+          "otherwise": "Show to the internal reviewer during preparation. Permit incomplete Draft text. Retain the completed disposition as read only."
         },
         {
           "name": "Released Inspection Specification Version",
           "type": "M:1 to Released Inspection Specification Version; target 0..1; source 0..*; inverse disabled",
           "required": "Conditional",
           "default": "NULL",
-          "edit": "Engineer selects released version covering affected drawing/revision/parts; mandatory when Inspection Specification Review Required?=TRUE",
-          "lifecycle": "Complete Drawing Review validates released status, correct scope and version binding; pending routed work/text alone cannot satisfy this checkpoint; NULL retained only when review not required with rationale.",
+          "edit": "Engineer selects a released version covering the affected drawing/revision/parts. Show and require it at completion if Inspection Specification Review Required?=TRUE. If FALSE, hide and clear this uncommitted selection in the open review and retain the reason in Inspection Specification Disposition. Required when Complete Drawing Review with Inspection Specification Review Required?=TRUE. Clear and hide the reference if no review is required before closure. The engineer records the reason in the disposition.",
+          "lifecycle": "Complete Drawing Review validates released status, scope and version. Preserve the closed decision and version reference.",
           "evidence": "Proposed",
           "target": "inspection_specification_version",
           "inverse": null,
           "catalogue": false,
-          "relationship": "M:1"
+          "relationship": "M:1",
+          "condition": "Complete Drawing Review with Inspection Specification Review Required?=TRUE",
+          "otherwise": "Clear and hide the reference if no review is required before closure. The engineer records the reason in the disposition."
         }
       ],
       "initial_values": [],
@@ -3235,8 +3405,8 @@
           "type": "M:1 to PPAP; target 1; source 0..*; inverse PPAP.Parts",
           "required": "Y",
           "default": "NULL",
-          "edit": "System read only; creation action binds exact owning record; no later reassignment",
-          "lifecycle": "Create Action Handler binds relationship in the authorized creation context; never user-reassign; preserve related-record history.",
+          "edit": "System binds the owning Draft on initial selection or engineer adjustment. Read only thereafter.",
+          "lifecycle": "When an accepted drawing is bound to a new Draft and authoritative associations are available, initialize one row per active drawing-associated part. Run initialization once for that draft and source. An engineer may remove inapplicable parts, add eligible parts and resolve discrepancies before Issue. Guard duplicate delivery with native operation identity so retry never restores an intentional deselection. Freeze the approved set at Issue.",
           "evidence": "Proposed",
           "target": "ppap",
           "inverse": "Parts",
@@ -3248,8 +3418,8 @@
           "type": "M:1 to Operational Part; target 1; source 0..*; inverse disabled",
           "required": "Y",
           "default": "NULL",
-          "edit": "Engineer selects active drawing-associated part in Draft",
-          "lifecycle": "Validate exact drawing association and facility eligibility; no free-text part identity.",
+          "edit": "Initial Draft action preselects currently active drawing-associated parts when authoritative associations are available. The engineer may deselect or add eligible parts before Issue.",
+          "lifecycle": "Unique PPAP + Part. Require authoritative drawing association and facility eligibility. Copy Source Release Part classifications at selection. If the authoritative list is unavailable, permit verified manual selection in Draft and block Issue while any selected identity or classification is unresolved.",
           "evidence": "Proposed",
           "target": "part",
           "inverse": null,
@@ -3261,13 +3431,15 @@
           "type": "M:1 to PPAP Engineering Release Part; target 0..1; source 0..*; inverse disabled",
           "required": "Conditional",
           "default": "NULL",
-          "edit": "System read only; mandatory before Issue for ALL origins",
+          "edit": "System read only; mandatory before Issue for ALL origins. Required when Issue PPAP is invoked, or PPAP.Issued At is populated. Before issue permit NULL if source mapping or flags are missing. Show unresolved data to the engineer, retain explicit FALSE and refresh from the selected release in Draft. Freeze the issued source.",
           "lifecycle": "Selection handler requires Part equal selected Part, Engineering Release equal PPAP.Engineering Release and its Drawing Revision equal PPAP.Drawing Revision; copies authoritative flags and identity; missing/mismatched provenance blocks Issue.",
           "evidence": "Proposed",
           "target": "release_part",
           "inverse": null,
           "catalogue": false,
-          "relationship": "M:1"
+          "relationship": "M:1",
+          "condition": "Issue PPAP is invoked, or PPAP.Issued At is populated",
+          "otherwise": "Before issue permit NULL if source mapping or flags are missing. Show unresolved data to the engineer, retain explicit FALSE and refresh from the selected release in Draft. Freeze the issued source."
         },
         {
           "name": "Part Number",
@@ -3292,45 +3464,55 @@
           "type": "Yes/No (Boolean)",
           "required": "Conditional",
           "default": "NULL until authoritative source known",
-          "edit": "System read only; all three must be non-NULL before Issue",
+          "edit": "System read only; all three must be non-NULL before Issue. Required when Issue PPAP is invoked, or PPAP.Issued At is populated. Before issue permit NULL if source mapping or flags are missing. Show unresolved data to the engineer, retain explicit FALSE and refresh from the selected release in Draft. Freeze the issued source.",
           "lifecycle": "Select Part copies Source Release Part.Important Safety?; no PPAP override; Issue freezes; applicable correction requires cancel/replace.",
-          "evidence": "Proposed"
+          "evidence": "Proposed",
+          "condition": "Issue PPAP is invoked, or PPAP.Issued At is populated",
+          "otherwise": "Before issue permit NULL if source mapping or flags are missing. Show unresolved data to the engineer, retain explicit FALSE and refresh from the selected release in Draft. Freeze the issued source."
         },
         {
           "name": "Important Quality?",
           "type": "Yes/No (Boolean)",
           "required": "Conditional",
           "default": "NULL until authoritative source known",
-          "edit": "System read only; all three must be non-NULL before Issue",
+          "edit": "System read only; all three must be non-NULL before Issue. Required when Issue PPAP is invoked, or PPAP.Issued At is populated. Before issue permit NULL if source mapping or flags are missing. Show unresolved data to the engineer, retain explicit FALSE and refresh from the selected release in Draft. Freeze the issued source.",
           "lifecycle": "Select Part copies Source Release Part.Important Quality?; no PPAP override; Issue freezes; applicable correction requires cancel/replace.",
-          "evidence": "Proposed"
+          "evidence": "Proposed",
+          "condition": "Issue PPAP is invoked, or PPAP.Issued At is populated",
+          "otherwise": "Before issue permit NULL if source mapping or flags are missing. Show unresolved data to the engineer, retain explicit FALSE and refresh from the selected release in Draft. Freeze the issued source."
         },
         {
           "name": "Regulated?",
           "type": "Yes/No (Boolean)",
           "required": "Conditional",
           "default": "NULL until authoritative source known",
-          "edit": "System read only; all three must be non-NULL before Issue",
+          "edit": "System read only; all three must be non-NULL before Issue. Required when Issue PPAP is invoked, or PPAP.Issued At is populated. Before issue permit NULL if source mapping or flags are missing. Show unresolved data to the engineer, retain explicit FALSE and refresh from the selected release in Draft. Freeze the issued source.",
           "lifecycle": "Select Part copies Source Release Part.Regulated?; no PPAP override; Issue freezes; applicable correction requires cancel/replace.",
-          "evidence": "Proposed"
+          "evidence": "Proposed",
+          "condition": "Issue PPAP is invoked, or PPAP.Issued At is populated",
+          "otherwise": "Before issue permit NULL if source mapping or flags are missing. Show unresolved data to the engineer, retain explicit FALSE and refresh from the selected release in Draft. Freeze the issued source."
         },
         {
           "name": "Average Actual Mass (kg)",
           "type": "Float; finite; display up to 6 decimal places; no silent rounding of stored values",
           "required": "Conditional",
           "default": "NULL",
-          "edit": "Authorized supplier may edit before final submission; internal engineer read only",
+          "edit": "Authorized supplier may edit before final submission; internal engineer read only. Required when Complete PPAP is invoked for this included part. Before final submission show the fields to the authorized supplier during In Progress. Permit NULL. Lock both at management submission or approval. Only a targeted Request Mass Correction after management return reopens both.",
           "lifecycle": "Required for every included part before Complete PPAP; >0; freeze at final submission, reopen for non-scope correction on management return only.",
-          "evidence": "Proposed"
+          "evidence": "Proposed",
+          "condition": "Complete PPAP is invoked for this included part",
+          "otherwise": "Before final submission show the fields to the authorized supplier during In Progress. Permit NULL. Lock both at management submission or approval. Only a targeted Request Mass Correction after management return reopens both."
         },
         {
           "name": "Average Metal Mass (kg)",
           "type": "Float; finite; display up to 6 decimal places; no silent rounding of stored values",
           "required": "Conditional",
           "default": "NULL",
-          "edit": "Authorized supplier may edit before final submission; internal engineer read only",
+          "edit": "Authorized supplier may edit before final submission; internal engineer read only. Required when Complete PPAP is invoked for this included part. Before final submission show the fields to the authorized supplier during In Progress. Permit NULL. Lock both at management submission or approval. Only a targeted Request Mass Correction after management return reopens both.",
           "lifecycle": "Required for every included part before Complete PPAP; 0 <= value <= Average Actual Mass (kg); 0 confirms no metal; NULL remains unknown; freeze at final submission; coordinated correction of both mass fields on management return uses supplier-safe feedback, audit and refreezes on resubmission.",
-          "evidence": "Proposed"
+          "evidence": "Proposed",
+          "condition": "Complete PPAP is invoked for this included part",
+          "otherwise": "Before final submission show the fields to the authorized supplier during In Progress. Permit NULL. Lock both at management submission or approval. Only a targeted Request Mass Correction after management return reopens both."
         }
       ],
       "initial_values": [],
@@ -3413,22 +3595,26 @@
           "type": "M:1 to PPAP Template Requirement Version; target 0..1; source 0..*; inverse disabled",
           "required": "Conditional",
           "default": "NULL",
-          "edit": "System read only; required for template-generated elements, NULL for governed additions in Draft",
+          "edit": "System read only; required for template-generated elements, NULL for governed additions in Draft. Required when Initialize Elements generates this element. Add Governed Element leaves the template-row link NULL. Show the populated reference read only to authorized engineers.",
           "lifecycle": "Initialize Elements stores row that generated work; Add Governed Element in Draft selects active published Requirement Version; unique PPAP+stable Requirement identity. No arbitrary new requirement type.",
           "evidence": "Proposed",
           "target": "template_line_version",
           "inverse": null,
           "catalogue": false,
-          "relationship": "M:1"
+          "relationship": "M:1",
+          "condition": "Initialize Elements generates this element",
+          "otherwise": "Add Governed Element leaves the template-row link NULL. Show the populated reference read only to authorized engineers."
         },
         {
           "name": "Setup Addition Reason",
           "type": "Text; max 2000 characters",
           "required": "Conditional",
           "default": "NULL",
-          "edit": "Engineer in Draft; mandatory when Template Requirement Version=NULL; otherwise NULL",
+          "edit": "Engineer in Draft; mandatory when Template Requirement Version=NULL; otherwise NULL. Required when Template Requirement Version is NULL for Add Governed Element. For a template-generated row hide the input and keep NULL. Freeze the recorded addition reason at issue.",
           "lifecycle": "Add Governed Element records reason and exact requirement version; source identity and applicability lock at Issue.",
-          "evidence": "Proposed"
+          "evidence": "Proposed",
+          "condition": "Template Requirement Version is NULL for Add Governed Element",
+          "otherwise": "For a template-generated row hide the input and keep NULL. Freeze the recorded addition reason at issue."
         },
         {
           "name": "Required?",
@@ -3453,9 +3639,11 @@
           "type": "Text; max 2000 characters",
           "required": "Conditional",
           "default": "NULL",
-          "edit": "Engineer in Draft; required when Required?=FALSE; visible internal and supplier applicable explanation; cleared on Draft change back to TRUE",
-          "lifecycle": "Issue retains excluded row and reason as scope evidence; no operational task/reminders for excluded work.",
-          "evidence": "Proposed"
+          "edit": "Responsible engineer enters the reason in Draft. Restrict the full rationale to authorized internal users. The engineer may give a supplier-safe explanation through an authorized discussion. Required when Required?=FALSE. Clear and hide in Draft if Required? returns TRUE. Preserve the issued disposition.",
+          "lifecycle": "Issue preserves the excluded row and reason. Excluded work receives no operational workflow or reminders.",
+          "evidence": "Proposed",
+          "condition": "Required?=FALSE",
+          "otherwise": "Clear and hide in Draft if Required? returns TRUE. Preserve the issued disposition."
         },
         {
           "name": "Work Pattern",
@@ -3475,39 +3663,45 @@
           "type": "M:1 to Supplier Abstract; target 0..1; source 0..*; inverse disabled",
           "required": "Conditional",
           "default": "NULL",
-          "edit": "Engineer chooses exact linked depot/facility in Draft; required for SUPPLIER pattern and where internal supplier-specific route applies; otherwise NULL",
-          "lifecycle": "Resolve exact-entity Supplier Specific Role; no company/facility/depot fallback; preserve used entity after Issue.",
+          "edit": "Engineer selects the exact linked facility/depot in Draft for required role-routed work. Keep NULL and hide the selector when routing does not apply. Required when Required?=TRUE and either Work Pattern.Code=SUPPLIER or Requirement Version.Routing Role is populated. For other patterns with no role route or excluded Draft rows keep the role route inactive. Clear unused role and entity before issue. Never rewrite historical issued assignments.",
+          "lifecycle": "Resolve exact-entity Supplier Specific Role, preserve used entity after Issue and recheck the entity on actions.",
           "evidence": "Proposed",
           "target": "supplier_abstract",
           "inverse": null,
           "catalogue": false,
-          "relationship": "M:1"
+          "relationship": "M:1",
+          "condition": "Required?=TRUE and either Work Pattern.Code=SUPPLIER or Requirement Version.Routing Role is populated",
+          "otherwise": "For other patterns with no role route or excluded Draft rows keep the role route inactive. Clear unused role and entity before issue. Never rewrite historical issued assignments."
         },
         {
           "name": "Assigned Role",
           "type": "M:1 to Supplier Specific Role; target 0..1; source 0..*; inverse disabled",
           "required": "Conditional",
           "default": "NULL",
-          "edit": "System resolves exact Routing Entity plus Requirement Version.Routing Role; engineer can resolve missing assignment before issue",
-          "lifecycle": "Required when pattern SUPPLIER or configured role routing applies; recheck current membership at actions; no automatic fallback.",
+          "edit": "System read only. Show the resolved role for required role-routed work. If resolution fails, the engineer must correct the source configuration or entity before Issue. Required when Required?=TRUE and either Work Pattern.Code=SUPPLIER or Requirement Version.Routing Role is populated. For other patterns with no role route or excluded Draft rows keep the role route inactive. Clear unused role and entity before issue. Never rewrite historical issued assignments.",
+          "lifecycle": "Resolve Routing Entity plus Requirement Version.Routing Role, recheck current membership at actions and reject ambiguous or empty required roles. Where no role route applies clear the unissued assignment.",
           "evidence": "Proposed",
           "target": "supplier_role",
           "inverse": null,
           "catalogue": false,
-          "relationship": "M:1"
+          "relationship": "M:1",
+          "condition": "Required?=TRUE and either Work Pattern.Code=SUPPLIER or Requirement Version.Routing Role is populated",
+          "otherwise": "For other patterns with no role route or excluded Draft rows keep the role route inactive. Clear unused role and entity before issue. Never rewrite historical issued assignments."
         },
         {
           "name": "Assigned Team",
           "type": "M:1 to Group; target 0..1; source 0..*; inverse disabled",
           "required": "Conditional",
           "default": "NULL",
-          "edit": "Engineer selects inspection team for Work Pattern.Code=INSPECTION or JOINT; hidden/NULL for other patterns unless requirement config defines internal team",
-          "lifecycle": "Current eligible members can act; no copy of members into another group.",
+          "edit": "Engineer selects an eligible inspection team when Work Pattern.Code=INSPECTION or JOINT and Required?=TRUE. Hide and clear the team for other patterns before Issue. Retain issued assignment history. Required when Required?=TRUE and Work Pattern.Code is INSPECTION or JOINT. Hide and clear the team in Draft for other patterns. Historical issued assignments remain auditable.",
+          "lifecycle": "Issue validates current members. Reassignment while open requires an eligible team in the same scope. The team coordinates JOINT work.",
           "evidence": "Proposed",
           "target": "group",
           "inverse": null,
           "catalogue": false,
-          "relationship": "M:1"
+          "relationship": "M:1",
+          "condition": "Required?=TRUE and Work Pattern.Code is INSPECTION or JOINT",
+          "otherwise": "Hide and clear the team in Draft for other patterns. Historical issued assignments remain auditable."
         },
         {
           "name": "Assigned Person",
@@ -3567,27 +3761,33 @@
           "type": "Date; no time component; business-day boundary uses PPAP Operating Policy.Business Time Zone",
           "required": "Conditional",
           "default": "NULL",
-          "edit": "System read only; required for every Required?=TRUE element before Issue; NULL permitted for excluded work",
+          "edit": "System read only; required for every Required?=TRUE element before Issue; NULL permitted for excluded work. Required when Required?=TRUE on Issue PPAP. Allow NULL in Draft or for excluded work. Recalculate valid open dates as configured. Preserve completed work.",
           "lifecycle": "Date handler uses Manual Due Date if supplied, otherwise Calculated Due Date; connected refresh changes open non-overridden work only. Past dates warn, never block solely for age.",
-          "evidence": "Proposed"
+          "evidence": "Proposed",
+          "condition": "Required?=TRUE on Issue PPAP",
+          "otherwise": "Allow NULL in Draft or for excluded work. Recalculate valid open dates as configured. Preserve completed work."
         },
         {
           "name": "Issued Baseline Due Date",
           "type": "Date; no time component; business-day boundary uses PPAP Operating Policy.Business Time Zone",
           "required": "Conditional",
           "default": "NULL",
-          "edit": "System read only; required for required elements after issue",
+          "edit": "System read only; required for required elements after issue. Required when Required?=TRUE and Issue PPAP succeeds. Keep NULL until issued. Excluded elements receive no issued due-date snapshot. Expose the frozen issued value to authorized readers.",
           "lifecycle": "Issue snapshots Effective Due Date once; never recalculated.",
-          "evidence": "Proposed"
+          "evidence": "Proposed",
+          "condition": "Required?=TRUE and Issue PPAP succeeds",
+          "otherwise": "Keep NULL until issued. Excluded elements receive no issued due-date snapshot. Expose the frozen issued value to authorized readers."
         },
         {
           "name": "Date Change Reason",
           "type": "Text; max 2000 characters",
           "required": "Conditional",
           "default": "NULL",
-          "edit": "Engineer required on manual date change, Disconnect/Reconnect and bulk updates; internal only; retain last reason otherwise",
+          "edit": "Engineer required on manual date change, Disconnect/Reconnect and bulk updates; internal only; retain last reason otherwise. Required when Change Due Dates, Move Schedule Phase, Disconnect Schedule or Reconnect Schedule changes a governed date. Show input only to the authorized actor during the change. Retain earlier reasons in native audit. Model-date recalculation references its governing Model Date.Change Reason.",
           "lifecycle": "Save handler watches Manual Due Date, Effective Due Date and schedule connection action; native audit must retain each old/new date, actor, timestamp and reason.",
-          "evidence": "Proposed"
+          "evidence": "Proposed",
+          "condition": "Change Due Dates, Move Schedule Phase, Disconnect Schedule or Reconnect Schedule changes a governed date",
+          "otherwise": "Show input only to the authorized actor during the change. Retain earlier reasons in native audit. Model-date recalculation references its governing Model Date.Change Reason."
         },
         {
           "name": "Engineer Review Due Date",
@@ -3648,18 +3848,22 @@
           "type": "Text; max 2000 characters",
           "required": "Conditional",
           "default": "NULL",
-          "edit": "Responsible engineer on Return Element; assignee-visible; required on return; previous feedback retained in native history",
+          "edit": "Responsible engineer on Return Element; assignee-visible; required on return; previous feedback retained in native history. Required when Return Element is invoked. Show input to the engineer on return and committed feedback to the authorized assignee. Preserve prior values with the reviewed evidence.",
           "lifecycle": "Return writes to current snapshot feedback and workflow history; supplier-safe content only; rework quality separate from timeliness.",
-          "evidence": "Proposed"
+          "evidence": "Proposed",
+          "condition": "Return Element is invoked",
+          "otherwise": "Show input to the engineer on return and committed feedback to the authorized assignee. Preserve prior values with the reviewed evidence."
         },
         {
           "name": "Correction Reason",
           "type": "Text; max 2000 characters",
           "required": "Conditional",
           "default": "NULL",
-          "edit": "Responsible engineer on Reopen for Correction; required for approved element; otherwise NULL or retained historical reason",
+          "edit": "Responsible engineer on Reopen for Correction; required for approved element; otherwise NULL or retained historical reason. Required when Reopen for Correction is invoked. Keep previous reasons read only in native history. Hide the input on other actions.",
           "lifecycle": "Only before PPAP closure and only same scope/classes/requirement set; never for engineering change; native reopen action binding must be verified.",
-          "evidence": "Proposed"
+          "evidence": "Proposed",
+          "condition": "Reopen for Correction is invoked",
+          "otherwise": "Keep previous reasons read only in native history. Hide the input on other actions."
         },
         {
           "name": "First Complete Submission At",
@@ -3756,12 +3960,18 @@
           "required": "Y",
           "default": "NULL",
           "edit": "System read only; creation action binds exact owning record; no later reassignment",
-          "lifecycle": "Create Action Handler binds relationship in the authorized creation context; never user-reassign; preserve related-record history.",
+          "lifecycle": "Create Action Handler binds relationship in the authorized creation context; never user-reassign; preserve related-record history. Proposed M:1 Permission Source for View only. Access follows the scoped source record and ends on loss of source View. Enforce field and file restrictions independently.",
           "evidence": "Proposed",
           "target": "element",
           "inverse": "Answers",
           "catalogue": false,
-          "relationship": "M:1"
+          "relationship": "M:1",
+          "permission_source": {
+            "status": "Proposed",
+            "operations": [
+              "View"
+            ]
+          }
         },
         {
           "name": "Question Version",
@@ -3781,36 +3991,44 @@
           "type": "Text; max 8000 characters",
           "required": "Conditional",
           "default": "NULL",
-          "edit": "Current assignee may edit Work In Progress only; visible when Question Version.Answer Type.Code=TEXT; required only when that type matches AND Question Version.Required?=TRUE; optional matching-type questions remain visible; other types hidden",
-          "lifecycle": "Save clears other typed fields only in editable preparation; if published type changes it creates a new Question Version, never mutate old question/answer context. Submit validates the matching value (FALSE and numeric 0 count as answered).",
-          "evidence": "Proposed"
+          "edit": "Current assignee may edit Work In Progress only. Show when Question Version.Answer Type.Code=TEXT. Required when Question Version.Answer Type.Code=TEXT and Question Version.Required?=TRUE at Submit or Retain. A matching optional value may remain NULL. Hide nonmatching fields and keep them NULL. Preserve published and frozen evidence values.",
+          "lifecycle": "Save clears nonmatching working values. Submit validates the matching value. FALSE and numerical zero count as answered.",
+          "evidence": "Proposed",
+          "condition": "Question Version.Answer Type.Code=TEXT and Question Version.Required?=TRUE at Submit or Retain",
+          "otherwise": "A matching optional value may remain NULL. Hide nonmatching fields and keep them NULL. Preserve published and frozen evidence values."
         },
         {
           "name": "Answer - Number",
           "type": "Float; finite; no silent rounding",
           "required": "Conditional",
           "default": "NULL",
-          "edit": "Current assignee may edit Work In Progress only; visible when Question Version.Answer Type.Code=NUMBER; required only when that type matches AND Question Version.Required?=TRUE; optional matching-type questions remain visible; other types hidden",
-          "lifecycle": "Save clears other typed fields only in editable preparation; if published type changes it creates a new Question Version, never mutate old question/answer context. Submit validates the matching value (FALSE and numeric 0 count as answered).",
-          "evidence": "Proposed"
+          "edit": "Current assignee may edit Work In Progress only. Show when Question Version.Answer Type.Code=NUMBER. Required when Question Version.Answer Type.Code=NUMBER and Question Version.Required?=TRUE at Submit or Retain. A matching optional value may remain NULL. Hide nonmatching fields and keep them NULL. Preserve published and frozen evidence values.",
+          "lifecycle": "Save clears nonmatching working values. Submit validates the matching value. FALSE and numerical zero count as answered.",
+          "evidence": "Proposed",
+          "condition": "Question Version.Answer Type.Code=NUMBER and Question Version.Required?=TRUE at Submit or Retain",
+          "otherwise": "A matching optional value may remain NULL. Hide nonmatching fields and keep them NULL. Preserve published and frozen evidence values."
         },
         {
           "name": "Answer - Yes or No",
           "type": "Nullable Boolean; NULL is unanswered",
           "required": "Conditional",
           "default": "NULL",
-          "edit": "Current assignee may edit Work In Progress only; visible when Question Version.Answer Type.Code=BOOLEAN; required only when that type matches AND Question Version.Required?=TRUE; optional matching-type questions remain visible; other types hidden",
-          "lifecycle": "Save clears other typed fields only in editable preparation; if published type changes it creates a new Question Version, never mutate old question/answer context. Submit validates the matching value (FALSE and numeric 0 count as answered).",
-          "evidence": "Proposed"
+          "edit": "Current assignee may edit Work In Progress only. Show when Question Version.Answer Type.Code=BOOLEAN. Required when Question Version.Answer Type.Code=BOOLEAN and Question Version.Required?=TRUE at Submit or Retain. A matching optional value may remain NULL. Hide nonmatching fields and keep them NULL. Preserve published and frozen evidence values.",
+          "lifecycle": "Save clears nonmatching working values. Submit validates the matching value. FALSE and numerical zero count as answered.",
+          "evidence": "Proposed",
+          "condition": "Question Version.Answer Type.Code=BOOLEAN and Question Version.Required?=TRUE at Submit or Retain",
+          "otherwise": "A matching optional value may remain NULL. Hide nonmatching fields and keep them NULL. Preserve published and frozen evidence values."
         },
         {
           "name": "Answer - Date",
           "type": "Date; no time component",
           "required": "Conditional",
           "default": "NULL",
-          "edit": "Current assignee may edit Work In Progress only; visible when Question Version.Answer Type.Code=DATE; required only when that type matches AND Question Version.Required?=TRUE; optional matching-type questions remain visible; other types hidden",
-          "lifecycle": "Save clears other typed fields only in editable preparation; if published type changes it creates a new Question Version, never mutate old question/answer context. Submit validates the matching value (FALSE and numeric 0 count as answered).",
-          "evidence": "Proposed"
+          "edit": "Current assignee may edit Work In Progress only. Show when Question Version.Answer Type.Code=DATE. Required when Question Version.Answer Type.Code=DATE and Question Version.Required?=TRUE at Submit or Retain. A matching optional value may remain NULL. Hide nonmatching fields and keep them NULL. Preserve published and frozen evidence values.",
+          "lifecycle": "Save clears nonmatching working values. Submit validates the matching value. FALSE and numerical zero count as answered.",
+          "evidence": "Proposed",
+          "condition": "Question Version.Answer Type.Code=DATE and Question Version.Required?=TRUE at Submit or Retain",
+          "otherwise": "A matching optional value may remain NULL. Hide nonmatching fields and keep them NULL. Preserve published and frozen evidence values."
         }
       ],
       "initial_values": [],
@@ -3883,18 +4101,22 @@
           "type": "Text; max 2000 characters",
           "required": "Conditional",
           "default": "NULL",
-          "edit": "Engineer via Retain Evidence; required when Reused From populated; otherwise NULL",
+          "edit": "Engineer via Retain Evidence; required when Reused From populated; otherwise NULL. Required when Retain Evidence and Reused From is populated. Leave NULL on a fresh submission. Freeze the engineer confirmation inside the receiving snapshot.",
           "lifecycle": "Explicit confirmation of revision and selected-part compatibility; records source/receiving frozen contexts; same facility/drawing/element validated.",
-          "evidence": "Proposed"
+          "evidence": "Proposed",
+          "condition": "Retain Evidence and Reused From is populated",
+          "otherwise": "Leave NULL on a fresh submission. Freeze the engineer confirmation inside the receiving snapshot."
         },
         {
           "name": "Nonlatest Selection Reason",
           "type": "Text; max 2000 characters",
           "required": "Conditional",
           "default": "NULL",
-          "edit": "Engineer via Retain Evidence; required if selected source differs from latest eligible approved snapshot; otherwise NULL",
+          "edit": "Engineer via Retain Evidence; required if selected source differs from latest eligible approved snapshot; otherwise NULL. Required when Retain Evidence selects an eligible snapshot other than the latest at commit time. Hide and keep NULL on a fresh submission or latest selection. Preserve the reason on the frozen receiving snapshot.",
           "lifecycle": "Store decision at selection; suggested latest determined by Approved At then immutable identity as tie breaker.",
-          "evidence": "Proposed"
+          "evidence": "Proposed",
+          "condition": "Retain Evidence selects an eligible snapshot other than the latest at commit time",
+          "otherwise": "Hide and keep NULL on a fresh submission or latest selection. Preserve the reason on the frozen receiving snapshot."
         },
         {
           "name": "Submitted At",
@@ -3954,9 +4176,11 @@
           "type": "Text; max 2000 characters",
           "required": "Conditional",
           "default": "NULL",
-          "edit": "System read only; assignee sees current return feedback, prior rejected snapshot remains internal",
+          "edit": "System read only; assignee sees current return feedback, prior rejected snapshot remains internal. Required when Return Element marks this snapshot rejected. Keep NULL until return. Preserve authorized feedback and immutable rejection history.",
           "lifecycle": "Return copies nonblank Element.Review Feedback; approved snapshot cannot later become rejected.",
-          "evidence": "Proposed"
+          "evidence": "Proposed",
+          "condition": "Return Element marks this snapshot rejected",
+          "otherwise": "Keep NULL until return. Preserve authorized feedback and immutable rejection history."
         },
         {
           "name": "Answers",
@@ -3993,12 +4217,18 @@
           "required": "Y",
           "default": "NULL",
           "edit": "System read only; creation action binds exact owning record; no later reassignment",
-          "lifecycle": "Create Action Handler binds relationship in the authorized creation context; never user-reassign; preserve related-record history.",
+          "lifecycle": "Create Action Handler binds relationship in the authorized creation context; never user-reassign; preserve related-record history. Proposed M:1 Permission Source for View only. Access follows the scoped source record and ends on loss of source View. Enforce field and file restrictions independently.",
           "evidence": "Proposed",
           "target": "evidence",
           "inverse": "Answers",
           "catalogue": false,
-          "relationship": "M:1"
+          "relationship": "M:1",
+          "permission_source": {
+            "status": "Proposed",
+            "operations": [
+              "View"
+            ]
+          }
         },
         {
           "name": "Question Version",
@@ -4017,37 +4247,45 @@
           "name": "Answer - Text",
           "type": "Text; max 8000 characters",
           "required": "Conditional",
-          "default": "Submit: PPAP Answer.Answer - Text; Retain: selected source PPAP Evidence Answer.Answer - Text, or reconciled receiving PPAP Answer.Answer - Text",
-          "edit": "System read only; visible when Question Version.Answer Type.Code=TEXT; required only when that type matches AND Question Version.Required?=TRUE; optional matching-type questions remain visible; other types hidden",
-          "lifecycle": "Submit/Retain Action Handler copies named source value; immutable, other typed values NULL. Preserve original source question version; receiving required answers must also be satisfied, never coerce changed answer types.",
-          "evidence": "Proposed"
+          "default": "Submit copies PPAP Answer.Answer - Text. Retain copies selected source PPAP Evidence Answer.Answer - Text or reconciled receiving PPAP Answer.Answer - Text.",
+          "edit": "System read only. Show when Question Version.Answer Type.Code=TEXT. Required when Question Version.Answer Type.Code=TEXT and Question Version.Required?=TRUE at Submit or Retain. A matching optional value may remain NULL. Hide nonmatching fields and keep them NULL. Preserve published and frozen evidence values.",
+          "lifecycle": "Submit or Retain copies once. Preserve the original question version and validate receiving required answers.",
+          "evidence": "Proposed",
+          "condition": "Question Version.Answer Type.Code=TEXT and Question Version.Required?=TRUE at Submit or Retain",
+          "otherwise": "A matching optional value may remain NULL. Hide nonmatching fields and keep them NULL. Preserve published and frozen evidence values."
         },
         {
           "name": "Answer - Number",
           "type": "Float; finite; no silent rounding",
           "required": "Conditional",
-          "default": "Submit: PPAP Answer.Answer - Number; Retain: selected source PPAP Evidence Answer.Answer - Number, or reconciled receiving PPAP Answer.Answer - Number",
-          "edit": "System read only; visible when Question Version.Answer Type.Code=NUMBER; required only when that type matches AND Question Version.Required?=TRUE; optional matching-type questions remain visible; other types hidden",
-          "lifecycle": "Submit/Retain Action Handler copies named source value; immutable, other typed values NULL. Preserve original source question version; receiving required answers must also be satisfied, never coerce changed answer types.",
-          "evidence": "Proposed"
+          "default": "Submit copies PPAP Answer.Answer - Number. Retain copies selected source PPAP Evidence Answer.Answer - Number or reconciled receiving PPAP Answer.Answer - Number.",
+          "edit": "System read only. Show when Question Version.Answer Type.Code=NUMBER. Required when Question Version.Answer Type.Code=NUMBER and Question Version.Required?=TRUE at Submit or Retain. A matching optional value may remain NULL. Hide nonmatching fields and keep them NULL. Preserve published and frozen evidence values.",
+          "lifecycle": "Submit or Retain copies once. Preserve the original question version and validate receiving required answers.",
+          "evidence": "Proposed",
+          "condition": "Question Version.Answer Type.Code=NUMBER and Question Version.Required?=TRUE at Submit or Retain",
+          "otherwise": "A matching optional value may remain NULL. Hide nonmatching fields and keep them NULL. Preserve published and frozen evidence values."
         },
         {
           "name": "Answer - Yes or No",
           "type": "Nullable Boolean; NULL is unanswered",
           "required": "Conditional",
-          "default": "Submit: PPAP Answer.Answer - Yes or No; Retain: selected source PPAP Evidence Answer.Answer - Yes or No, or reconciled receiving PPAP Answer.Answer - Yes or No",
-          "edit": "System read only; visible when Question Version.Answer Type.Code=BOOLEAN; required only when that type matches AND Question Version.Required?=TRUE; optional matching-type questions remain visible; other types hidden",
-          "lifecycle": "Submit/Retain Action Handler copies named source value; immutable, other typed values NULL. Preserve original source question version; receiving required answers must also be satisfied, never coerce changed answer types.",
-          "evidence": "Proposed"
+          "default": "Submit copies PPAP Answer.Answer - Yes or No. Retain copies selected source PPAP Evidence Answer.Answer - Yes or No or reconciled receiving PPAP Answer.Answer - Yes or No.",
+          "edit": "System read only. Show when Question Version.Answer Type.Code=BOOLEAN. Required when Question Version.Answer Type.Code=BOOLEAN and Question Version.Required?=TRUE at Submit or Retain. A matching optional value may remain NULL. Hide nonmatching fields and keep them NULL. Preserve published and frozen evidence values.",
+          "lifecycle": "Submit or Retain copies once. Preserve the original question version and validate receiving required answers.",
+          "evidence": "Proposed",
+          "condition": "Question Version.Answer Type.Code=BOOLEAN and Question Version.Required?=TRUE at Submit or Retain",
+          "otherwise": "A matching optional value may remain NULL. Hide nonmatching fields and keep them NULL. Preserve published and frozen evidence values."
         },
         {
           "name": "Answer - Date",
           "type": "Date; no time component",
           "required": "Conditional",
-          "default": "Submit: PPAP Answer.Answer - Date; Retain: selected source PPAP Evidence Answer.Answer - Date, or reconciled receiving PPAP Answer.Answer - Date",
-          "edit": "System read only; visible when Question Version.Answer Type.Code=DATE; required only when that type matches AND Question Version.Required?=TRUE; optional matching-type questions remain visible; other types hidden",
-          "lifecycle": "Submit/Retain Action Handler copies named source value; immutable, other typed values NULL. Preserve original source question version; receiving required answers must also be satisfied, never coerce changed answer types.",
-          "evidence": "Proposed"
+          "default": "Submit copies PPAP Answer.Answer - Date. Retain copies selected source PPAP Evidence Answer.Answer - Date or reconciled receiving PPAP Answer.Answer - Date.",
+          "edit": "System read only. Show when Question Version.Answer Type.Code=DATE. Required when Question Version.Answer Type.Code=DATE and Question Version.Required?=TRUE at Submit or Retain. A matching optional value may remain NULL. Hide nonmatching fields and keep them NULL. Preserve published and frozen evidence values.",
+          "lifecycle": "Submit or Retain copies once. Preserve the original question version and validate receiving required answers.",
+          "evidence": "Proposed",
+          "condition": "Question Version.Answer Type.Code=DATE and Question Version.Required?=TRUE at Submit or Retain",
+          "otherwise": "A matching optional value may remain NULL. Hide nonmatching fields and keep them NULL. Preserve published and frozen evidence values."
         }
       ],
       "initial_values": [],
@@ -4119,9 +4357,11 @@
           "type": "Text; max 2000 characters",
           "required": "Conditional",
           "default": "NULL",
-          "edit": "Engineer; required when rejecting result for use; optional when Accepted?=TRUE; retain on review",
+          "edit": "Engineer; required when rejecting result for use; optional when Accepted?=TRUE; retain on review. Required when Engineer rejects a linked result for use during Engineer Review. Initial unanswered review can keep NULL while Accepted?=FALSE. On acceptance the comment is optional. Preserve the decision with its snapshot.",
           "lifecycle": "Native audit captures acceptance change; signed-off result links locked with approved snapshot, correction creates fresh working links rather than editing historical ones.",
-          "evidence": "Proposed"
+          "evidence": "Proposed",
+          "condition": "Engineer rejects a linked result for use during Engineer Review",
+          "otherwise": "Initial unanswered review can keep NULL while Accepted?=FALSE. On acceptance the comment is optional. Preserve the decision with its snapshot."
         },
         {
           "name": "Evidence Snapshot",
@@ -4143,7 +4383,7 @@
     {
       "id": "pilot_link",
       "name": "PPAP Pilot Program Link",
-      "purpose": "Links new-model PPAP and physical build event to an externally owned pilot program.",
+      "purpose": "One association per selected build event for an externally owned pilot program initiated from a new-model PPAP.",
       "domain": "operation",
       "evidence": "Proposed",
       "inheritance_parent": null,
@@ -4166,8 +4406,8 @@
           "type": "M:1 to PPAP Build Event; target 1; source 0..*; inverse disabled",
           "required": "Y",
           "default": "NULL",
-          "edit": "Engineer selects event for same Model Change",
-          "lifecycle": "Launch Pilot validates PPAP.Type.Code=NEW_MODEL; event model must equal PPAP.Model Change.",
+          "edit": "Responsible engineer selects one or more distinct events from the same Model Change in the launch action. Each saved link holds one selected event.",
+          "lifecycle": "Launch Pilot Program requires PPAP.Type.Code=NEW_MODEL. Validate every Build Event.Model Change against PPAP.Model Change and restrict program parts to PPAP.Parts. Direct navigation applies both model and PPAP security.",
           "evidence": "Proposed",
           "target": "build_event",
           "inverse": null,
@@ -4180,7 +4420,7 @@
           "required": "Y",
           "default": "NULL",
           "edit": "System read only",
-          "lifecycle": "External program launch adapter creates/links once per explicit launch token; no auto-creation merely because Drawing Review completes.",
+          "lifecycle": "Launch Pilot Program obtains one program identity per launch token from the Pilot Part Data owner. After external acknowledgement, create one association per selected event, unique on PPAP + Pilot Program + Build Event. On retry resume the same launch and fill missing associations. Report completion only after every selected event is linked.",
           "evidence": "Proposed",
           "target": "pilot",
           "inverse": null,
@@ -4227,7 +4467,7 @@
           "required": "Y",
           "default": "TRUE for internal author; FALSE forced for supplier author",
           "edit": "Internal author chooses before first post; supplier forced FALSE/read only; immutable after first post",
-          "lifecycle": "External thread requires authorized supplier-visible audience; internal content cannot become external.",
+          "lifecycle": "Commit the subject, immutable audience and first nonblank post together. Preserve the audience for every further post. Roll back a thread creation if its initial post cannot commit.",
           "evidence": "Proposed"
         },
         {
@@ -4275,20 +4515,26 @@
           "required": "Y",
           "default": "NULL",
           "edit": "System read only; creation action binds exact owning record; no later reassignment",
-          "lifecycle": "Create Action Handler binds relationship in the authorized creation context; never user-reassign; preserve related-record history.",
+          "lifecycle": "Create Action Handler binds relationship in the authorized creation context; never user-reassign; preserve related-record history. Proposed M:1 Permission Source for View only. Access follows the scoped source record and ends on loss of source View. Enforce field and file restrictions independently.",
           "evidence": "Proposed",
           "target": "thread",
           "inverse": "Posts",
           "catalogue": false,
-          "relationship": "M:1"
+          "relationship": "M:1",
+          "permission_source": {
+            "status": "Proposed",
+            "operations": [
+              "View"
+            ]
+          }
         },
         {
           "name": "Reply To",
           "type": "M:1 to PPAP Discussion Post; target 0..1; source 0..*; inverse disabled",
           "required": "N",
           "default": "NULL",
-          "edit": "Author chooses visible post in same Thread before Post; immutable afterward",
-          "lifecycle": "Validate same Thread; no mixed visibility within a thread.",
+          "edit": "Author may cite an earlier visible post in the same Thread before posting. Store once.",
+          "lifecycle": "Display posts in one chronological thread, ordered by Posted At then native identity. Reply To identifies the cited post only. Thread determines audience and navigation. A reply cannot acquire a separate audience or initiate a nested thread.",
           "evidence": "Proposed",
           "target": "post",
           "inverse": null,
@@ -4338,6 +4584,90 @@
         }
       ],
       "initial_values": [],
+      "constraints": []
+    },
+    {
+      "id": "subject",
+      "name": "Subject",
+      "purpose": "Shared inheritance declaration. PPAP consumes it through its documented concrete objects.",
+      "domain": "external",
+      "evidence": "Extracted package declaration",
+      "inheritance_parent": null,
+      "fields": [],
+      "initial_values": [],
+      "authority": "../ootb-ppap-baseline-model/field-catalogue.md",
+      "internal_name": "SysSubjectEntity",
+      "stable_id": "785124a0-20be-4606-8d25-56dd86248bbf",
+      "source_pointer": "/GraphData/Items/52",
+      "source_package": "APQP & PPAP Manager(v1.0.0.0).ipack",
+      "exported_display_name": "Subject",
+      "system": false,
+      "abstract": false,
+      "baseline_declared_fields": 1,
+      "inheritance_verified": true,
+      "constraints": []
+    },
+    {
+      "id": "project_task",
+      "name": "Project Task",
+      "purpose": "Shared inheritance declaration. PPAP consumes it through its documented concrete objects.",
+      "domain": "external",
+      "evidence": "Extracted package declaration",
+      "inheritance_parent": "action_plan",
+      "fields": [],
+      "initial_values": [],
+      "authority": "../ootb-ppap-baseline-model/field-catalogue.md",
+      "internal_name": "ProjectFwk_ProjectTaskObject",
+      "stable_id": "fbda7a0f-aa14-45fb-985c-6fbee3aeeb9f",
+      "source_pointer": "/GraphData/Items/54",
+      "source_package": "APQP & PPAP Manager(v1.0.0.0).ipack",
+      "exported_display_name": "Project Task",
+      "system": false,
+      "abstract": true,
+      "baseline_declared_fields": 14,
+      "inheritance_verified": true,
+      "constraints": []
+    },
+    {
+      "id": "action_plan",
+      "name": "Action Plan Abstract",
+      "purpose": "Shared inheritance declaration. PPAP consumes it through its documented concrete objects.",
+      "domain": "external",
+      "evidence": "Extracted package declaration",
+      "inheritance_parent": "corrective_action",
+      "fields": [],
+      "initial_values": [],
+      "authority": "../ootb-ppap-baseline-model/field-catalogue.md",
+      "internal_name": "ActionPlans_ActionPlanAbsObject",
+      "stable_id": "edca9466-cdf8-4317-85c9-d3efb40373a2",
+      "source_pointer": "/GraphData/Items/103",
+      "source_package": "APQP & PPAP Manager(v1.0.0.0).ipack",
+      "exported_display_name": "Action Plan Abstract",
+      "system": false,
+      "abstract": true,
+      "baseline_declared_fields": 2,
+      "inheritance_verified": true,
+      "constraints": []
+    },
+    {
+      "id": "corrective_action",
+      "name": "Abstract Corrective Action",
+      "purpose": "Shared inheritance declaration. PPAP consumes it through its documented concrete objects.",
+      "domain": "external",
+      "evidence": "Extracted package declaration",
+      "inheritance_parent": null,
+      "fields": [],
+      "initial_values": [],
+      "authority": "../ootb-ppap-baseline-model/field-catalogue.md",
+      "internal_name": "FragApplication_AbCorrectivActiObject",
+      "stable_id": "ffaeb11a-e798-47ed-a3fb-1336a82876dd",
+      "source_pointer": "/GraphData/Items/53",
+      "source_package": "APQP & PPAP Manager(v1.0.0.0).ipack",
+      "exported_display_name": "Abstract Corrective Action",
+      "system": false,
+      "abstract": true,
+      "baseline_declared_fields": 11,
+      "inheritance_verified": true,
       "constraints": []
     }
   ]

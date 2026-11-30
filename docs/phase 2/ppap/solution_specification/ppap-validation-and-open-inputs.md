@@ -1,6 +1,6 @@
 # PPAP target validation and open inputs
 
-**17 November 2026 · Draft design review, not runtime acceptance.**
+**27 November 2026 · Revision 2 · Design validation**
 
 [Technical specification](ppap-target-technical-specification.md) · [Canonical fields](ppap-target-field-contract.md) · [Traceability](ppap-requirements-and-adr-traceability.md) · [Acceptance scenarios](ppap-acceptance-scenarios.md)
 
@@ -8,7 +8,9 @@
 
 The specification is reconciled against the preserved OOTB extraction, the current decision register, all 18 PPAP ADR dispositions and relevant adjacent-domain authorities. All 42 confirmed decisions have a current traceability row. The engineering-reopening decision is explicitly superseded; non-engineering correction remains supported.
 
-The logical target has **50 modeled objects**, comprising **17 external authority objects** and **33 PPAP-owned new/modified objects**, including seven independent governed catalogues. There are **335 active field/inverse-grid rows**, **50 object subsections**, four Mermaid partitions, and **56 acceptance scenarios**. These counts describe the documented design scope, not the tenant's total schema or a count of new physical tables. Shared fields are defined once in their linked authority; legacy-only fields remain individually dispositioned in the impact appendix.
+The inventory distinguishes PPAP-configured objects from shared objects owned by the platform, SRM, APQP and connected applications. The [document validation report](ppap-target-document-validation.json) gives the verified counts for objects, canonical field rows, diagram coverage and Group/Right pairs. Existing declarations that participate in the target retain their source IDs where extracted. The [impact appendix](ppap-baseline-change-impact.md) gives the disposition of the remaining legacy fields.
+
+Revision 2 reconciles **54 numbered object sections** with **338 canonical rows**, including **25 inverse grids**. The proposed security model covers **33 PPAP-configured objects**, **21 shared dependencies** and **nine human Group/Right pairs**. The five original package hashes match the baseline manifest.
 
 | Check | Result / evidence |
 |---|---|
@@ -17,13 +19,14 @@ The logical target has **50 modeled objects**, comprising **17 external authorit
 | Designed relationship targets and inverse grids | PASS: all targets resolve; each inverse navigates its exact declaring reference and creates no duplicate storage |
 | Catalogue normalization | PASS: seven concrete localizable catalogues; M:1 selectors use stable Code semantics and disable inverses; no invented shared catalogue inheritance family |
 | Inheritance | PASS: retained direct PPAP→Project Framework edge and shared-authority edges; no missing modeled base or cycle; unrelated external inheritance remains unresolved rather than guessed |
-| Mermaid | PASS for local structural grammar, declared nodes/endpoints and complete 50-object coverage; full rendering/visual layout has not been executed |
+| Mermaid | The validator compares the diagram files with the embedded diagrams and checks display names, association direction, cardinality and direct inheritance against the model. |
 | Publication mapping | Reviewed: authoring fields name version disposition, version fields name source/generated value; complete question/row/file graphs and active-version atomicity specified. Actual transaction/file-copy behavior requires tenant proof |
 | Current requirement coverage | PASS: all 42 confirmed decisions exactly once in current matrix; superseded decision separated |
 | ADR disposition | Reviewed: all 18 PPAP ADRs, including deferred ADR-031/102, superseded ADR-104 behavior and rejected ADR-105 option versus current MOC outcome |
 | Acceptance contract | 56 scenarios specified; none represented as executed |
 | Preserved input integrity | Five package bytes/hashes checked against the baseline manifest; baseline model fingerprint preserved; no target builder writes to source packages/baseline |
-| Documentation links | Checked against current local files/headings; machine report records final counts and any warnings |
+| Documentation links | Checked against current local files and headings. The machine report records the results. |
+| Group and Right matrix | Check one row per PPAP-configured object, one dependency row per external object, paired Group and Right names, ordered operations and any named permission-source relationship. The permitted and prohibited access examples require tenant execution. |
 | Executable expressions | No new unverified formula is presented as executable. Arithmetic, matching, applicability and filters are declarative contracts requiring native binding verification |
 | Runtime implementation | NOT EXECUTED: no tenant deployment, actual permission/attachment test, load measurement or integrated payload transaction |
 
@@ -31,7 +34,23 @@ Machine results are [model validation](ppap-target-validation.json) and [documen
 
 ## 2. Independent review and reconciliations
 
-Independent reviews covered requirements/ADRs, source and shared-object boundaries, and baseline/APQP impacts. Corrections incorporated into the current design include:
+### Revision 2 checks and release evidence
+
+| Model validation rule | Design review and remaining evidence |
+|---|---|
+| VAL-01/02 · Calculations | Display labels, due dates, applicability and metrics name their inputs and evaluation point. The validator screens proposed defaults for unsupported function names. Bind expressions and verify nulls and field availability against the tenant before enabling them. |
+| VAL-03/14 · Relationships and inheritance | Compare each designed inverse with its declaring reference, including both APQP compatibility associations. Compare each direct inheritance edge and the inventory's Inheritance parent column with the model. Validate tenant bindings by stable field identity where direct and inherited declarations share a display name. |
+| VAL-04/05/06 · Publication, retries and handlers | Requirement and template publication must expose a complete version graph and one active version. Replay the same release, multi-event pilot launch and cancellation after partial failure. Repeat metadata-only saves and confirm they trigger no duplicate work. Runtime cases include AC-01, AC-15, AC-27, AC-40 and AC-56. |
+| VAL-07/10 · Retained history and retired behavior | The new workflow uses native audit, reminder and execution history. Verify actor, time, reason, delivery and retry evidence before release. The baseline retains the legacy declarations. Check target views, reports and actions for interim approval, cancellation-as-success, engineering-driven reopening and legacy evidence reuse (AC-22–AC-27, AC-47 and AC-51). |
+| VAL-08 · Effective access | Review additive Rights, conditional stage grants, external source permissions, closed records, multiple Group memberships, entity and visibility handover. Execute positive and negative cases with representative accounts across records, selectors, reports, searches, exports and files. [Application security model](ppap-application-security-model.md) |
+| VAL-09 · Dates | New calendar dates retain their business-day meaning. Event times use time-zone support. No historical PPAP conversion is in scope. Verify the source time zone, SIA business date, daylight-saving changes and date boundaries before importing released contexts or running reminders (AC-01, AC-35/36). |
+| VAL-11/12/13 · Catalogues, fields and initial values | Check selector filters and disabled inverses, rows for direct fields and grids, and seed rows in the owning object's subsection. Seven independent PPAP catalogues use distinct domains. There is no approved PPAP catalogue inheritance family. A shared object has a numbered subsection even when PPAP configures no fields there. |
+
+### Reconciled decisions and interfaces
+
+The 19 November Product Integration field audit verifies the isolated staging component. It identifies no operational feed into PPAP. The accompanying API examples document CRUD for that component. Operational release receipt, authoritative keys, version ordering, field mapping and replay still require the producer contract in PPAP-GATE-002. [DEV field audit](../../../../outputs/01a1f54f-prodintegration-audit/ProdIntegration-Field-Audit-2026-11-19.json) · [API collection scope](../../../../outputs/01a1f54f-prodintegration-postman/README.txt)
+
+The following decisions affect implementation.
 
 - Every origin, including PCR/manual, obtains authoritative released drawing and per-part provenance before Issue. Unknown flags do not silently become FALSE.
 - Optional typed questions remain visible; copied publication Codes repeat safely across versions with correctly scoped uniqueness.
@@ -60,7 +79,7 @@ The business clarification sequence is complete. One explicitly pending source i
 | PPAP-GATE-007 | Native controlled element reopen, write-once evidence/file protection, native audit reason history, atomic publication/cascade and durable retry facilities | Intelex technical lead | Do not bypass immutable evidence or duplicate workflow/audit state if capability is insufficient | Executed rollback/retry/concurrency/reopen and direct-access tests; approved native implementation mapping |
 | PPAP-GATE-008 | MOC PCR Proceed to PPAP token/fields/outcome callback; APQP obligation semantics when several PPAPs link one task | PCR/APQP owners | Launch/outcome interfaces are specified but native action/object bindings are unverified | Exact source IDs, payload/adapter mapping and successful/cancelled/multiple-PPAP acceptance evidence |
 | PPAP-GATE-009 | Released inspection-specification version, immutable result/version or artifact export, and new-model pilot launch adapter | Product Management / Inspection owner | Required inspection checkpoints cannot rely on mutable latest records or free text | Native bindings, scope/released validation and linked-result/artifact retention demonstration |
-| PPAP-GATE-010 | Record visibility binding, external user→native actor identity, role/file/export permissions and controlled handover | Security / SRM / Intelex owner | No runtime assertion of supplier isolation can be made from views alone | Tested role-stage matrix across forms, direct URLs, APIs/imports, search, relationship navigation, PDF and attachments |
+| PPAP-GATE-010 | Bind proposed Group/Right pairs, the shared visibility selector on PPAP and Model Change, authenticated external actors, object and field permissions, and handover scope | Security / SRM / Intelex owner | The OOTB export inherits application permissions. An overlapping Right can defeat record restrictions. Confirm the tenant version supports any required concrete-object grant. | Record the effective grant paths for allowed and denied accounts before and after reassignment, handover and closure. Exercise forms, direct URLs, APIs/imports, selectors, reports, source drill-through, files and both audiences of discussion. |
 | PPAP-GATE-011 | SIA business timezone; native daily reminder cadence; reporting cutoff/cohort and scorecard KPI source mappings | SIA PPAP / scorecard owners | Workstation timezone must not become business policy; no scorecard weighting/cohort invented | Approved timezone/configuration, boundary examples, native delivery deduplication and scorecard capture contract |
 | PPAP-GATE-012 | Final certificate layout/identity fields and authenticated verification route; native PDF/mail-merge capabilities | SIA PPAP owner / Intelex lead | Controlled content is specified but the legacy PSW_Intelex.docx is absent and is not assumed adequate | Approved sample PDF with full included-part scope and actual authority, permission-safe downloads/verification |
 | PPAP-GATE-013 | Tenant supported file limits/types, query limits, expected E elements/PPAP and retention/storage factors | Intelex administrator / SIA PPAP owner | Capacity arithmetic is conditional; 1 MB is an average, not an upload limit | Representative 200-active worklist/file tests and storage estimate using reconciled SIA templates/rework/copy factors |
