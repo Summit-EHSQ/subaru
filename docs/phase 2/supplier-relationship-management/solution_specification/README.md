@@ -2,6 +2,10 @@
 
 These documents describe proposed configuration layered over the separately preserved OOTB SRM baseline. They are logical designs and do not assert that the configuration has been implemented.
 
+## Supplier profile
+
+- [Supplier Profile technical specification](object_model/supplier-profile-technical-specification.md) — ADR-141 supplier fields and forms, three address panels and dependent geography, template-generated engineering roles, both supplier workflow archives, and the client migration crosswalk.
+
 ## Supplier status updates
 
 - [Supplier Status Updates solution specification and logical model](object_model/supplier-status-updates-logical-model.md) — controlled manual transitions, replacement status catalogue, application capability matrix, parent/facility restrictions, field definitions, relationships, migration, and acceptance scenarios. This is the governing target for lifecycle editing. Returns to Active use the standard transition; dedicated reactivation automation is outside scope.

@@ -11,9 +11,11 @@
 
 ## Findings and architectural consequences
 
-Supplier Profile Template is an optional, creation-time configuration choice on Supplier Abstract. It determines which standard Supplier Specific Role records are generated when a Supplier Parent Company or Supplier Facility is first created. It does not determine supplier eligibility, populate role members, create setup tasks, or execute on reactivation.
+Supplier Profile Template is a creation-time configuration choice on Supplier Abstract, generally optional. It determines which standard Supplier Specific Role records are generated when a Supplier Parent Company or Supplier Facility is first created. The role-generation behavior is independent of supplier eligibility, member population and reactivation. The [Supplier Tasks specification](supplier-tasks-technical-specification.md#82-supplier-creation-and-onboarding) governs onboarding tasks generated from active Supplier Profile Task Assignments on the same template.
 
 Each template contains Supplier Template Role Assignment children. Each assignment identifies one standard Supplier Management Role and whether that role is mandatory. Creation materializes every active assignment, including optional assignments, as a Supplier Specific Role related to the newly created Supplier Abstract.
+
+For [ADR-141 supplier intake and migration](supplier-profile-technical-specification.md#52-template-generated-engineering-roles), select an applicable template containing active assignments for **SQE** and **SQA Eng. Group Leader** before first save. Both roles are classified as **Internal Users**. The first-save operation creates empty roles on the exact supplier, independently of the Supplier Parent Company and Supplier Facility workflows. Membership is loaded or assigned separately. This intake rule refines the general optional template behavior for the ADR-141 population.
 
 The selected Supplier Profile Template is permanently retained on Supplier Abstract after first save. A null choice is also final: a supplier created without a template cannot apply one later. Template edits do not automatically alter existing suppliers. An administrator may explicitly push one Supplier Template Role Assignment to eligible existing suppliers that reference the same template.
 
@@ -229,7 +231,7 @@ The pair `(Supplier Profile Template, Supplier Management Role)` is unique acros
 |---|---|---:|---|
 | Supplier Profile Template | M:1 reference to Supplier Profile Template | N | Editable in create, read-only afterwards |
 
-The field is declared on Supplier Abstract so the same behavior is inherited by Supplier Parent Company and Supplier Facility. No parent-to-child template defaulting or copying occurs.
+The field is declared on Supplier Abstract so the same behavior is inherited by Supplier Parent Company and Supplier Facility. No parent-to-child template defaulting or copying occurs. See [form placement](supplier-profile-technical-specification.md#511-supplier-profile-template) for its position and display on Create and saved supplier records.
 
 ## Relationship register
 

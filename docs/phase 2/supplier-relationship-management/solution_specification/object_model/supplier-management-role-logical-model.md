@@ -200,6 +200,15 @@ Only fields directly required by the agreed design are specified. Other standard
 | Allow Supplier-Specific Name? | Yes/No | N | set view settings to checkbox |
 | Members (existing field, additional config required) | M:N Members relationship/grid to the platform's member-capable Subject population | N | Exists through inheritance but its grid is hidden on Supplier Management Role detail views; target design permits membership only on Supplier Specific Role |
 
+Initial values:
+
+| Name | Role Classification | Allow Supplier-Specific Name? |
+| --- | --- | --- |
+| SQE | Internal Users | No |
+| SQA Eng. Group Leader | Internal Users | No |
+
+These are standard library roles under [ADR-141](supplier-profile-technical-specification.md#52-template-generated-engineering-roles). Populate members on each generated Supplier Specific Role. A supplier can have multiple SQEs. The client source supplies one group leader per record.
+
 ### Library membership rule
 
 The inherited Members relationship on Supplier Management Role is not the operational assignment source. The Members grid must not appear on Supplier Management Role detail views, and no Supplier Management Role action, import, or ordinary maintenance surface may add members to the library record. Members may be maintained only on Supplier Specific Role records.
@@ -387,11 +396,11 @@ The design expects group membership to be evaluated dynamically so a replacement
 
 ### Preserved OOTB elements
 
-- Supplier Abstract, Supplier Parent Company, and Supplier Facility remain unchanged as the supplier hierarchy.
+- Supplier Parent Company and Supplier Facility inherit Supplier Abstract. The [Supplier Profile specification](supplier-profile-technical-specification.md) owns the ADR-141 profile field changes for this hierarchy.
 - Supplier Contact remains the external person record.
 - Supplier Contact-to-Employee remains the existing bridge to an authenticated user representation.
 - Existing supplier-contact M:N relationships are not physically changed in this revision.
-- Existing Person Responsible fields and workflow expressions remain until each consuming workflow is deliberately revised.
+- The [ADR-141 cutover](supplier-profile-technical-specification.md#53-archive-both-ootb-supplier-workflows) hides Person Responsible on both supplier forms and archives the Supplier Parent Company and Supplier Facility workflows. Review any other workflow or report that reads the legacy field before changing its binding.
 
 ### Target authority
 

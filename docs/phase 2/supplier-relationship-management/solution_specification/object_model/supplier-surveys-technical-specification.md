@@ -108,7 +108,7 @@ class Supplier_Facility
 class Supplier_Contact
 class Employee
 class Supplier_Status
-class Supplier_Category
+class Supplier_Segment
 class Supplier_Type
 class Facility_Type
 class Supplier_Management_Role
@@ -192,7 +192,7 @@ class Selection_Outcome {
 }
 class Campaign_Audience_Entry {
   +SupplierParentCompany ParentCompany
-  +SupplierCategory SupplierCategory
+  +SupplierSegment SupplierSegment
   +SupplierType SupplierType
   +FacilityType FacilityType
   +SupplierStatus SupplierStatus
@@ -263,7 +263,8 @@ Campaign_Run "1" --> "0..*" Campaign_Audience_Entry : CampaignAudienceEntries_gr
 Campaign_Audience_Entry "0..*" --> "1" Campaign_Run : CampaignRun
 Campaign_Audience_Entry "0..*" --> "1" Supplier_Abstract : Supplier
 Campaign_Audience_Entry "0..*" --> "0..1" Supplier_Parent_Company : ParentCompany
-Campaign_Audience_Entry "0..*" --> "0..1" Supplier_Category : SupplierCategory
+Campaign_Audience_Entry "0..*" --> "0..1" Supplier_Segment : SupplierSegment
+Campaign_Audience_Rule "0..*" --> "0..1" Supplier_Segment : SegmentValue
 Campaign_Audience_Entry "0..*" --> "0..1" Supplier_Type : SupplierType
 Campaign_Audience_Entry "0..*" --> "0..1" Facility_Type : FacilityType
 Campaign_Audience_Entry "0..*" --> "0..1" Supplier_Status : SupplierStatus
@@ -495,16 +496,18 @@ Each row belongs to one campaign. Rules in the same group are ANDed; groups are 
 | Campaign | Ref Survey Campaign | Y | Parent |
 | Group Number | Positive integer | Y | Identifies an AND group; groups are ORed |
 | Order | Positive integer | Y | Unique display/evaluation order within Campaign and Group Number |
-| Attribute | Choice | Y | Supplier, Parent Company, Supplier Category, Supplier Type, Facility Type, Supplier Status |
+| Attribute | Choice | Y | Supplier, Parent Company, Supplier Segment, Supplier Type, Facility Type, Supplier Status |
 | Operator | Choice | Y | Equals or Not Equals |
 | Supplier Value | Ref Supplier Abstract | C | For Supplier attribute |
 | Parent Company Value | Ref Supplier Parent Company | C | For Parent Company attribute |
-| Category Value | Ref OOTB Supplier Category | C | For Supplier Category |
+| Segment Value | M:1 to Supplier Segment, inverse disabled | C | For Supplier Segment. Use the flat dropdown with Segment Name, active values for new selections and the order defined in the [Supplier Segment contract](supplier-profile-technical-specification.md#44-supplier-segment). Show a previously stored inactive segment in existing rules. |
 | Supplier Type Value | Ref OOTB Supplier Type | C | For Supplier Type |
 | Facility Type Value | Ref OOTB Facility Type | C | For Facility Type |
 | Supplier Status Value | Ref replacement Supplier Status | C | For Supplier Status |
-| [Helper] Operand Value | Calculated text | Y | Nested `IF` by Attribute: `IF([Attribute] = "Supplier", CONCATENATE([Supplier Value].[Name], " (", [Supplier Value].[Record ID], ")"), IF([Attribute] = "Parent Company", CONCATENATE([Parent Company Value].[Name], " (", [Parent Company Value].[Record ID], ")"), IF([Attribute] = "Supplier Category", CONCATENATE([Category Value].[Name], " (", [Category Value].[Record ID], ")"), IF([Attribute] = "Supplier Type", CONCATENATE([Supplier Type Value].[Name], " (", [Supplier Type Value].[Record ID], ")"), IF([Attribute] = "Facility Type", CONCATENATE([Facility Type Value].[Name], " (", [Facility Type Value].[Record ID], ")"), CONCATENATE([Supplier Status Value].[Name], " (", [Supplier Status Value].[Record ID], ")"))))))` |
+| [Helper] Operand Value | Calculated text | Y | Nested `IF` by Attribute: `IF([Attribute] = "Supplier", CONCATENATE([Supplier Value].[Name], " (", [Supplier Value].[Record ID], ")"), IF([Attribute] = "Parent Company", CONCATENATE([Parent Company Value].[Name], " (", [Parent Company Value].[Record ID], ")"), IF([Attribute] = "Supplier Segment", CONCATENATE([Segment Value].[Name], " (", [Segment Value].[Record ID], ")"), IF([Attribute] = "Supplier Type", CONCATENATE([Supplier Type Value].[Name], " (", [Supplier Type Value].[Record ID], ")"), IF([Attribute] = "Facility Type", CONCATENATE([Facility Type Value].[Name], " (", [Facility Type Value].[Record ID], ")"), CONCATENATE([Supplier Status Value].[Name], " (", [Supplier Status Value].[Record ID], ")"))))))` |
 | [Helper] Rule Snapshot | Calculated text | Y | `CONCATENATE("Group=", [Group Number], "<br>Order=", [Order], "<br>Attribute=", [Attribute], "<br>Operator=", [Operator], "<br>Value=", [[Helper] Operand Value])`; the Audience Rules JOIN inserts a blank HTML line between rules |
+
+ADR-141 recaptions the existing hierarchy as Supplier Segment. Keep its stored record references. Update the audience rule attribute caption, its Segment Value selector, and the create-time Supplier Segment snapshot binding together. Retain the existing attribute identity where the platform supports separate captions. If rules store the caption as text, migrate existing configuration values and update the operand expression in the same deployment. Preserve issued audience entries and stored run configuration snapshots without re-evaluation. The calculated Attribute Snapshot can display the new caption over the same frozen segment reference. [Supplier Segment design](supplier-profile-technical-specification.md#44-supplier-segment)
 
 Exactly one operand appropriate to Attribute is populated. Invalid attribute/entity-level combinations block run preparation. A campaign may use one or more Supplier Status rules and the standard AND-within-group/OR-between-groups semantics to define its eligible statuses. If no Supplier Status rule exists, status does not filter that campaign's audience; there is no hidden global status test. The administrator must see the resulting preview count and applied criteria before launch. Null source values do not satisfy Equals or Not Equals. Audience rules never override record security, and survey code may not edit Supplier Status.
 
@@ -552,7 +555,7 @@ One entry per candidate supplier per run records selection, exclusion, and eligi
 | Supplier | Ref Supplier Abstract | Y | Candidate supplier identity used by the Supplier rule attribute; unique with Campaign Run and read only after creation |
 | Type of Supplier Entity | Dropdown | Y | On Create default-value expression: `[Supplier].[Type of Supplier Entity]`; allowed values are `Supplier Facility` and `Supplier Parent Company`; read only after creation |
 | Parent Company | Ref Supplier Parent Company | N | On Create default-value expression: `IF([Supplier].[Type of Supplier Entity] = "Supplier Facility", [Supplier].[Parent Company], NULL)`; read only after creation |
-| Supplier Category | Ref OOTB Supplier Category | N | On Create default-value expression: `[Supplier].[Supplier Category]`; read only after creation |
+| Supplier Segment | M:1 to Supplier Segment, inverse disabled | N | On Create default-value expression: `[Supplier].[Supplier Segment]`; read only after creation |
 | Supplier Type | Ref OOTB Supplier Type | N | On Create default-value expression: `[Supplier].[Supplier Type]`; read only after creation |
 | Facility Type | Ref OOTB Facility Type | N | On Create default-value expression: `IF([Supplier].[Type of Supplier Entity] = "Supplier Facility", [Supplier].[Facility Type], NULL)`; read only after creation |
 | Supplier Status | Ref replacement Supplier Status | N | On Create default-value expression: `[Supplier].[Supplier Status]`; read only after creation |
@@ -563,7 +566,7 @@ One entry per candidate supplier per run records selection, exclusion, and eligi
 | Override Reason | Text | C | Required when Override Selection Outcome is populated; prohibited otherwise |
 | Selection Outcome (Calculated) | Calculated M:1 relation to Selection Outcome | Y | `IF(NOT(ISNULL([Override Selection Outcome])), [Override Selection Outcome], [Selection Outcome])` |
 | Selection Reason (Calculated) | Calculated text | N | `IF(NOT(ISNULL([Override Selection Outcome])), [Override Reason], [Selection Reason])` |
-| Attribute Snapshot | Calculated long text | Y | `CONCATENATE("Supplier=", [Supplier].[Name], "; Type of Supplier Entity=", [Type of Supplier Entity], "; Parent Company=", [Parent Company].[Name], "; Supplier Category=", [Supplier Category].[Name], "; Supplier Type=", [Supplier Type].[Name], "; Facility Type=", [Facility Type].[Name], "; Supplier Status=", [Supplier Status].[Name])`; derived only from the immutable create-time fields above |
+| Attribute Snapshot | Calculated long text | Y | `CONCATENATE("Supplier=", [Supplier].[Name], "; Type of Supplier Entity=", [Type of Supplier Entity], "; Parent Company=", [Parent Company].[Name], "; Supplier Segment=", [Supplier Segment].[Name], "; Supplier Type=", [Supplier Type].[Name], "; Facility Type=", [Facility Type].[Name], "; Supplier Status=", [Supplier Status].[Name])`; derived only from the immutable create-time fields above |
 | Evaluated At | Datetime with timezone enabled | Y | Set to the current date/time by an action handler on Create and on Update after either Selection Outcome or Override Selection Outcome changes |
 
 The two guarded defaults compare the selected Supplier's inherited `Type of Supplier Entity` value before dereferencing Facility-only Parent Company or Facility Type fields. They therefore do not depend on runtime subtype-inspection functions.
@@ -841,7 +844,7 @@ Closing a run requires all entries whose Selection Outcome (Calculated) is Inclu
 | SS-C09 | Preserve | Other supplier domain workflows | Independent survey lifecycle; shared lifecycle migration handled separately | SS-01, SS-02 |
 | SS-C10 | Remove/Modify | Earlier target introduced Survey Status Eligibility with Allow New Requests? and Existing Request Policy | Remove that object and its automatic continuation/withdrawal policy; define campaign-specific status eligibility through Survey Campaign Audience Rule.Supplier Status Value | SS-02, SS-21 |
 | SS-C11 | Modify/Add/Remove | Campaign Run used Occurrence Key, Scheduled Occurrence, State, Issued Checklist Version, Snapshot Schema Version, and Last Error; Campaign Audience Entry combined parent/supplier and used choice-based outcomes | Use Display Field, timezone-aware Start Date / Time, workflow stages, Checklist Version, explicit helper-driven Configuration Snapshot, inverse Campaign Audience Entries grid, governed Selection Outcome records, calculated base/effective selection fields, overrides, and action-handler timestamps; remove obsolete fields | SS-04, SS-10–SS-12, SS-22 |
-| SS-C12 | Add/Modify | Campaign Audience Entry retained only a free-text attribute snapshot | Add structured, read-only create-time defaults for Type of Supplier Entity, Parent Company, Supplier Category, Supplier Type, Facility Type, and Supplier Status; Supplier already preserves identity; derive Attribute Snapshot from those fields | SS-02, SS-04, SS-23 |
+| SS-C12 | Add/Modify | Campaign Audience Entry retained only a free-text attribute snapshot | Add structured, read-only create-time defaults for Type of Supplier Entity, Parent Company, Supplier Segment, Supplier Type, Facility Type, and Supplier Status; Supplier already preserves identity; derive Attribute Snapshot from those fields | SS-02, SS-04, SS-23 |
 | SS-C13 | Add | Supplier Abstract lacked an explicit discriminator usable by supported formulas | Add required inherited `Type of Supplier Entity` dropdown; initialize it to the matching literal on each concrete descendant and make it read only after creation | SS-24 |
 | SS-C14 | Remove/Modify | An intermediate survey-submission child stored confirmation evidence and Supplier Question Answer referenced it | Eliminate the child object and relationship; store Responding Contact and confirmation evidence directly on Supplier Survey, use inherited submission/completion metadata, and keep survey answers directly under the work item | SS-10, SS-25 |
 | SS-C15 | Remove/Modify | Campaign Audience Entry stored matched-group and evaluation-detail helpers and used unsupported Boolean/null formula syntax | Remove both helpers; calculate the base outcome only from Audience Rule Match?, return a reason only for TRUE, use TRUE/FALSE Boolean literals, and use `ISNULL` for override checks | SS-22, SS-26 |
@@ -951,7 +954,7 @@ Pause campaign scheduling to roll back issuance. Preserve issued Supplier Survey
 | Campaign Run snapshot | Validate every named `[Helper]` dependency, deterministic Audience Rule JOIN ordering, literal `<br>` line breaks, `displayas="html"` rendering, HTML encoding of all interpolated values, stable identifiers, timezone serialization, maximum field capacity, one-time storage during Preparing, and immutability after Preparing |
 | Selection calculation | Validate exactly one Included and Excluded Selection Outcome record; `[Helper] Audience Rule Match? = TRUE` resolves Included and FALSE resolves Excluded; Selection Reason is `Included` only for TRUE and null otherwise; no matched-group/evaluation-detail helpers exist; override formulas use `ISNULL`; verify override precedence, conditional Override Reason, effective outcome usage, and Evaluated At updates |
 | Supplier entity discriminator | Validate every Supplier Facility stores `Supplier Facility`, every Supplier Parent Company stores `Supplier Parent Company`, no other dropdown value can be stored, existing records are backfilled, and the inherited value is read only after creation |
-| Audience property snapshot | Validate Supplier identity plus Type of Supplier Entity, Parent Company, Supplier Category, Supplier Type, Facility Type, and Supplier Status preserve the evaluated properties; each added field defaults from the related Supplier on Create, permits null where the source is null/not applicable, is read only afterward, and is not refreshed during pre-issue reevaluation |
+| Audience property snapshot | Validate Supplier identity plus Type of Supplier Entity, Parent Company, Supplier Segment, Supplier Type, Facility Type, and Supplier Status preserve the evaluated properties; each added field defaults from the related Supplier on Create, permits null where the source is null/not applicable, is read only afterward, and is not refreshed during pre-issue reevaluation |
 | Campaign Run workflow | Validate that Preparing, Ready, Issuing, and Open are the only stages and Campaign Run.Owner is responsible in every stage; Closed and Cancelled are termination states; no Exception stage or duplicate State field remains; Survey Preparation Complete runs all completion logic before comparing Start Date / Time with current server time; a current/past value transitions directly to Issuing; a future value transitions to Ready; the hidden Issue Supplier Surveys action throws the specified error while Start Date / Time is future and otherwise transitions to Issuing; the separate batch selects only Issuing records; and hidden Move to Open contains no business logic beyond its transition |
 | Open Campaign Run cancellation | With related Supplier Surveys in Open, Completed, and Cancelled, validate that the Owner's Cancel Campaign action requires a reason, cancels every Open Supplier Survey, leaves terminal Supplier Surveys unchanged, stops cancelled-survey reminders/actions, and moves the run to Cancelled only after the cascade succeeds; force one child failure and confirm the run remains Open and retry does not recancel terminal children |
 | Supplier Survey workflow | Validate Open is the only stage and its responsible person is the current eligible membership of Assigned Role; validate Submit and Cancel Campaign are its only workflow actions; validate Completed and Cancelled are termination states rather than stages; confirm all other actions and stages are absent and routing/issuance failure remains a Campaign Run Issuing-batch condition |
@@ -984,7 +987,7 @@ Pause campaign scheduling to roll back issuance. Preserve issued Supplier Survey
 | Open a Campaign Run | Campaign Audience Entries shows all and only entries whose Campaign Run field references the open run |
 | Calculate an audience entry | The action handler writes only `[Helper] Audience Rule Match?`; TRUE resolves Included and writes Selection Reason `Included`, while FALSE resolves Excluded and leaves Selection Reason null; effective calculated fields initially match the base fields; Evaluated At is stamped; no matched-group, evaluation-detail, or configuration-error helper exists |
 | Create Supplier Facility and Supplier Parent Company records | Their inherited Type of Supplier Entity values default respectively to `Supplier Facility` and `Supplier Parent Company`, contain no other value, and cannot be changed after creation |
-| Create an audience entry property snapshot | Supplier is retained as the candidate identity; Type of Supplier Entity, Parent Company, Supplier Category, Supplier Type, Facility Type, and Supplier Status default from that Supplier and become read only; the Facility-only defaults use direct `IF` comparisons to Supplier.Type of Supplier Entity and Attribute Snapshot derives from the preserved fields |
+| Create an audience entry property snapshot | Supplier is retained as the candidate identity; Type of Supplier Entity, Parent Company, Supplier Segment, Supplier Type, Facility Type, and Supplier Status default from that Supplier and become read only; the Facility-only defaults use direct `IF` comparisons to Supplier.Type of Supplier Entity and Attribute Snapshot derives from the preserved fields |
 | Change Supplier properties after entry creation | The Campaign Audience Entry property fields remain unchanged as creation evidence; any required pre-issue reevaluation reads current Supplier values, updates selection fields and Evaluated At, and relies on native audit history for change evidence |
 | Override an audience entry | An authorized user selects an active Override Selection Outcome and supplies Override Reason; the two effective calculated fields use the override values and Evaluated At is updated |
 | Deactivate a Survey Campaign | No new manual or scheduled run can start; existing runs and Supplier Surveys continue unchanged |

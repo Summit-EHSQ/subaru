@@ -15,7 +15,7 @@ It deliberately does not expand the internal data models of Procurement/RFQ, APQ
 
 ADR-001 is superseded by ADR-083. Accordingly, the existing SIA Supplier Portal remains the upstream entry point, while Intelex provides the supplier-quality workspace and SRM remains the supplier master.
 
-> **Role-model revision:** The Group-derived [Supplier Management Role logical object model](solution_specification/object_model/supplier-management-role-logical-model.md) supersedes the standalone `EXTERNAL_ROLE_ASSIGNMENT` and `INTERNAL_ROLE_ASSIGNMENT` concepts below for supplier/depot role membership. The related [Supplier Profile Template logical object model](solution_specification/object_model/supplier-profile-template-logical-model.md) defines creation-time role generation and controlled synchronization. The diagrams below remain the earlier ADR-derived conceptual model until they are regenerated as part of a broader model revision.
+> **Role-model revision:** The Group-derived [Supplier Management Role logical object model](solution_specification/object_model/supplier-management-role-logical-model.md) supersedes the standalone `EXTERNAL_ROLE_ASSIGNMENT` and `INTERNAL_ROLE_ASSIGNMENT` concepts for supplier/depot role membership. The related [Supplier Profile Template logical object model](solution_specification/object_model/supplier-profile-template-logical-model.md) defines creation-time role generation and controlled synchronization. The current Supplier Abstract relationships are shown below. The numbered sections retain the earlier ADR-derived conceptual model.
 
 ## Modeling conventions
 
@@ -24,6 +24,49 @@ ADR-001 is superseded by ADR-083. Accordingly, the existing SIA Supplier Portal 
 - `PART`, `DRAWING`, `EMPLOYEE`, and the adjacent workflow records are mastered outside SRM.
 - Portal lists, assigned-task lists, status counts, scorecard summaries, notifications, and reports are projections over persisted records, not independent domain entities.
 - Entities marked **proposed** below arise principally from ADR-006, ADR-080, or ADR-081 and should remain configurable until those ADRs are accepted.
+
+## Supplier Abstract relationships
+
+This target view shows the supplier references used by Tasks, Roles, Templates, Contacts, Surveys, Scorecards, and Supplier NCRs. Each reference resolves the exact Supplier Parent Company or Supplier Facility. The [Supplier Profile specification](solution_specification/object_model/supplier-profile-technical-specification.md#31-related-supplier-records-and-configuration) links to the governing component contracts.
+
+```mermaid
+classDiagram
+direction LR
+class Supplier_Abstract["Supplier Abstract"]
+class Abstract_Supplier_Task["Abstract Supplier Task"]
+class Supplier_Task["Supplier Task"]
+class Supplier_Survey["Supplier Survey"]
+class Supplier_Task_Obligation["Supplier Task Obligation"]
+class Campaign_Audience_Entry["Campaign Audience Entry"]
+class Supplier_Specific_Role["Supplier Specific Role"]
+class Supplier_Profile_Template["Supplier Profile Template"]
+class Supplier_Contact["Supplier Contact"]
+class Supplier_Scorecard["Supplier Scorecard"]
+class Supplier_Scorecard_Participation["Supplier Scorecard Participation"]
+class Supplier_Nonconformance_Base["Supplier Nonconformance Base"]
+class Supplier_Nonconformance["Supplier Nonconformance"]
+
+Abstract_Supplier_Task <|-- Supplier_Task
+Abstract_Supplier_Task <|-- Supplier_Survey
+Abstract_Supplier_Task "0..*" --> "1" Supplier_Abstract : Supplier
+Supplier_Task_Obligation "0..*" --> "1" Supplier_Abstract : Supplier
+Supplier_Survey "0..1" --> "1" Campaign_Audience_Entry : Audience Entry
+Campaign_Audience_Entry "0..*" --> "1" Supplier_Abstract : Supplier
+Supplier_Specific_Role "0..*" --> "1" Supplier_Abstract : Supplier Abstract
+Supplier_Abstract "0..*" --> "0..1" Supplier_Profile_Template : Supplier Profile Template
+Supplier_Contact "0..*" --> "0..1" Supplier_Abstract : Owning Supplier Entity
+Supplier_Abstract "0..*" -- "0..*" Supplier_Contact : SupContacts / Suppliers
+Supplier_Scorecard "0..*" --> "1" Supplier_Abstract : Supplier / inverse Scorecards
+Supplier_Scorecard_Participation "0..*" --> "1" Supplier_Abstract : Supplier / inverse Scorecard Participations
+Supplier_Nonconformance_Base <|-- Supplier_Nonconformance
+Supplier_Nonconformance_Base "0..*" --> "0..1" Supplier_Abstract : Supplier / inverse SupplierNCRs
+```
+
+Reference arrows run from the declaring object to the target. Inverse labels identify the other end of the same association. `Scorecards` and `Scorecard Participations` are inverse grids specified in the Scorecard target design, and `SupplierNCRs` is an extracted baseline inverse.
+
+- **Supplier Template.** The shared field allows zero or one template. ADR-141 intake requires a template with both engineering role assignments before the first save.
+- **Supplier Contacts.** Owning Supplier Entity is required for request-created contacts. Legacy migration can temporarily leave it blank. The native M:N uses `Supplier Abstract.SupContacts` and its reverse `Supplier Contact.Suppliers`. It runs through the existing `SupplierMgmt_SupplierContactSuppliersToSupplierMgmt_SupAbstractMapObject` junction, which the target maintains from contact ownership.
+- **Supplier NCRs.** The baseline field allows zero or one supplier. The Supplier Nonconformance workflow requires one at Submit Intake and locks the reference after release.
 
 ## 1. Supplier master, relationships, lifecycle, and access
 

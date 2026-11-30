@@ -118,17 +118,17 @@
 | ADR-116 | Use Responsive Browser Scorecard Views and Supplier-Profile Drilldown | Supplier Scorecard | Supplier Relationship Management, Supplier Portal, Reporting | Uses responsive connected browser views, supplier-profile history navigation, and governed source reports for optional advanced analytics. |
 | ADR-117 | Process Supplier-Reported SAP-Part Problems as Linked NCR Intake Records | Non-Conformance Management | Supplier Relationship Management, Supplier Portal | Uses a supplier-visible NCR intake type for SAP-part problems, internal triage, and linked downstream PIR creation against the responsible manufacturer while remaining distinct from SPANF. |
 | ADR-118 | Receive Parts Consumption Through a Flat REST-Fed Dataset | Supplier Scorecard | Parts Consumption, Supplier Relationship Management, SIA integration layer, Intelex REST API | Proposes a flat REST-fed consumption dataset for governed scorecard queries while preserving monthly reporting semantics and published snapshots. |
+| ADR-141 | [Adapt SRM Supplier Profiles to the SIA Supplier Master](<phase 2/supplier-relationship-management/adrs/ADR-141-adapt-srm-supplier-profiles-to-the-sia-supplier-master.md>) | Supplier Relationship Management |  | Proposes shared parent-company and facility profile fields, structured addresses, template-generated engineering roles, and migration of Disabled to Inactive, with the standard supplier workflows archived. |
 
 ## Latest Revision Summary
 
-- **Existing ADRs refined in the latest revision:** ADR-062, based on the November 12, 2026 integration call.
-- **New ADRs created in the latest revision:** ADR-118.
+- **New ADR added in the November 30, 2026 revision:** ADR-141, proposed.
 - **Superseded ADRs:** ADR-001 is superseded by ADR-083; ADR-042 is superseded by ADR-098; ADR-055 is superseded by ADR-087.
 - **Status changes:** None in this revision.
-- **Total ADRs:** 116.
-- **Current status distribution:** 90 accepted, 22 proposed, 1 rejected, and 3 superseded ADRs.
+- **ADRs in this index:** 117.
+- **Indexed status distribution:** 90 accepted, 23 proposed, 1 rejected, and 3 superseded ADRs.
 
-### Material Refinements to Existing ADRs
+### Prior Refinements to Existing ADRs
 
 - ADR-062 places BOMEX/PartsMaster consolidation in SIA's existing upstream integration layer and retains one canonical operational part in Intelex.
 - Production attribute types, source authority, and operational mapping beyond the isolated API Data component remain unresolved. Governed depot exceptions and engineering context are retained.
@@ -136,6 +136,7 @@
 
 ### New Architectural Areas
 
+- ADR-141 proposes adapting the SRM supplier profile to the SIA supplier master and moving evaluation and deactivation out of the standard parent-company and facility workflows.
 - ADR-118 defines the proposed consumption REST intake boundary alongside ADR-058's existing scorecard calculation and snapshot policy. Payload, matching, cadence, and correction details require confirmation.
 
 ## Source and Status Notes
