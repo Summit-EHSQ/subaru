@@ -169,6 +169,7 @@
       * [Supplier Management Role logical object model](supplier-relationship-management/solution_specification/object_model/supplier-management-role-logical-model.md)
       * [Supplier Profile Template logical object model](supplier-relationship-management/solution_specification/object_model/supplier-profile-template-logical-model.md)
       * [Supplier Profile technical specification](<phase 2/supplier-relationship-management/solution_specification/object_model/supplier-profile-technical-specification.md>)
+      * [SRM Supplier Profile implementation plan](<phase 2/supplier-relationship-management/solution_specification/object_model/implementation-plan.md>)
       * [User Access Request logical object model](supplier-relationship-management/solution_specification/object_model/user-access-request-logical-model.md)
     * [workflow\_diagram](supplier-relationship-management/solution_specification/workflow_diagram/README.md)
       * [Supplier Contact Request workflow — proposed target design](supplier-relationship-management/solution_specification/workflow_diagram/supplier-contact-request-workflow.md)

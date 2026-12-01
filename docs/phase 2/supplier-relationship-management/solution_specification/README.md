@@ -5,6 +5,7 @@ These documents describe proposed configuration layered over the separately pres
 ## Supplier profile
 
 - [Supplier Profile technical specification](object_model/supplier-profile-technical-specification.md) — ADR-141 supplier fields and forms, three address panels and dependent geography, template-generated engineering roles, both supplier workflow archives, and the client migration crosswalk.
+- [SRM Supplier Profile implementation plan](object_model/implementation-plan.md) — ADR-141 configuration assignments for the supplier fields, forms and related-record grids, template-generated roles, and workflow archival.
 
 ## Supplier status updates
 

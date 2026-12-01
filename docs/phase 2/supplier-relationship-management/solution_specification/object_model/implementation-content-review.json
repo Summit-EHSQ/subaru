@@ -1,0 +1,535 @@
+{
+  "version": 1,
+  "tasks": [
+    {
+      "id": "IMP-01",
+      "taskHash": "6448a61cf6fd9351ded024f919f9a36ea6574054f672f98d16d7c7b504eccf75",
+      "renderedTaskHash": "904cd756f9b24248302df9355f7e3aaa0f4d0e6eb8a6e082a745a83ecee61bad",
+      "evidenceReview": "Package items 55 and 475 support the same stored hierarchy and supplier relation. The latest form and survey designs support the new fields, selector behavior and same record binding. Display settings and approved configuration values remain supplied.",
+      "languageReview": "Hierarchy maintenance and everyday selection are explained in separate sentences. The task shows what selecting and retiring a segment do.",
+      "meaningReview": "The task owns segment metadata, selection behavior and the affected survey bindings. Code lengths, active history and deterministic Sort behavior agree with the profile. Existing category backfill is outside the task.",
+      "instructions": [
+        {
+          "path": "scope",
+          "requiredChange": "Reuse and recaption the hierarchy while adding governed selection behavior",
+          "mechanism": "Supplier Segment Object and required SupCategory reference"
+        },
+        {
+          "path": "configurationRows.0",
+          "requiredChange": "Give segments a unique stable Text Code with the 100-character limit",
+          "mechanism": "Supplier Segment.Code field properties and uniqueness"
+        },
+        {
+          "path": "configurationRows.1",
+          "requiredChange": "Introduce a default-active switch for new selections and retain historical references",
+          "mechanism": "Supplier Segment.Active field and its selection filter"
+        },
+        {
+          "path": "configurationRows.2",
+          "requiredChange": "Add optional numeric ordering with explicit blank and tie behavior",
+          "mechanism": "Supplier Segment.Sort and the selector ordering"
+        },
+        {
+          "path": "steps.0",
+          "requiredChange": "Create the three missing proposed configuration entries only on approved values",
+          "mechanism": "Supplier Segment administration list"
+        },
+        {
+          "path": "modifications.0",
+          "requiredChange": "Rename the existing hierarchy and the three user-facing hierarchy captions",
+          "mechanism": "SupplierMgmt_SupCategoryObject and hierarchy fields"
+        },
+        {
+          "path": "modifications.1",
+          "requiredChange": "Show the existing required reference as an active flat list on both forms",
+          "mechanism": "SupCategory field and both supplier form selector settings"
+        },
+        {
+          "path": "modifications.2",
+          "requiredChange": "Change survey operand and snapshot bindings while keeping stored segment references",
+          "mechanism": "Survey Audience Rule and Campaign Audience Entry settings"
+        }
+      ],
+      "checks": {
+        "standaloneInstructions": true,
+        "exactValuesIncluded": true,
+        "dependenciesDescribeOutputs": true,
+        "inputsAreLocalAndNarrow": true,
+        "acceptanceDescribesChanges": true,
+        "businessLanguageThroughout": true,
+        "technicalMeaningPreserved": true,
+        "coverageOwnershipReviewed": true
+      }
+    },
+    {
+      "id": "IMP-02",
+      "taskHash": "39de808382d01b23c6d68ba8ec7ec882b18dd18b6381b9f8b2ed8f19012b9882",
+      "renderedTaskHash": "763e198c7d35104b325a691f8ad921ca7bc62be4242de11092825b9cc21c8505",
+      "evidenceReview": "Profile section 4.1 supplies the proposed lengths and fields. The package inventory and parent-company views establish Notes, D&B Number and inherited scope.",
+      "languageReview": "Each text field names its business purpose. Search and visibility checks describe what maintainers can find and see on the two supplier types.",
+      "meaningReview": "Only the added identifier becomes an extra search path. Notes data and D&B values stay on existing properties. Form placement belongs to the layout task and lookup fields to the geography task.",
+      "instructions": [
+        {
+          "path": "scope",
+          "requiredChange": "Extend Supplier Abstract text fields and recaption or hide two existing properties",
+          "mechanism": "Supplier Abstract fields and both supplier view families"
+        },
+        {
+          "path": "configurationRows.0",
+          "requiredChange": "Add optional searchable 255-character text without replacing supplier identity",
+          "mechanism": "Alternative Supplier ID field and scoped search bindings"
+        },
+        {
+          "path": "configurationRows.1",
+          "requiredChange": "Add independent optional region text with its explicit maximum",
+          "mechanism": "Supplier Abstract.Region field"
+        },
+        {
+          "path": "configurationRows.2",
+          "requiredChange": "Add separate warranty street text with 100-character capacity",
+          "mechanism": "Supplier Abstract.Warranty Street field"
+        },
+        {
+          "path": "configurationRows.3",
+          "requiredChange": "Add separate warranty postal text, preserving formatting",
+          "mechanism": "Supplier Abstract.Warranty Zip Code field"
+        },
+        {
+          "path": "configurationRows.4",
+          "requiredChange": "Add separate 50-character warranty city text",
+          "mechanism": "Supplier Abstract.Warranty City field"
+        },
+        {
+          "path": "configurationRows.5",
+          "requiredChange": "Add optional warranty instructions that can stand alone",
+          "mechanism": "Supplier Abstract.Warranty Return Instructions field"
+        },
+        {
+          "path": "configurationRows.6",
+          "requiredChange": "Add separate alternate street text with 100-character capacity",
+          "mechanism": "Supplier Abstract.Alternate Street field"
+        },
+        {
+          "path": "configurationRows.7",
+          "requiredChange": "Add separate alternate postal text, preserving formatting",
+          "mechanism": "Supplier Abstract.Alternate Zip Code field"
+        },
+        {
+          "path": "configurationRows.8",
+          "requiredChange": "Add separate 50-character alternate city text",
+          "mechanism": "Supplier Abstract.Alternate City field"
+        },
+        {
+          "path": "configurationRows.9",
+          "requiredChange": "Add optional instructions for alternate carrier and contact details",
+          "mechanism": "Supplier Abstract.Alternate Address Instructions field"
+        },
+        {
+          "path": "modifications.0",
+          "requiredChange": "Recaption the existing Notes field and relevant view captions",
+          "mechanism": "Notes metadata and supplier detail views"
+        },
+        {
+          "path": "modifications.1",
+          "requiredChange": "Remove the legacy D&B field from operational user surfaces",
+          "mechanism": "DnBNumber view, report and search configuration"
+        }
+      ],
+      "checks": {
+        "standaloneInstructions": true,
+        "exactValuesIncluded": true,
+        "dependenciesDescribeOutputs": true,
+        "inputsAreLocalAndNarrow": true,
+        "acceptanceDescribesChanges": true,
+        "businessLanguageThroughout": true,
+        "technicalMeaningPreserved": true,
+        "coverageOwnershipReviewed": true
+      }
+    },
+    {
+      "id": "IMP-03",
+      "taskHash": "a630fb8f102779ce2eee6c9e06445e612d48c65237d35ef56fd18d9498f28370",
+      "renderedTaskHash": "ef0d2d2c072b7ab1373b70965fc01d9cb8f748127464253fbbfb1d2a4774c08f",
+      "evidenceReview": "The exported package has a single Geography hierarchy. Profile sections 4.5–4.7 propose reuse of suitable tenant catalogues or an abstract base for missing Objects.",
+      "languageReview": "The task states the user outcome and spells out the settings needed only when a new catalogue is necessary.",
+      "meaningReview": "Country and State/Province stay distinct. New fields, defaults, catalogue identity, ordering and one-way subdivision reference agree with the fallback contract. Data backfill remains external.",
+      "instructions": [
+        {
+          "path": "scope",
+          "requiredChange": "Supply two independent catalogue Objects and their country link",
+          "mechanism": "Country and State/Province reference Objects"
+        },
+        {
+          "path": "configurationRows.0",
+          "requiredChange": "Give newly created catalogue entries stable and unique qualified codes",
+          "mechanism": "Geography Catalogue Value.Code field"
+        },
+        {
+          "path": "configurationRows.1",
+          "requiredChange": "Provide a localizable display name with the specified length",
+          "mechanism": "Geography Catalogue Value.Name field"
+        },
+        {
+          "path": "configurationRows.2",
+          "requiredChange": "Set active-by-default for new entries and keep historical references",
+          "mechanism": "Geography Catalogue Value.Active? field"
+        },
+        {
+          "path": "configurationRows.3",
+          "requiredChange": "Allow numeric ordering without requiring an initial value",
+          "mechanism": "Geography Catalogue Value.Sort field"
+        },
+        {
+          "path": "configurationRows.4",
+          "requiredChange": "Require a Country selection for each new State/Province entry",
+          "mechanism": "State/Province.Country M:1 with inverse disabled"
+        },
+        {
+          "path": "steps.0",
+          "requiredChange": "Apply the supplied shared bindings or create only the missing catalogue Objects",
+          "mechanism": "Object inheritance from Geography Catalogue Value for new catalogues"
+        },
+        {
+          "path": "steps.1",
+          "requiredChange": "Create approved reference records in dependency order under authorized configuration",
+          "mechanism": "Country and State/Province administration lists"
+        }
+      ],
+      "checks": {
+        "standaloneInstructions": true,
+        "exactValuesIncluded": true,
+        "dependenciesDescribeOutputs": true,
+        "inputsAreLocalAndNarrow": true,
+        "acceptanceDescribesChanges": true,
+        "businessLanguageThroughout": true,
+        "technicalMeaningPreserved": true,
+        "coverageOwnershipReviewed": true
+      }
+    },
+    {
+      "id": "IMP-04",
+      "taskHash": "d923ec66d3725d17df190a623133c72c46b6de71cf1fc0cba7bc8c9fcf668662",
+      "renderedTaskHash": "374535213fe3cfe097a6225810d3ffa9a768c59b203cc17b126b93dce3e71f25",
+      "evidenceReview": "Package items 101, 163 and 223 supply the old reference, validation, and calculation. Profile sections 4.1 and 5.1.2 supply the six replacements and saved-record rules. Native binding and exception codes remain supplied.",
+      "languageReview": "Each reference states whose country it uses, and the rule explains what happens when a country changes or an invalid pair is saved.",
+      "meaningReview": "Required primary country, conditional primary subdivision and optional independent secondary address pairs are preserved. The primary Address output uses the existing format and the new reference names.",
+      "instructions": [
+        {
+          "path": "scope",
+          "requiredChange": "Replace the single geography dependency with three independent address pairs",
+          "mechanism": "Supplier Abstract address fields and save configuration"
+        },
+        {
+          "path": "configurationRows.0",
+          "requiredChange": "Establish the required primary Country reference and active selector",
+          "mechanism": "Supplier Abstract.Country M:1"
+        },
+        {
+          "path": "configurationRows.1",
+          "requiredChange": "Use the primary Country and supplied exceptions to drive subdivision selection",
+          "mechanism": "Supplier Abstract.State/Province M:1 and requiredness"
+        },
+        {
+          "path": "configurationRows.2",
+          "requiredChange": "Establish a separate optional reference for warranty country",
+          "mechanism": "Supplier Abstract.Warranty Country M:1"
+        },
+        {
+          "path": "configurationRows.3",
+          "requiredChange": "Restrict warranty subdivision to the warranty country",
+          "mechanism": "Supplier Abstract.Warranty State/Province M:1"
+        },
+        {
+          "path": "configurationRows.4",
+          "requiredChange": "Establish a separate optional reference for alternate country",
+          "mechanism": "Supplier Abstract.Alternate Country M:1"
+        },
+        {
+          "path": "configurationRows.5",
+          "requiredChange": "Restrict alternate subdivision to the alternate country",
+          "mechanism": "Supplier Abstract.Alternate State/Province M:1"
+        },
+        {
+          "path": "configurationRows.6",
+          "requiredChange": "Clear invalid choices per panel and enforce exact pairs at saved writes",
+          "mechanism": "Dependent selectors and scoped server-side save rules"
+        },
+        {
+          "path": "modifications.0",
+          "requiredChange": "Replace legacy geography requiredness and its hierarchy-parent check",
+          "mechanism": "Geography metadata and package validation rule 163"
+        },
+        {
+          "path": "modifications.1",
+          "requiredChange": "Bind the continuing output to the new primary country and subdivision fields",
+          "mechanism": "Supplier Abstract.Address calculation"
+        }
+      ],
+      "checks": {
+        "standaloneInstructions": true,
+        "exactValuesIncluded": true,
+        "dependenciesDescribeOutputs": true,
+        "inputsAreLocalAndNarrow": true,
+        "acceptanceDescribesChanges": true,
+        "businessLanguageThroughout": true,
+        "technicalMeaningPreserved": true,
+        "coverageOwnershipReviewed": true
+      }
+    },
+    {
+      "id": "IMP-05",
+      "taskHash": "92729da7dd06e70114b1cf5ffe662a1b7e02e3b0af999f782ad29ecff8f79e7d",
+      "renderedTaskHash": "de48793cd85e5b44c5cd0f8726ee9ac0b6439cab6d7827a77e23788b882dca6d",
+      "evidenceReview": "The existing target role and template models establish the form of the standard roles, active assignment generation, origin tracking, failure handling and exact-supplier uniqueness. The two names and Internal Users classification are supported by ADR-141.",
+      "languageReview": "An implementer can distinguish the template choice before save, empty roles after save and subsequent membership management without reading another document.",
+      "meaningReview": "The role build owns template eligibility and creation-time generation. Outcome, timing, scoped pair, empty membership and recovery align with the existing template behavior. Mandatory settings and technical binding stay supplied.",
+      "instructions": [
+        {
+          "path": "scope",
+          "requiredChange": "Configure both internal engineering roles and the initial supplier generation path",
+          "mechanism": "Supplier Management Role and Supplier Profile Template creation rules"
+        },
+        {
+          "path": "configurationRows.0",
+          "requiredChange": "Add SQE as a standard Internal Users library role",
+          "mechanism": "Supplier Management Role SQE record"
+        },
+        {
+          "path": "configurationRows.1",
+          "requiredChange": "Add the separate engineering group leader library role",
+          "mechanism": "Supplier Management Role SQA Eng. Group Leader record"
+        },
+        {
+          "path": "configurationRows.2",
+          "requiredChange": "Configure the active SQE link on each applicable supplied template",
+          "mechanism": "Supplier Template Role Assignment for SQE"
+        },
+        {
+          "path": "configurationRows.3",
+          "requiredChange": "Configure the active group leader link on each supplied template",
+          "mechanism": "Supplier Template Role Assignment for SQA Eng. Group Leader"
+        },
+        {
+          "path": "steps.0",
+          "requiredChange": "Reject an in-scope first save without a template containing both active assignments",
+          "mechanism": "Scoped pre-save supplier template validation"
+        },
+        {
+          "path": "steps.1",
+          "requiredChange": "Generate missing exact-supplier roles with the copied requirement and origin",
+          "mechanism": "Existing post-create role generation binding"
+        },
+        {
+          "path": "steps.2",
+          "requiredChange": "Separate role generation from old workflows and retain supported recovery",
+          "mechanism": "Post-create execution and assignment synchronization configuration"
+        }
+      ],
+      "checks": {
+        "standaloneInstructions": true,
+        "exactValuesIncluded": true,
+        "dependenciesDescribeOutputs": true,
+        "inputsAreLocalAndNarrow": true,
+        "acceptanceDescribesChanges": true,
+        "businessLanguageThroughout": true,
+        "technicalMeaningPreserved": true,
+        "coverageOwnershipReviewed": true
+      }
+    },
+    {
+      "id": "IMP-06",
+      "taskHash": "aeb5e6ed7896c0ebcd271bce26896cb81b082b446e40b6dae176fb278d015651",
+      "renderedTaskHash": "afb209f1a24852c06a6f43ba57309009c49cc593fad850fed3e80b9e6c6dd5ed",
+      "evidenceReview": "Exported parent-company and facility layouts establish the existing address and contact area. The approved form design establishes the new panel order, template position and saved-record presentation.",
+      "languageReview": "The assignment names each panel and describes what users see before and after save. The scope and result can be read without reference links.",
+      "meaningReview": "Layout owns existing field placement, create versus read-only template binding and the Related Records section. Its dependencies supply actual fields and dropdown controls. A separate task provides grid queries.",
+      "instructions": [
+        {
+          "path": "scope",
+          "requiredChange": "Arrange fields and position the Related Records section on both supplier forms",
+          "mechanism": "Supplier Parent Company and Supplier Facility form layouts"
+        },
+        {
+          "path": "configurationRows.0",
+          "requiredChange": "Place the template and lock its control after first save",
+          "mechanism": "Supplier Profile Template control in both form families"
+        },
+        {
+          "path": "configurationRows.1",
+          "requiredChange": "Arrange reused primary address controls with the new geography references",
+          "mechanism": "Address ix:Panel and field captions"
+        },
+        {
+          "path": "configurationRows.2",
+          "requiredChange": "Place six dedicated warranty controls together",
+          "mechanism": "Warranty Address ix:Panel"
+        },
+        {
+          "path": "configurationRows.3",
+          "requiredChange": "Place six dedicated alternate controls together",
+          "mechanism": "Alternate Address ix:Panel"
+        },
+        {
+          "path": "configurationRows.4",
+          "requiredChange": "Provide a saved-record container under address and contact fields",
+          "mechanism": "Related Records section on detail and edit views"
+        },
+        {
+          "path": "steps.0",
+          "requiredChange": "Place the new shared profile controls across desktop and mobile views",
+          "mechanism": "Region control and inherited profile view bindings"
+        },
+        {
+          "path": "modifications.0",
+          "requiredChange": "Split the exported mixed address block into purpose-specific panels",
+          "mechanism": "Exported desktop and mobile supplier detail forms"
+        }
+      ],
+      "checks": {
+        "standaloneInstructions": true,
+        "exactValuesIncluded": true,
+        "dependenciesDescribeOutputs": true,
+        "inputsAreLocalAndNarrow": true,
+        "acceptanceDescribesChanges": true,
+        "businessLanguageThroughout": true,
+        "technicalMeaningPreserved": true,
+        "coverageOwnershipReviewed": true
+      }
+    },
+    {
+      "id": "IMP-07",
+      "taskHash": "c3d118ea58ae8f19af5f878112802c274972fbb9b4696d2cd37a9df830696501",
+      "renderedTaskHash": "14ccfaa04d41db2807fd28f9733eed0afad6a2e8e541f6d6bb86d93a082803e3",
+      "evidenceReview": "The component contracts and Supplier Abstract relationship diagram name the exact supplier fields, SupContacts map, Scorecards inverse, and SupplierNCRs inverse. The supplier form specification gives the requested order and selection boundary.",
+      "languageReview": "Each row says what records a user sees and opens. The task explains filtered inventories alongside related-record associations.",
+      "meaningReview": "The six grid bindings retain exact entity scope and component authority. Concrete task/survey lists remain distinct, contact ownership governs the projection, and publication and NCR restrictions apply to both list and detail access.",
+      "instructions": [
+        {
+          "path": "scope",
+          "requiredChange": "Expose six authorized related-record lists in the saved-form section",
+          "mechanism": "Desktop and mobile Related Records section"
+        },
+        {
+          "path": "configurationRows.0",
+          "requiredChange": "Show only concrete supplier tasks for the exact current supplier",
+          "mechanism": "Supplier Task inventory scoped by inherited Supplier"
+        },
+        {
+          "path": "configurationRows.1",
+          "requiredChange": "Expose the correct supplier’s operational roles and authorized links",
+          "mechanism": "Supplier Specific Role inventory scoped by Supplier Abstract"
+        },
+        {
+          "path": "configurationRows.2",
+          "requiredChange": "Restrict projected contact links to the owning supplier entity",
+          "mechanism": "SupContacts association and Owning Supplier Entity filter"
+        },
+        {
+          "path": "configurationRows.3",
+          "requiredChange": "Separate surveys from tasks using the concrete survey Object",
+          "mechanism": "Supplier Survey inventory scoped by inherited Supplier"
+        },
+        {
+          "path": "configurationRows.4",
+          "requiredChange": "Provide authorized published-scorecard paths for supplier users",
+          "mechanism": "Scorecards inverse and supplier-context permission binding"
+        },
+        {
+          "path": "configurationRows.5",
+          "requiredChange": "Limit related NCRs by supplier, branch and visibility restrictions",
+          "mechanism": "SupplierNCRs inverse and NCR detail authorization"
+        },
+        {
+          "path": "steps.0",
+          "requiredChange": "Bind and order the six grids against the current supplier identity",
+          "mechanism": "Filtered inventories and existing association hosts"
+        },
+        {
+          "path": "steps.1",
+          "requiredChange": "Enable scoped navigation while keeping changes in the owning processes",
+          "mechanism": "Component detail links and access filters"
+        }
+      ],
+      "checks": {
+        "standaloneInstructions": true,
+        "exactValuesIncluded": true,
+        "dependenciesDescribeOutputs": true,
+        "inputsAreLocalAndNarrow": true,
+        "acceptanceDescribesChanges": true,
+        "businessLanguageThroughout": true,
+        "technicalMeaningPreserved": true,
+        "coverageOwnershipReviewed": true
+      }
+    },
+    {
+      "id": "IMP-08",
+      "taskHash": "0e6c95f7a599b388195561364a116aaef598e77bb428fd051608a9b7ffe6d6c8",
+      "renderedTaskHash": "c7677ae8763622d73aeb5b377e8772b7997134d94f9a0e32b3b5cfac2d7383af",
+      "evidenceReview": "Both exported workflows and their dedicated ownership handlers are listed by package identity. ADR-141 and the status specification establish the archive decision and replacement status process. Evaluation entry and closure behavior remain supplied.",
+      "languageReview": "The instructions connect each old button and workflow to the business process that replaces it. Checks describe what staff can still start and what history remains visible.",
+      "meaningReview": "Archive owns legacy buttons, view-level Person Responsible visibility and scoped handler retirement. Workflow definitions and history are retained. Existing replacement processes, open-instance decision and precise tenant bindings are inputs.",
+      "instructions": [
+        {
+          "path": "scope",
+          "requiredChange": "Retire recurring supplier-object work and route users to independent processes",
+          "mechanism": "Two native supplier workflows and their associated views and handlers"
+        },
+        {
+          "path": "steps.0",
+          "requiredChange": "Switch evaluation and deactivation to their supplied process entries and rebind old operational readers",
+          "mechanism": "Supplier workflow controls and affected reports"
+        },
+        {
+          "path": "steps.1",
+          "requiredChange": "Apply approved open-instance treatment and prevent new starts and recurrence",
+          "mechanism": "Supported workflow archive setting for both definitions"
+        },
+        {
+          "path": "modifications.0",
+          "requiredChange": "Archive the recurring company workflow after its replacement routes are available",
+          "mechanism": "Supplier Parent Company workflow definition 348"
+        },
+        {
+          "path": "modifications.1",
+          "requiredChange": "Archive the recurring facility workflow independently",
+          "mechanism": "Supplier Facility workflow definition 0"
+        },
+        {
+          "path": "modifications.2",
+          "requiredChange": "Suppress the legacy owner control and its form-level requirement",
+          "mechanism": "PersResponsible form binding on both Objects"
+        },
+        {
+          "path": "modifications.3",
+          "requiredChange": "Disable owner-copy handling where used by the archived workflows",
+          "mechanism": "Package 35 and 353 copy handlers"
+        },
+        {
+          "path": "modifications.4",
+          "requiredChange": "Retire creator defaulting from the affected supplier paths",
+          "mechanism": "Package 466 Person Responsible create handler"
+        },
+        {
+          "path": "modifications.5",
+          "requiredChange": "Disable or scope the two Closed-state owner and date handlers",
+          "mechanism": "Package 345 and 664 Closed workflow handlers"
+        },
+        {
+          "path": "modifications.6",
+          "requiredChange": "Disable or scope the similarly named closure handler",
+          "mechanism": "Package 494 Close workflow handler"
+        }
+      ],
+      "checks": {
+        "standaloneInstructions": true,
+        "exactValuesIncluded": true,
+        "dependenciesDescribeOutputs": true,
+        "inputsAreLocalAndNarrow": true,
+        "acceptanceDescribesChanges": true,
+        "businessLanguageThroughout": true,
+        "technicalMeaningPreserved": true,
+        "coverageOwnershipReviewed": true
+      }
+    }
+  ]
+}
