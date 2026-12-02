@@ -2,11 +2,11 @@
 
 | Property | Value |
 |---|---|
-| Mode | Proposed target configuration layered over the preserved OOTB SRM baseline |
-| As of | 2026-10-21 |
+| Mode | Target design over the OOTB SRM baseline, with the implemented DEV audience-selection configuration identified below |
+| As of | 2026-12-01 |
 | Scope | Reusable supplier information campaigns, recurring launches, shared checklists, supplier requests and responses, direct governed profile maintenance, Scorecard safety inputs, confirmation, audit, reminders, reporting, and supplier access |
 | Primary requirements | ADR-080, ADR-079, ADR-006, ADR-112 and the agreed solution overview |
-| Status | Technical design for review; configuration has not been implemented |
+| Status | Audience selection configured and tested in SIA-SummitDEV. The wider survey lifecycle remains a target design. Supplier delivery and production deployment are unverified. |
 | Baseline | [OOTB logical model](../../ootb-srm-baseline-model/README.md), field/relationship/inheritance registers, and the six [OOTB workflows](../../ootb-srm-baseline-workflows/) derived from SIA OOTB SRM Export 1.0.0.0 |
 | Related target designs | [Supplier Management Role](supplier-management-role-logical-model.md), [Supplier Profile Template](supplier-profile-template-logical-model.md), [User Access Request](user-access-request-logical-model.md), [Supplier Tasks component](supplier-tasks-technical-specification.md), [Supplier Scorecard](supplier-scorecard-technical-specification.md), and [Supplier Contact Request workflow](../workflow_diagram/supplier-contact-request-workflow.md) |
 
@@ -16,7 +16,9 @@ SIA configures a campaign describing the checklist, eligible audience, responsib
 
 The first SRM business use case is the twice-yearly shutdown survey. Periodic facility/contact/role confirmation uses the same campaign and Supplier Survey mechanism. Supplier Scorecard adds two governed consumers: a recurring monthly safety survey for LTIR/TRIR and a separate semiannual Safety Kaizen survey. These are distinct campaigns and checklists so their cadences and content can evolve independently. The exact shutdown checklist, safety questions, scoring rules, nonresponse treatment, and business calendars are not invented in this specification.
 
-**Extracted** means supported by the existing baseline documentation and registers. **Required** means stated by an ADR or the agreed overview. **Proposed** means a new design choice made here. **Unresolved** means platform behavior or business policy needs verification. Every new object, field, relationship, state, and operation below is Proposed unless explicitly described otherwise. Logical names are not confirmed Intelex internal names, metadata identifiers, database keys, or physical table names.
+**Extracted** identifies settings supported by the OOTB documentation and registers. **Configured in DEV** identifies settings observed in SIA-SummitDEV on 2026-12-01. Links to Intelex open the relevant configuration or saved test record. **Required** identifies an ADR or agreed requirement. **Proposed** identifies target design beyond the observed configuration. **Unresolved** identifies behavior or policy awaiting verification.
+
+For audience selection, follow the [campaign calculation](#dev-campaign-evaluation), [rule expressions](#dev-rule-expressions), [run preparation](#dev-run-preparation) and [entry handler](#dev-entry-creation). The [verified results](#dev-verification-results) include the saved parent and facility runs. The OOTB export remains the historical baseline.
 
 ADR-079 is accepted. ADR-006 and ADR-080 remain proposed. Agreement on this technical approach does not silently change their repository status. This document supersedes the campaign portion of the earlier [conceptual ERD](../../entity-relationship-diagram.md) for detailed survey design; the older ERD remains available as historical design context.
 
@@ -73,7 +75,7 @@ Primary source decisions: [ADR-080 — reusable information campaigns](../../adr
 | SS-23 | User clarification | Campaign Audience Entry preserves the Supplier identity and every Supplier property used for audience evaluation as read-only values defaulted from the related Supplier when the entry is created |
 | SS-24 | User clarification | Supplier Abstract has a required `Type of Supplier Entity` dropdown containing `Supplier Facility` and `Supplier Parent Company`; formulas branch directly on this field and use supported `IF` expressions for blank-value fallback |
 | SS-25 | User clarification; refined by SS-36 | Supplier Survey stores submission and profile-confirmation evidence directly; Supplier Question Answers relate only to the work item, with no intermediate submission child object or response-iteration field |
-| SS-26 | User clarification | Remove Campaign Audience Entry's matched-group and evaluation-detail helpers; Selection Outcome branches only on `[Helper] Audience Rule Match?`, Selection Reason is populated only for TRUE, Boolean conditions use TRUE/FALSE, and null checks use `ISNULL` |
+| SS-26 | User clarification, implemented in DEV through SS-43 | Selection Outcome depends only on `[Helper] Audience Rule Match?`. Selection Reason is populated only for TRUE. Entry-level matched-group and evaluation-detail helpers are unnecessary. The DEV XScript null comparisons and fallback are recorded in §6.3. |
 | SS-27 | User clarification; refined by SS-36 | Supplier Question Answer uses unprefixed Work Item, Question Version, Responded By, and Responded At field names; an Update Action Handler sets Responded By and timezone-enabled Responded At whenever any `Answer -` field changes |
 | SS-28 | User clarification; refined by SS-36 | Do not configure a dedicated survey-event object, a shared Supplier Task Event object, or related fields; use native workflow history, object audit, execution logs, and platform notification evidence instead |
 | SS-29 | User clarification | Campaign Run has only Preparing, Ready, Issuing, and Open workflow stages; Closed and Cancelled are termination states, the Exception stage is removed, Survey Preparation Complete branches immediately to Issuing when Start Date / Time is not in the future and otherwise to Ready, and a 15-minute Event Service advances due Ready runs to Issuing |
@@ -90,6 +92,7 @@ Primary source decisions: [ADR-080 — reusable information campaigns](../../adr
 | SS-40 | ADR-086, ADR-112 | Survey nonresponse remains visible as an Open/overdue Supplier Survey; any Scorecard cutoff treatment, including a configured zero, is applied in Supplier Scorecard and must not complete, cancel, or alter the source Supplier Survey |
 | SS-41 | ADR-113 | Keep the safety campaign's Target Entity Level configurable and require it to match the Scorecard participation being supplied; do not hard-code the proposed monthly-facility/periodic-parent pattern while ADR-113 remains proposed |
 | SS-42 | ADR-115, ADR-116 | A Scorecard source reference or drilldown does not broaden Supplier Survey access; source forms, answers, files, URLs, exports, and navigation continue to enforce Supplier Survey entity/classification security |
+| SS-43 | SIA-SummitDEV audience configuration, 2026-12-01 | Freeze the campaign’s grouped rules on each new run. Evaluate the entry’s saved supplier details at preparation and current supplier details immediately before issuance. Keep the rule result, base decision, override and effective decision identifiable on each entry. A pre-existing run without saved rules requires a new preparation before issuance. |
 
 SS-20 supersedes the earlier proposed Review All policy and the Review Role portion of SS-18. SS-21 supersedes the proposed Survey Status Eligibility object and its global new-Supplier-Survey and existing-Supplier-Survey policies. SS-39 supersedes any interpretation of ADR-112's internal Safety Kaizen review as a Supplier Survey workflow stage; the review and scoring belong to Supplier Scorecard. The initial recipient behavior remains fixed to SS-09; all-member response and individual-assignee modes are future extensions requiring additional completion semantics.
 
@@ -168,6 +171,7 @@ class Survey_Campaign {
   +Choice ScheduleMode
   +RecurrenceDefinition Frequency
   +SurveyCampaignAudienceRule[] AudienceRules
+  +Text AudienceEval
   +CampaignRun[] CampaignRuns
   +Boolean Active
 }
@@ -177,12 +181,17 @@ class Recurrence_Definition {
   +Boolean Active
   +Text Frequency
 }
-class Campaign_Audience_Rule
+class Campaign_Audience_Rule {
+  +Text RulePredicate
+  +Text BeginRuleTest
+  +Text RuleGroupTest
+}
 class Campaign_Run {
   +Text DisplayField
   +DateTime StartDateTime
   +ChecklistVersion ChecklistVersion
   +Text ConfigurationSnapshot
+  +Text SavedAudEval
   +CampaignAudienceEntry[] CampaignAudienceEntries
 }
 class Selection_Outcome {
@@ -191,6 +200,8 @@ class Selection_Outcome {
   +Float Sort
 }
 class Campaign_Audience_Entry {
+  +Boolean AudienRuleMatch
+  +Boolean HGenerateSurvey
   +SupplierParentCompany ParentCompany
   +SupplierSegment SupplierSegment
   +SupplierType SupplierType
@@ -436,9 +447,9 @@ Checklist Question Choice Version records are immutable. Publication validation 
 |---|---|---|---|
 | Name | Text | Y | Administrator; display name |
 | Description | Long text | N | Optional administrative description |
-| Active? | Boolean | Y | Yes; inactive campaigns cannot create or schedule new runs |
+| Active? | Boolean | Y | The target requires an active campaign before scheduling or preparing runs. DEV allows preparation on an inactive campaign and checks Active? before starting surveys. |
 | Checklist | Ref Checklist | Y | M:1 dropdown to the stable Checklist authoring record; run preparation resolves its current Active? = TRUE Checklist Version |
-| Target Entity Level | Choice | Y | Parent Company or Facility/Depot; one level per campaign |
+| Target Entity Level | Lookup | Y at run preparation | One level per campaign. DEV uses `TargetEntityLvl` on the existing Supplier Type lookup. Its stored choices are `Parent` and `Facility`, corresponding to Parent Company and Facility/Depot. The campaign field is optional until a run is prepared. |
 | Recipient Role | Ref Supplier Management Role | C | Supplier Users classification; standard role only; required before run preparation |
 | Internal Owner | Ref Employee | C | Active SIA campaign owner required before run preparation; handles unresolved routing |
 | Escalation Role | Ref Supplier Management Role | C | Internal Users, standard role; required when native Intelex escalation is enabled |
@@ -453,16 +464,30 @@ Checklist Question Choice Version records are immutable. Publication validation 
 | [Helper] Campaign | Calculated text | Y | `CONCATENATE([Name], " (", [Record ID], ")")` |
 | [Helper] Checklist | Calculated text | Y | `CONCATENATE([Checklist].[Name], " (", [Checklist].[Record ID], ")")` |
 | [Helper] Active Checklist Version | Calculated text | Y | `JOIN(FILTER([Checklist].[Checklist Versions], [Active?] = TRUE), CONCATENATE([Name], " (", [Record ID], ")"), "")`; run preparation requires exactly one joined row and stores that same record in Campaign Run.Checklist Version |
-| [Helper] Target Entity Level | Calculated text | Y | `CONCATENATE([Target Entity Level])` |
+| [Helper] Target Entity Level | Calculated text | Y in target | The target calls for a target-level display helper. The DEV run snapshot reads the selected level and its record ID directly from `TargetEntityLvl`. |
 | [Helper] Recipient Role | Calculated text | N | When populated: `CONCATENATE([Recipient Role].[Name], " (", [Recipient Role].[Record ID], ")")` |
 | [Helper] Internal Owner | Calculated text | N | When populated: `CONCATENATE([Internal Owner].[Display Name], " (", [Internal Owner].[Record ID], ")")` |
 | [Helper] Escalation Role | Calculated text | N | When populated: `CONCATENATE([Escalation Role].[Name], " (", [Escalation Role].[Record ID], ")")` |
 | [Helper] Visibility Classification | Calculated text | N | When populated: `CONCATENATE([Visibility Classification].[Name], " (", [Visibility Classification].[Record ID], ")")` |
 | [Helper] Schedule | Calculated text | Y | `CONCATENATE("Mode=", [Schedule Mode], "<br>First Launch At=", FORMATDATETIME([First Launch At], "yyyy-MM-ddTHH:mm:sszzz"), "<br>Frequency=", [Frequency].[Name], "<br>Frequency Expression=", [Frequency].[Frequency], "<br>Response Days=", [Response Days])`; blank conditional values serialize as blank |
 | [Helper] Profile Change | Calculated text | Y | `CONCATENATE("Supplier Profile Change Enabled=", [Supplier Profile Change Enabled?])` |
-| [Helper] Audience Rules | Calculated long text | N | `JOIN([Survey Campaign Audience Rules].[[Helper] Rule Snapshot], "<br><br>", [Group Number], [Order])`; rows are sorted by Group Number then Order before joining |
+| [Helper] Audience Rules | Calculated text | N | DEV field `HeAudienceRules` uses `JOIN(CaAudienceRules.HelRuleSnapshot,"<br><br>")` for the readable snapshot. Each row includes its Group Number and Order. The joined rows can appear in any sequence. |
 
-Run preparation validates that the campaign is Active? = TRUE, routing roles and audience configuration are valid, the selected Checklist has exactly one Active? = TRUE Checklist Version, and schedule and notification rules are complete. Future edits affect future runs only. Setting Active? = FALSE prevents new manual or scheduled runs while existing Supplier Surveys and run history continue unchanged.
+The target scheduling and routing design also requires an active campaign, valid roles, exactly one active Checklist Version and complete schedule and notification settings before preparation. The settings below describe the audience configuration verified in SIA-SummitDEV on December 1, 2026.
+
+#### DEV campaign evaluation
+
+The administrator chooses **Parent** or **Facility** and enters the rules on the campaign. Intelex builds an expression from the related rule rows. The campaign form shows the editable criteria and omits the generated expression. [Survey Campaign form](https://preprod-na.intelex.com/Login3/SIA-SummitDEV/Application/NewSetup/AppConfig/Setup/Form/View/7fcb9202-fa08-4dab-ad99-019dd26dbd31)
+
+| Field | Type / relationship | Req | Default / calculation | Editability and visibility | Automation / lifecycle |
+|---|---|---|---|---|---|
+| [[Helper] Audience Evaluation](https://preprod-na.intelex.com/Login3/SIA-SummitDEV/Application/NewSetup/AppConfig/Setup/Field/View/3c2beff8-fdd7-4728-896f-e82ed7d4b03e) (`AudienceEval`) | Calculated Text | N | Field calculation below. Zero rows produce the text `1`. | Read-only, omitted from the campaign form and reporting | Run Create copies the current expression into `SavedAudEval`. Later rule edits apply to future runs. |
+
+```text
+IF(COUNT(CaAudienceRules.Id)=0,"1",CONCATENATE("IF(LEN(",JOIN(CaAudienceRules.BeginRuleTest,""),"'|",JOIN(CaAudienceRules.GroupNumber,"||"),"|'",JOIN(CaAudienceRules.RuleGroupTest,""),")>0,1,0)"))
+```
+
+The expression starts with a marker for each rule's group. For example, two rules in group 3 and one in group 19 can produce `|3||3||19|`. A failed rule removes every copy of its own marker. A passing rule leaves the markers alone. At least one surviving marker means that every rule in that group passed. The result is independent of the order in which the rows are joined. [DEV rule expressions](#dev-rule-expressions) · [JOIN behavior](https://github.com/Summit-EHSQ/intelex-product-reference/blob/03f0ecc1014c32fc1edf7784c9d1bb4fee43eb03/platform/sources/summit-practice/xscript/articles/JOIN.md#what-join-does) · [SUBSTITUTE behavior](https://github.com/Summit-EHSQ/intelex-product-reference/blob/03f0ecc1014c32fc1edf7784c9d1bb4fee43eb03/platform/sources/summit-practice/xscript/articles/SUBSTITUTE.md#what-substitute-does)
 
 ### 5.6 Recurrence Definition
 
@@ -493,9 +518,9 @@ Each row belongs to one campaign. Rules in the same group are ANDed; groups are 
 
 | Field | Type | Required | Default / behavior |
 |---|---|---|---|
-| Campaign | Ref Survey Campaign | Y | Parent |
-| Group Number | Positive integer | Y | Identifies an AND group; groups are ORed |
-| Order | Positive integer | Y | Unique display/evaluation order within Campaign and Group Number |
+| Campaign | Ref Survey Campaign | Y | DEV uses the read-only `SurveyCampaign` relation, with inverse `CaAudienceRules` on the campaign. |
+| Group Number | Positive integer | Y | Identifies the rules that must all pass together. Different groups are alternatives. |
+| Order | Positive integer | Y | Carries the display order within a campaign and group. The target requires uniqueness within that group. The DEV run guard checks positivity and the evaluator works in any row order. |
 | Attribute | Choice | Y | Supplier, Parent Company, Supplier Segment, Supplier Type, Facility Type, Supplier Status |
 | Operator | Choice | Y | Equals or Not Equals |
 | Supplier Value | Ref Supplier Abstract | C | For Supplier attribute |
@@ -504,14 +529,61 @@ Each row belongs to one campaign. Rules in the same group are ANDed; groups are 
 | Supplier Type Value | Ref OOTB Supplier Type | C | For Supplier Type |
 | Facility Type Value | Ref OOTB Facility Type | C | For Facility Type |
 | Supplier Status Value | Ref replacement Supplier Status | C | For Supplier Status |
-| [Helper] Operand Value | Calculated text | Y | Nested `IF` by Attribute: `IF([Attribute] = "Supplier", CONCATENATE([Supplier Value].[Name], " (", [Supplier Value].[Record ID], ")"), IF([Attribute] = "Parent Company", CONCATENATE([Parent Company Value].[Name], " (", [Parent Company Value].[Record ID], ")"), IF([Attribute] = "Supplier Segment", CONCATENATE([Segment Value].[Name], " (", [Segment Value].[Record ID], ")"), IF([Attribute] = "Supplier Type", CONCATENATE([Supplier Type Value].[Name], " (", [Supplier Type Value].[Record ID], ")"), IF([Attribute] = "Facility Type", CONCATENATE([Facility Type Value].[Name], " (", [Facility Type Value].[Record ID], ")"), CONCATENATE([Supplier Status Value].[Name], " (", [Supplier Status Value].[Record ID], ")"))))))` |
-| [Helper] Rule Snapshot | Calculated text | Y | `CONCATENATE("Group=", [Group Number], "<br>Order=", [Order], "<br>Attribute=", [Attribute], "<br>Operator=", [Operator], "<br>Value=", [[Helper] Operand Value])`; the Audience Rules JOIN inserts a blank HTML line between rules |
+| [Helper] Operand Value | Stored Text in DEV | Y | The existing [Set [Helper] Operand Value handler](https://preprod-na.intelex.com/Login3/SIA-SummitDEV/Application/NewSetup/AppConfig/Setup/ObjectAction/View/5a866cfd-54e9-4f62-aca5-a783f625ae24) writes `HelOperandValue` on Create and Update. It uses the selected operand's name or lookup caption plus its record ID for display. |
+| [Helper] Rule Snapshot | Calculated Text | Y | DEV uses `CONCATENATE("Group=",GroupNumber,"<br>Order=",Order,"<br>Attribute=",Attribute,"<br>Operator=",Operator,"<br>Value=",HelOperandValue)` for `HelRuleSnapshot`. The campaign joins these rows to preserve readable evidence of the criteria. |
 
 ADR-141 recaptions the existing hierarchy as Supplier Segment. Keep its stored record references. Update the audience rule attribute caption, its Segment Value selector, and the create-time Supplier Segment snapshot binding together. Retain the existing attribute identity where the platform supports separate captions. If rules store the caption as text, migrate existing configuration values and update the operand expression in the same deployment. Preserve issued audience entries and stored run configuration snapshots without re-evaluation. The calculated Attribute Snapshot can display the new caption over the same frozen segment reference. [Supplier Segment design](supplier-profile-technical-specification.md#44-supplier-segment)
 
 Exactly one operand appropriate to Attribute is populated. Invalid attribute/entity-level combinations block run preparation. A campaign may use one or more Supplier Status rules and the standard AND-within-group/OR-between-groups semantics to define its eligible statuses. If no Supplier Status rule exists, status does not filter that campaign's audience; there is no hidden global status test. The administrator must see the resulting preview count and applied criteria before launch. Null source values do not satisfy Equals or Not Equals. Audience rules never override record security, and survey code may not edit Supplier Status.
 
 Survey reminders and escalations use native Intelex platform functionality. No Campaign Reminder Rule business object is configured. Native reminder configuration must stop when the Supplier Survey leaves the applicable open stage, respect due-date changes, resolve currently authorized recipients, and retain available platform delivery/audit evidence.
+
+#### DEV rule expressions
+
+Each rule contributes one comparison using the selected attribute, `Operator.Value` (`=` or `<>`) and the selected record's ID. The six allowed field bindings are listed below. The rule-entry form exposes the attribute, operator and corresponding value selector. All three generated fields are read-only Text, excluded from reporting and omitted from the form. [Survey Campaign Audience Rule form](https://preprod-na.intelex.com/Login3/SIA-SummitDEV/Application/NewSetup/AppConfig/Setup/Form/View/1d7dd93f-720d-4be9-af24-9a3b153f9421)
+
+| Field | Type / relationship | Req | Default / calculation | Editability and visibility | Automation / lifecycle |
+|---|---|---|---|---|---|
+| [[Helper] Audience Rule Predicate](https://preprod-na.intelex.com/Login3/SIA-SummitDEV/Application/NewSetup/AppConfig/Setup/Field/View/8916c09d-fa2b-4395-be26-44222fac2daf) (`RulePredicate`) | Calculated Text | N | Field calculation selects one binding below and emits a numeric comparison. An unknown attribute, unknown operator or missing selected operand produces the text `0`. | Read-only, internal | Feeds the group comparison. Run Create rejects an invalid row. |
+| [[Helper] Begin Audience Group Test](https://preprod-na.intelex.com/Login3/SIA-SummitDEV/Application/NewSetup/AppConfig/Setup/Field/View/8f8fd707-da0d-483e-93f0-35f13a1351c2) (`BeginRuleTest`) | Calculated Text | N | Literal `"SUBSTITUTE("`, once per rule | Read-only, internal | Supplies one opening function for each comparison in `AudienceEval`. |
+| [[Helper] Audience Group Test](https://preprod-na.intelex.com/Login3/SIA-SummitDEV/Application/NewSetup/AppConfig/Setup/Field/View/5d25d9b5-7cb8-481e-b3b0-ad7e0868029f) (`RuleGroupTest`) | Calculated Text | N | Field calculation shown below. A passing rule selects the absent marker `!`. A failed rule selects its own complete group marker. | Read-only, internal | Provides the search term, empty replacement and closing parenthesis for one `SUBSTITUTE`. |
+
+| DEV Attribute.Value | Selected operand ID on the rule | Field on the prepared entry | Current value read before issuance |
+|---|---|---|---|
+| Supplier | `SupplierValueId` | `SupplierId` | `SupplierId` |
+| Parent Company | `ParCompanyValueId` | `ParentCompanyId` | `FETCHVALUE('SupplierMgmt_FacilityObject','ParentCompanyId','Id Ascending','Id','=',SupplierId)` |
+| Supplier Category | `CategoryValueId` | `SupplieCategoryId` | `Supplier.SupCategoryId` |
+| Supplier Type | `SuppliTypeValueId` | `SupplierTypeId` | `Supplier.SupplierTypeId` |
+| Facility Type | `FaciliTypeValueId` | `FacilityTypeId` | `FETCHVALUE('SupplierMgmt_FacilityObject','FacilityTypeId','Id Ascending','Id','=',SupplierId)` |
+| Supplier Status | `SuppStatusValueId` | `SupplierStatusId` | `Supplier.NSupplierStatusId` |
+
+`RulePredicate` uses the following field calculation. Only bound field paths, the selected ID and one of the two permitted operators contribute to the comparison.
+
+```text
+IF(OR(Operator.Value="=",Operator.Value="<>"),
+  IF(AND(Attribute.Value="Supplier Status",SuppStatusValueId<>NULL),
+     CONCATENATE("IF(AND(Supplier.NSupplierStatusId<>NULL,CONCATENATE(Supplier.NSupplierStatusId)",IF(Operator.Value="=","=","<>"),"'",SuppStatusValueId,"'),1,0)"),
+  IF(AND(Attribute.Value="Supplier",SupplierValueId<>NULL),
+     CONCATENATE("IF(AND(SupplierId<>NULL,CONCATENATE(SupplierId)",IF(Operator.Value="=","=","<>"),"'",SupplierValueId,"'),1,0)"),
+  IF(AND(Attribute.Value="Parent Company",ParCompanyValueId<>NULL),
+     CONCATENATE("IF(AND(FETCHVALUE('SupplierMgmt_FacilityObject','ParentCompanyId','Id Ascending','Id','=',SupplierId)<>NULL,CONCATENATE(FETCHVALUE('SupplierMgmt_FacilityObject','ParentCompanyId','Id Ascending','Id','=',SupplierId))",IF(Operator.Value="=","=","<>"),"'",ParCompanyValueId,"'),1,0)"),
+  IF(AND(Attribute.Value="Supplier Category",CategoryValueId<>NULL),
+     CONCATENATE("IF(AND(Supplier.SupCategoryId<>NULL,CONCATENATE(Supplier.SupCategoryId)",IF(Operator.Value="=","=","<>"),"'",CategoryValueId,"'),1,0)"),
+  IF(AND(Attribute.Value="Supplier Type",SuppliTypeValueId<>NULL),
+     CONCATENATE("IF(AND(Supplier.SupplierTypeId<>NULL,CONCATENATE(Supplier.SupplierTypeId)",IF(Operator.Value="=","=","<>"),"'",SuppliTypeValueId,"'),1,0)"),
+  IF(AND(Attribute.Value="Facility Type",FaciliTypeValueId<>NULL),
+     CONCATENATE("IF(AND(FETCHVALUE('SupplierMgmt_FacilityObject','FacilityTypeId','Id Ascending','Id','=',SupplierId)<>NULL,CONCATENATE(FETCHVALUE('SupplierMgmt_FacilityObject','FacilityTypeId','Id Ascending','Id','=',SupplierId))",IF(Operator.Value="=","=","<>"),"'",FaciliTypeValueId,"'),1,0)"),
+  "0")))))),
+  "0")
+```
+
+For example, the first expression below is the predicate produced for **Supplier Status → Not Equals → Active** in DEV. The ID comes from the selected status record. The null check makes a blank supplier status fail either comparison. The second expression is the saved `RuleGroupTest` calculation, which attaches the comparison to the numeric group.
+
+```text
+IF(AND(Supplier.NSupplierStatusId<>NULL,CONCATENATE(Supplier.NSupplierStatusId)<>'9f71cd95-bba1-43fe-8800-d40cb9afb16b'),1,0)
+
+CONCATENATE(",IF(",RulePredicate,"=1,'!','|",GroupNumber,"|'),'')")
+```
 
 ## 6. New operational objects and fields
 
@@ -525,13 +597,37 @@ A separate run preserves each recurrence. Reusing a previous run would incorrect
 | Display Field | Calculated text | Y | Concatenate Campaign Name, ` - `, and the renamed Scheduled Occurrence field: `CONCATENATE([Campaign].[Name], " - ", FORMATDATETIME([Start Date / Time], "yyyy-MM-ddTHH:mm:sszzz"))` |
 | Start Date / Time | Datetime with timezone enabled | Y | Scheduled or manually selected start of this run; unique with Campaign for idempotent creation |
 | Checklist Version | Ref Checklist Version | Y | Frozen active version resolved from Campaign.Checklist at run preparation |
-| Configuration Snapshot | Structured long text displayed as HTML | Y | Configure the form field with `displayas="html"`. The Preparing action handler evaluates and stores `CONCATENATE("Campaign=", [Campaign].[[Helper] Campaign], "<br>Checklist=", [Campaign].[[Helper] Checklist], "<br>Checklist Version=", [Campaign].[[Helper] Active Checklist Version], "<br>Target Entity Level=", [Campaign].[[Helper] Target Entity Level], "<br>Recipient Role=", [Campaign].[[Helper] Recipient Role], "<br>Internal Owner=", [Campaign].[[Helper] Internal Owner], "<br>Escalation Role=", [Campaign].[[Helper] Escalation Role], "<br>Visibility Classification=", [Campaign].[[Helper] Visibility Classification], "<br>Schedule:<br>", [Campaign].[[Helper] Schedule], "<br>Profile Change=", [Campaign].[[Helper] Profile Change], "<br>Audience Rules:<br>", [Campaign].[[Helper] Audience Rules])`; locked after Preparing |
-| Campaign Audience Entries | 1:M relationship grid to Campaign Audience Entry | N | Inverse, read-only related-record grid of Campaign Audience Entry.Campaign Run |
+| [Configuration Snapshot](https://preprod-na.intelex.com/Login3/SIA-SummitDEV/Application/NewSetup/AppConfig/Setup/Field/View/849a0dc5-aace-4727-9b32-997a04e4e7ec) | Stored Text displayed as HTML | Y | DEV default expression at run creation is shown below. The field is read-only. The target Preparing stage finalizes this human-readable snapshot before moving the run onward. |
+| Campaign Audience Entries | 1:M relationship grid to Campaign Audience Entry | N | `AudienceEntries` is the inverse of Campaign Audience Entry.Campaign Run. The DEV columns appear below in display order. |
 | Launched At / Closed At | Datetime each | N | Set by successful launch / closure |
 | Launched By | Ref Employee | N | Human launch actor; automated initiation is identified through native workflow history and scheduler metadata |
 | Owner | Ref Employee | Y | Copied from campaign; responsible person for Preparing, Ready, Issuing, and Open; explicit reassignment is audited |
 
-Campaign Run has no separate State field. Its workflow stages are Preparing, Ready, Issuing, and Open; Closed and Cancelled are workflow termination states, not stages. There is no Campaign Run Exception stage. Failed preparation remains in Preparing and failed issuance remains in Issuing, with native workflow history, platform execution logs, and object audit providing diagnostic evidence rather than a mutable Last Error field or dedicated operational-log object. Configuration Snapshot is materialized and locked when Preparing completes so later Campaign or Audience Rule edits cannot recalculate historical evidence. References include stable record identifiers plus readable labels. Before concatenation, every interpolated text value must be HTML-encoded; only the literal `<br>` elements defined by the formulas may remain as markup. Native Intelex reminder configuration is not included because it is platform configuration rather than a Survey Campaign record field; platform notification logs retain the available delivery evidence. Run creation fails if the complete snapshot cannot be stored. Counts are derived from Campaign Audience Entries and Supplier Surveys; do not maintain competing manually editable totals.
+The **target workflow** uses Preparing, Ready, Issuing and Open, with Closed and Cancelled as termination states. A failed operation stays in its applicable stage with evidence in native history, execution logs and object audit. The target requires preparation to store the complete snapshot or fail, encode interpolated text before adding the literal `<br>` markup, and leave the stored evidence intact for later review. HTML encoding and the full multi-stage workflow remain release acceptance checks. Counts come from related audience entries and surveys. Native reminder settings and delivery logs belong to the platform.
+
+#### DEV run preparation
+
+DEV creates a run in **Ready**. The **Create Campaign Audience Entries** handler executes the following steps on Create. [Create Campaign Audience Entries](https://preprod-na.intelex.com/Login3/SIA-SummitDEV/Application/NewSetup/AppConfig/Setup/ObjectAction/View/6f5d0089-7681-49b6-8232-b66042dfcfbc)
+
+1. Validate that the campaign has a target entity level. Reject any rule with `RulePredicate = "0"` or with Group Number or Order less than or equal to zero. For a Parent campaign, also reject rules on Parent Company or Facility Type. A valid campaign with zero rules proceeds.
+2. Set `SavedAudEval = SurveyCampaign.AudienceEval` before creating entries. An explicit `1` means the run was prepared with zero rules. A blank on an older run means it has no saved evaluation.
+3. Set `AbstractRecords` to `GETDATA("SupplierMgmt_SupAbstractObject","*","Deleted","<>",TRUE,"SupplierTypeId","=",SurveyCampaign.TargetEntityLvl.Id,"SupplierTypeId","<>",NULL)`. This selects every non-deleted supplier with the matching entity level, including suppliers that will eventually be excluded.
+4. Set `AbstractRecords.CampRunRecordID = Id`, then `AbstractRecords.AudEntryRecords = TRUE`. The existing Supplier Abstract update handler inserts a Campaign Audience Entry with both the run and supplier references, then clears its generation flags. The existing run/supplier uniqueness rule protects the pair. The entry's Create handler then captures supplier details and records its decision. [Generate Campaign Audience Entry Records](https://preprod-na.intelex.com/Login3/SIA-SummitDEV/Application/NewSetup/AppConfig/Setup/ObjectAction/View/ed88108f-c653-445c-91c4-8f41a4eb167c) · [Populate Audience Entry and Update Selection Outcome](https://preprod-na.intelex.com/Login3/SIA-SummitDEV/Application/NewSetup/AppConfig/Setup/ObjectAction/View/c6205d09-c151-4a12-8303-577fbdd124b6)
+
+| Field | Type / relationship | Req | Default / calculation | Editability and visibility | Automation / lifecycle |
+|---|---|---|---|---|---|
+| [[Helper] Saved Audience Evaluation](https://preprod-na.intelex.com/Login3/SIA-SummitDEV/Application/NewSetup/AppConfig/Setup/Field/View/579c3360-ecfc-411b-b76e-09fa6e563d9e) (`SavedAudEval`) | Stored Text | N in field settings | No field default. Run Create copies `SurveyCampaign.AudienceEval`. | Read-only, omitted from the run form and reporting | Frozen once for this run. Both entry preparation and the pre-issuance recheck use it. |
+| [[Helper] Relation to All Supplier Abstract Records](https://preprod-na.intelex.com/Login3/SIA-SummitDEV/Application/NewSetup/AppConfig/Setup/Field/View/b9b21033-9399-49f0-b24f-9a514e41adad) (`AbstractRecords`) | M:M to Supplier Abstract | N | The former all-supplier default was removed. Run Create assigns only suppliers at the selected target level in step 3. | Existing related-record grid | Supplies the records that create audience entries in step 4. |
+
+The separate `ConfiguSnapshot` default uses the expression below to capture the readable criteria, including the target lookup value and ID. The entry handlers evaluate only `SavedAudEval`.
+
+```text
+CONCATENATE("Campaign=",SurveyCampaign.HelperCampaign,"<br>Checklist=",SurveyCampaign.HelperChecklist,"<br>Checklist Version=",SurveyCampaign.ChecklisVersion,"<br>Target Entity Level=",SurveyCampaign.TargetEntityLvl.Value," (",SurveyCampaign.TargetEntityLvl.Id,")<br>Recipient Role=",SurveyCampaign.HeRecipientRole,"<br>Internal Owner=",SurveyCampaign.HeInternalOwner,"<br>Escalation Role=",SurveyCampaign.HEscalationRole,"<br>Visibility Classification=",SurveyCampaign.HelperVisClass,"<br>Schedule:<br>",SurveyCampaign.HelperSchedule,"<br>Profile Change=",SurveyCampaign.HeProfileChange,"<br>Audience Rules:<br>",SurveyCampaign.HeAudienceRules)
+```
+
+On the run, **Campaign Audience Entries → List All** shows Supplier, [Helper] Audience Rule Match?, Selection Outcome, Override Selection Outcome, Selection Outcome (Calculated) and Selection Reason (Calculated). This lets the owner compare the rule result with the final selection decision and reason before starting surveys. [Campaign Run form](https://preprod-na.intelex.com/Login3/SIA-SummitDEV/Application/NewSetup/AppConfig/Setup/Form/View/0409ba7c-fae4-48e1-99df-c3971448d292)
+
+When `HelperStartRun` changes to Yes, the DEV run update handler requires an active campaign and a nonblank `SavedAudEval`. If either check fails it raises an error before changing the stage. A run prepared before this feature needs a newly prepared run to issue surveys. For an eligible run the handler sets workflow stage `SurveInProgress`, sets status **Survey In Progress**, then sets `AudienceEntries.HGenerateSurvey = TRUE` for every entry so each supplier is reconsidered. [Send out Surveys and Start Campaign Run](https://preprod-na.intelex.com/Login3/SIA-SummitDEV/Application/NewSetup/AppConfig/Setup/ObjectAction/View/93b5f0ee-7b40-41ec-84c5-00c6ab984cd1)
 
 ### 6.2 Selection Outcome
 
@@ -547,33 +643,71 @@ Seed active records in this order: Included (`1.0`) and Excluded (`2.0`). Enforc
 
 ### 6.3 Campaign Audience Entry
 
-One entry per candidate supplier per run records selection, exclusion, and eligibility evidence. This makes excluded suppliers visible without assigning supplier work.
+Each entry records one candidate supplier for one run. The grid retains excluded suppliers so the owner can review the decision and record an exception. In SIA-SummitDEV the object is `SupRelationMgmt_CaAudienceEntryObject`. Its existing uniqueness rule covers the Campaign Run and Supplier pair.
 
-| Field | Type | Required | Default / behavior |
-|---|---|---|---|
-| Campaign Run | Ref Campaign Run | Y | Parent; unique with Supplier; inverse displayed in Campaign Run.Campaign Audience Entries |
-| Supplier | Ref Supplier Abstract | Y | Candidate supplier identity used by the Supplier rule attribute; unique with Campaign Run and read only after creation |
-| Type of Supplier Entity | Dropdown | Y | On Create default-value expression: `[Supplier].[Type of Supplier Entity]`; allowed values are `Supplier Facility` and `Supplier Parent Company`; read only after creation |
-| Parent Company | Ref Supplier Parent Company | N | On Create default-value expression: `IF([Supplier].[Type of Supplier Entity] = "Supplier Facility", [Supplier].[Parent Company], NULL)`; read only after creation |
-| Supplier Segment | M:1 to Supplier Segment, inverse disabled | N | On Create default-value expression: `[Supplier].[Supplier Segment]`; read only after creation |
-| Supplier Type | Ref OOTB Supplier Type | N | On Create default-value expression: `[Supplier].[Supplier Type]`; read only after creation |
-| Facility Type | Ref OOTB Facility Type | N | On Create default-value expression: `IF([Supplier].[Type of Supplier Entity] = "Supplier Facility", [Supplier].[Facility Type], NULL)`; read only after creation |
-| Supplier Status | Ref replacement Supplier Status | N | On Create default-value expression: `[Supplier].[Supplier Status]`; read only after creation |
-| [Helper] Audience Rule Match? | Boolean | Y | Set by the run-preparation action handler from the documented AND-within-group/OR-between-groups evaluation; when the campaign has no rules, set to TRUE |
-| Selection Outcome | Calculated M:1 relation to Selection Outcome | Y | `LOOKUP("Selection Outcome", "Name", IF([[Helper] Audience Rule Match?] = TRUE, "Included", "Excluded"))`; the only conditional input is `[Helper] Audience Rule Match?`, and exactly one named outcome must exist |
-| Selection Reason | Calculated text | N | `IF([[Helper] Audience Rule Match?] = TRUE, "Included", NULL)` |
-| Override Selection Outcome | Ref Selection Outcome | N | Authorized internal override; selectable record must have Active = TRUE and Override Reason becomes required |
-| Override Reason | Text | C | Required when Override Selection Outcome is populated; prohibited otherwise |
-| Selection Outcome (Calculated) | Calculated M:1 relation to Selection Outcome | Y | `IF(NOT(ISNULL([Override Selection Outcome])), [Override Selection Outcome], [Selection Outcome])` |
-| Selection Reason (Calculated) | Calculated text | N | `IF(NOT(ISNULL([Override Selection Outcome])), [Override Reason], [Selection Reason])` |
-| Attribute Snapshot | Calculated long text | Y | `CONCATENATE("Supplier=", [Supplier].[Name], "; Type of Supplier Entity=", [Type of Supplier Entity], "; Parent Company=", [Parent Company].[Name], "; Supplier Segment=", [Supplier Segment].[Name], "; Supplier Type=", [Supplier Type].[Name], "; Facility Type=", [Facility Type].[Name], "; Supplier Status=", [Supplier Status].[Name])`; derived only from the immutable create-time fields above |
-| Evaluated At | Datetime with timezone enabled | Y | Set to the current date/time by an action handler on Create and on Update after either Selection Outcome or Override Selection Outcome changes |
+| Field | Type / relationship | Req | Default / calculation in DEV | Editability and visibility | Automation / lifecycle |
+|---|---|---:|---|---|---|
+| Campaign Run (`CampaignRun`) | M:1 to Campaign Run | Y | Bound at insertion through `CampaignRunAudienceEntriesId` | Read only | Appears in the run’s `AudienceEntries` grid |
+| [Supplier](https://preprod-na.intelex.com/Login3/SIA-SummitDEV/Application/NewSetup/AppConfig/Setup/Field/View/f7b3195a-f023-4fdd-918f-b34671a9386e) | M:1 to Supplier Abstract | Y | Sets `SupplierId` to the candidate supplier ID | Read only | Supplies the identity for both evaluations |
+| Type of Supplier Entity (target) | Supplier entity discriminator | Y | SS-24 specifies a separate copy with values Supplier Facility and Supplier Parent Company | Read only in target | DEV uses Supplier Type with values Facility and Parent |
+| [Parent Company](https://preprod-na.intelex.com/Login3/SIA-SummitDEV/Application/NewSetup/AppConfig/Setup/Field/View/cd013c60-5817-4489-9fc2-8bb3efe4069b) | M:1 to Supplier Parent Company | N | Facility’s `ParentCompanyId`, blank for a parent | Read only | Snapshot on Create |
+| [Supplier Category](https://preprod-na.intelex.com/Login3/SIA-SummitDEV/Application/NewSetup/AppConfig/Setup/Field/View/ac52d9d9-11e6-4594-9d31-113706a3435e) (target caption Supplier Segment) | M:1 to supplier category/segment, inverse disabled in target | N | `SupplieCategoryId = Supplier.SupCategoryId` | Read only | Snapshot on Create. ADR-141 retains the reference when recaptioned |
+| [Supplier Type](https://preprod-na.intelex.com/Login3/SIA-SummitDEV/Application/NewSetup/AppConfig/Setup/Field/View/6f2d69fb-5a9d-4d66-a419-b807a4d1f73d) | Supplier Type lookup | N | Resolves `SupplierTypeId` by `Supplier.SupplierType.Value` | Read only | Snapshot on Create |
+| [Facility Type](https://preprod-na.intelex.com/Login3/SIA-SummitDEV/Application/NewSetup/AppConfig/Setup/Field/View/749a532b-eba0-4710-8fc8-86009cadc404) | Facility Type lookup | N | Facility’s `FacilityTypeId`, blank for a parent | Read only | Snapshot on Create |
+| [Supplier Status](https://preprod-na.intelex.com/Login3/SIA-SummitDEV/Application/NewSetup/AppConfig/Setup/Field/View/fc4bd416-810f-477f-a9c4-32cfd18765ad) | M:1 to replacement Supplier Status | N | `SupplierStatusId = Supplier.NSupplierStatusId` | Read only | Snapshot on Create. A blank value fails either rule operator |
+| [[Helper] Audience Rule Match?](https://preprod-na.intelex.com/Login3/SIA-SummitDEV/Application/NewSetup/AppConfig/Setup/Field/View/58897958-cfe7-4515-bc39-408e1f36ac8a) (`AudienRuleMatch`) | Stored Yes/No | Y | True when the saved expression returns 1, otherwise false | Read only | Evaluated on Create and at the pre-issuance recheck |
+| [Selection Outcome](https://preprod-na.intelex.com/Login3/SIA-SummitDEV/Application/NewSetup/AppConfig/Setup/Field/View/972e14d6-b06a-4959-8b67-cd516d366647) (`SelectioOutcome`) | Stored M:1 to Selection Outcome | Y | Default Excluded. Resolve Included or Excluded from `AudienRuleMatch` | Read only | Base decision before any override |
+| [Selection Reason](https://preprod-na.intelex.com/Login3/SIA-SummitDEV/Application/NewSetup/AppConfig/Setup/Field/View/7482cc27-e1e8-4989-ab27-762621c88904) (`SelectionReason`) | Stored text | N | `IF(AudienRuleMatch=TRUE,"Included",NULL)` | Read only | Rewritten with the base decision |
+| Override Selection Outcome (`OverSelectOut`) | M:1 to Selection Outcome | N | Blank until selected | Editable by an authorized owner while Ready | A changed override must reference an active outcome and have a reason |
+| Override Reason (`OverrideReason`) | Text | Conditional | Required with an override, otherwise blank | Editable with the override while Ready | A changed reason must pass the same validation |
+| [Selection Outcome (Calculated)](https://preprod-na.intelex.com/Login3/SIA-SummitDEV/Application/NewSetup/AppConfig/Setup/Field/View/c2204002-970a-4e9d-bd2a-c03554cb3090) (`OutcoCalculated`) | Stored M:1 to Selection Outcome | Y | Default Excluded. `IFNULL(OverSelectOutId,SelectioOutcomeId)` | Read only | Effective decision used by survey generation |
+| [Selection Reason (Calculated)](https://preprod-na.intelex.com/Login3/SIA-SummitDEV/Application/NewSetup/AppConfig/Setup/Field/View/2442b65f-0793-4a50-8b1d-17d50e5a6b0d) (`ReasoCalculated`) | Stored text | N | `IF(OverSelectOutId<>NULL,OverrideReason,SelectionReason)` | Read only | Effective reason shown in the run grid |
+| Attribute Snapshot (`AttribuSnapshot`) | Calculated text | Y | Displays the supplier and the labels for the saved parent company, category, supplier type, facility type and status references | Read only | The recorded references survive a recheck. The target also displays Type of Supplier Entity and the Supplier Segment caption |
+| [Evaluated At](https://preprod-na.intelex.com/Login3/SIA-SummitDEV/Application/NewSetup/AppConfig/Setup/Field/View/3dbf1ba6-6620-4eb7-a783-21ea35b0f5bc) (`EvaluatedAt`) | Date and time with timezone | Y | `NOW()` | Read only | Stamped on preparation, pre-issuance evaluation and a change of override outcome. A reason-only edit preserves the timestamp |
+| [[Helper] Generate Survey](https://preprod-na.intelex.com/Login3/SIA-SummitDEV/Application/NewSetup/AppConfig/Setup/Field/View/49642f31-423b-460a-a41f-0daf4999215f) (`HGenerateSurvey`) | Stored Yes/No | N | False | Read only | Run start sets this flag on every candidate and triggers the entry Update handler |
 
-The two guarded defaults compare the selected Supplier's inherited `Type of Supplier Entity` value before dereferencing Facility-only Parent Company or Facility Type fields. They therefore do not depend on runtime subtype-inspection functions.
+#### DEV entry creation
 
-The run-preparation handler creates the Campaign Audience Entry, lets the platform apply every create-time default above, and then evaluates each rule row against the corresponding immutable entry field using the rule's Attribute, Operator, and typed operand. For each Group Number, `GroupMatch = AND(all ordered row results in that group)`. Across groups, `AudienceRuleMatch = OR(all GroupMatch values)`; when the campaign has no rules, AudienceRuleMatch is TRUE. Campaign and rule configuration is assumed to be clean. No matched-group or evaluation-detail helper fields are stored on Campaign Audience Entry.
+**Populate Audience Entry and Update Selection Outcome** runs on Create. [Open the action handler](https://preprod-na.intelex.com/Login3/SIA-SummitDEV/Application/NewSetup/AppConfig/Setup/ObjectAction/View/c6205d09-c151-4a12-8303-577fbdd124b6)
 
-Candidate population is all supplier records at the campaign's selected entity level. The create-time property fields preserve the initial evaluation evidence and are never refreshed from Supplier. Issuance uses Selection Outcome (Calculated) and reporting displays Selection Reason (Calculated). Excluded entries have no Supplier Survey. Included entries have at most one Supplier Survey, even if role resolution fails. Preparation is internal and resumable; Survey Preparation Complete may leave Preparing only after the population and snapshot are complete, then routes the run to Ready or Issuing according to Start Date / Time. Once issuance starts, the base evaluation and overrides are locked. Validate that the platform fires the Evaluated At handler after a calculated relationship changes; if it does not, the run-preparation handler must explicitly stamp Evaluated At after recalculation.
+1. Copy Supplier Type, Supplier Category and Supplier Status. For Supplier Type use `FETCHVALUE("SupplierMgmt_SupplierTypeObject","Id","Value Ascending","Value","=",Supplier.SupplierType.Value)`. For a facility, look up Parent Company and Facility Type on `SupplierMgmt_FacilityObject` by supplier ID. For a parent supplier, leave those fields blank.
+2. Read `CampaignRun.SavedAudEval`. A new run with zero rules has the explicit value `1`. A blank value identifies an older run and skips this branch. When the value is present, the assignment below uses the entry’s saved fields in place of the five current supplier lookups and sets the Boolean. `SupplierId` already addresses the correct supplier.
+3. Set `SelectioOutcomeId` with `FETCHVALUE("SupRelationMgmt_SelectOutcomeObject","Id","Sort Ascending","Name","=",IF(AudienRuleMatch=TRUE,"Included","Excluded"))`. Set the base reason, effective outcome, effective reason and evaluation time in that order. A supplier that fails all groups stores **No**, **Excluded** and a blank base reason. An owner can subsequently override that entry to Included while the rule result stays No.
+
+The Set Field Value expression for `AudienRuleMatch` is shown with line breaks for readability.
+
+```text
+EVAL(
+  SUBSTITUTE(
+    SUBSTITUTE(
+      SUBSTITUTE(
+        SUBSTITUTE(
+          SUBSTITUTE(CampaignRun.SavedAudEval,
+            "FETCHVALUE('SupplierMgmt_FacilityObject','ParentCompanyId','Id Ascending','Id','=',SupplierId)", "ParentCompanyId"),
+          "FETCHVALUE('SupplierMgmt_FacilityObject','FacilityTypeId','Id Ascending','Id','=',SupplierId)", "FacilityTypeId"),
+        "Supplier.NSupplierStatusId", "SupplierStatusId"),
+      "Supplier.SupCategoryId", "SupplieCategoryId"),
+    "Supplier.SupplierTypeId", "SupplierTypeId")
+) = 1
+```
+
+#### DEV override and pre-issuance evaluation
+
+**Validate audience selection override** runs when either override field changes. The workflow status must be Ready. The owner may clear both fields or choose an active outcome and enter a reason containing non-whitespace text. An invalid edit fails to save. [Open the validation rule](https://preprod-na.intelex.com/Login3/SIA-SummitDEV/Application/NewSetup/AppConfig/Setup/ObjectBusinessRule/View/d17552cf-a763-4f6b-947d-64328226dd89)
+
+```text
+OR(
+  NOT(OR(ISCHANGED(OverSelectOutId),ISCHANGED(OverrideReason))),
+  AND(CampaignRun.Workflow.Status.Name="Ready",
+    OR(AND(OverSelectOutId=NULL,LEN(TRIM(IFNULL(OverrideReason,"")))=0),
+       AND(OverSelectOutId<>NULL,OverSelectOut.Active,LEN(TRIM(IFNULL(OverrideReason,"")))>0))))
+```
+
+**Generate Survey for the Candidate Supplier** runs on Update. Its steps execute in this order. [Open the action handler](https://preprod-na.intelex.com/Login3/SIA-SummitDEV/Application/NewSetup/AppConfig/Setup/ObjectAction/View/614c7a0b-de59-4251-8ffc-5f13ef01968e)
+
+1. When `HGenerateSurvey` changes to true, a saved evaluation exists and the entry has no non-deleted survey, set `AudienRuleMatch` to `EVAL(CampaignRun.SavedAudEval)=1`. The saved rules now read current supplier values, including current facility details. Refresh the base and effective decisions and reasons, then stamp `EvaluatedAt`. The create-time supplier fields retain their original references.
+2. If either override field changed, recompute the effective outcome and reason. Only a change of override outcome stamps the time in this branch.
+3. On a change to a true generation flag, require saved rules, an active campaign, the run stage `SurveInProgress`, an effective outcome ID equal to the governed Included record, and zero non-deleted Supplier Surveys for the entry. Only then run the existing supplier-role check. A matching supplier-specific role takes the survey creation path. A missing role writes the supplier identifier and name to `CampaignRun.HSupIssueFail`. The existing unique Audience Entry rule on Supplier Survey also applies. Delivery, role-member authorization and recovery of a partially issued survey require separate acceptance testing.
 
 ### 6.4 Supplier Survey
 
@@ -636,7 +770,7 @@ Entity ownership and classification security apply to every direct edit, includi
 
 ## 7. Existing-object changes
 
-Add the following shared discriminator to Supplier Abstract. Supplier Parent Company and Supplier Facility inherit it. Configure the literal default independently on each concrete descendant's create form or create handler so no subtype calculation is required; make the value read only after creation. Backfill existing records before enabling campaign audience generation.
+SS-24 proposes the following shared discriminator on Supplier Abstract. The target calls for each concrete descendant to set its value at creation, make it read-only and backfill existing records before switching consumers to it. The verified DEV audience configuration already selects candidates using the existing Supplier Type lookup and its Parent or Facility value. [DEV run preparation](#dev-run-preparation)
 
 | Object | Field | Type | Required | Default / behavior |
 |---|---|---|---|---|
@@ -648,10 +782,14 @@ Existing role/contact/template modifications described by other target specifica
 
 ## 8. Scheduling, selection, and issuance
 
+**Current DEV sequence.** Choose the target level and group the rules on the campaign. Creating a run freezes the rules and generates an entry for every candidate at that level. The entry handler copies the supplier details, evaluates the saved rules and writes the Boolean and base decision. While the run is Ready the owner can review each entry and record an override. Starting an active run sets its status to **Survey In Progress** and flags every entry. The entry Update handler rechecks current supplier details against that same run’s saved rules and uses the effective outcome to decide whether to attempt survey generation. [Preparation](#dev-run-preparation) · [Entry creation](#dev-entry-creation) · [Pre-issuance checks](#dev-override-and-pre-issuance-evaluation)
+
+**Target scheduling and issuance sequence.** The following steps and §8.1 describe the wider workflow design. The December DEV verification covers the audience decisions and inactive-start guard. The scheduler, separate Issuing batch, role-member delivery and recovery behavior below remain release acceptance items.
+
 1. Require Campaign.Active? = TRUE. When Schedule Mode = Recurring, use Campaign.Frequency's `displayas="recurrence"` value; for Manual or Once, Campaign.Frequency is null. Resolve the campaign's assumed-clean Checklist configuration to its single Active? = TRUE Checklist Version. Create or retrieve the run using the unique `(Campaign, Start Date / Time)` pair. A scheduler retry returns the same run and its already resolved version.
 2. Store the resolved version as Campaign Run.Checklist Version, evaluate and store Configuration Snapshot from the named helper fields, and evaluate the candidate population. Store one Campaign Audience Entry for each candidate through its separate Campaign Run and Supplier fields. Complete interrupted preparation idempotently before the Owner can successfully run Survey Preparation Complete.
 3. Survey Preparation Complete executes all preparation-completion validation and persistence, then compares Start Date / Time with the current server date/time. If Start Date / Time is not in the future, transition immediately to Issuing. If it is in the future, transition to Ready. An Event Service runs every 15 minutes and invokes the hidden Issue Supplier Surveys workflow action for Ready Campaign Runs. That action throws an error while Start Date / Time remains in the future and otherwise moves the Campaign Run to Issuing.
-4. Immediately before creating or opening a Supplier Survey, reevaluate the campaign's Audience Rules against the related Supplier's current rule-addressable properties, including Supplier Status; do not overwrite the entry's immutable create-time property fields. Refresh the base Selection Outcome and Selection Reason, preserve any authorized override, stamp Evaluated At, and rely on the updated Campaign Audience Entry values plus native audit history as the reevaluation evidence. If the effective outcome is no longer Included, retain the entry and do not create a Supplier Survey. If a retry finds an existing nonterminal Supplier Survey record that has not entered Open, terminate it as Cancelled with an audience-mismatch Closure Reason. Otherwise, create or retrieve the unique Supplier Survey and continue issuance.
+4. Immediately before issuance, evaluate the run’s saved audience rules against the supplier’s current properties, including Supplier Status. Preserve the entry’s create-time fields, refresh its base decision and reason, apply any authorized override and stamp Evaluated At. If the effective outcome is Excluded, retain the entry. The target also requires cancellation of an existing nonterminal, pre-Open survey on an audience mismatch, with a Closure Reason. The DEV entry handler checks for an existing non-deleted survey before rechecking or creating one. Cancellation of a partially issued survey remains a separate recovery requirement.
 5. Resolve the exact supplier operational role and eligible active members before starting the Supplier Survey workflow. No role, duplicate role, or no eligible authenticated member records an Issuing-batch failure under Campaign Run.Owner and prevents that Supplier Survey from entering Open. Other valid suppliers may be processed, but the Campaign Run remains Issuing until every included entry is resolved.
 6. After routing and security are valid, start the Supplier Survey directly in Open, set issue/deadline timestamps, create one Supplier Question Answer per applicable Question Version, and enqueue one issue notification per eligible member. A Supplier Survey is not considered issued until Open-stage ownership and security context are valid. Retry resumes partial batch processing without duplicate Supplier Surveys or answers.
 7. A separate batch process selects only Campaign Runs in the Issuing stage and performs the issuance logic. After the entire population is processed without unresolved issuance failures, the batch invokes the hidden Move to Open workflow action, which contains no issuance logic and only transitions the Campaign Run to Open. A run-level preparation or issuance failure does not change stage: preparation failures remain Preparing and issuance failures remain Issuing, with the failed operation visible to the Owner through native workflow/execution evidence and retry resuming idempotently.
@@ -662,7 +800,7 @@ Audience membership is frozen at issue. A Supplier Status change after issue doe
 
 ### 8.1 Campaign Run workflow
 
-The removed Campaign Run.State choice is replaced by four workflow stages. Closed and Cancelled are termination states rather than workflow stages, and stage history is the authoritative lifecycle record. The diagram uses native Mermaid `swimlane-beta`, requiring a compatible renderer (11.16.0 or later).
+The following **target workflow** uses four stages. Closed and Cancelled are termination states, and stage history is the authoritative lifecycle record. In the current DEV configuration a newly created run starts in Ready and the run-start handler sets Survey In Progress. The diagram uses native Mermaid `swimlane-beta`, requiring a compatible renderer (11.16.0 or later).
 
 ```mermaid
 swimlane-beta LR
@@ -739,7 +877,7 @@ Campaign Run.Owner is the configured responsible person in all four Campaign Run
 
 ## 9. Supplier Survey workflow
 
-The Supplier Survey workflow contains exactly one workflow stage: Open. Completed and Cancelled are termination states, not stages. Audience reevaluation, routing, security, initial answer creation, issue timestamps, and notification preparation occur in the Campaign Run's Issuing-stage batch before the Supplier Survey enters Open. A failure in that batch does not create a Supplier Survey workflow Exception stage and keeps the Campaign Run in Issuing for retry. Due-date evaluation and native Group recipient behavior require platform verification. The diagram uses native Mermaid `swimlane-beta`, requiring a compatible renderer (11.16.0 or later).
+The target Supplier Survey workflow contains one stage, Open. Completed and Cancelled are termination states. In that design the Campaign Run’s Issuing-stage batch owns routing, security, initial answers, issue timestamps, notifications and retry before the survey enters Open. The verified DEV audience recheck runs in the [Campaign Audience Entry Update handler](#dev-override-and-pre-issuance-evaluation). Due-date evaluation and native Group recipient behavior require platform verification. The diagram uses native Mermaid `swimlane-beta`, requiring a compatible renderer (11.16.0 or later).
 
 ```mermaid
 swimlane-beta LR
@@ -819,6 +957,8 @@ The initial shared classification implementation is not defined by the inspected
 
 ### Operational views and calculations
 
+**Configured audience review.** On a DEV run, choose **Campaign Audience Entries → List All** to compare the saved rule result with the effective outcome and reason. The grid and its six columns are defined at the [Campaign Run form](#dev-run-preparation). The dashboards and measures below describe the wider reporting target.
+
 - Campaign run dashboard: candidate, excluded, selected, issued, issuance failure, Open, Completed, overdue, and Cancelled counts, with Cancelled grouped by Closure Reason such as campaign cancellation or pre-Open audience mismatch; each count links to its filtered records.
 - Supplier workspace: authorized open Supplier Surveys and due dates; completed-response history. The upstream SIA portal retains its Intelex navigation link.
 - SIA supplier record: related Supplier Surveys, profile confirmations, and outstanding role/contact issues.
@@ -831,7 +971,7 @@ Closing a run requires all entries whose Selection Outcome (Calculated) is Inclu
 
 ## 11. Change summary and traceability
 
-| Change | Action | Baseline / earlier target | Proposed result | Requirements |
+| Change | Action | Baseline / earlier target | Result or target design | Requirements |
 |---|---|---|---|---|
 | SS-C01 | Add/Modify | No exported shared checklist structure; earlier target named the root Checklist Definition and maintained version state | Checklist authoring root with inverse version/question grids; Publish-generated immutable checklist, question, and question-choice versions; Guidance and conditional Choice List; question-scoped choices with scoring/color metadata; system-maintained single-active-version flag | SS-01, SS-10, SS-16, SS-17 |
 | SS-C02 | Add/Modify | No exported campaign scheduling structure; earlier target used Name/Description together, State, Purpose, a Checklist Version reference, one combined Review Role / Escalation Role field, a free-form recurrence definition, and a custom Campaign Reminder Rule | Campaign with separate required Name and optional Description, Active? default Yes, stable Checklist dropdown, Escalation Role, conditional Frequency relationship to a governed Recurrence Definition catalogue, inverse Audience Rules and Campaign Runs grids, typed audience filters including Supplier Status, Supplier Profile Change Enabled?, and native Intelex reminders; each run resolves the active Checklist Version | SS-01, SS-02, SS-05, SS-18–SS-21, SS-34 |
@@ -847,7 +987,7 @@ Closing a run requires all entries whose Selection Outcome (Calculated) is Inclu
 | SS-C12 | Add/Modify | Campaign Audience Entry retained only a free-text attribute snapshot | Add structured, read-only create-time defaults for Type of Supplier Entity, Parent Company, Supplier Segment, Supplier Type, Facility Type, and Supplier Status; Supplier already preserves identity; derive Attribute Snapshot from those fields | SS-02, SS-04, SS-23 |
 | SS-C13 | Add | Supplier Abstract lacked an explicit discriminator usable by supported formulas | Add required inherited `Type of Supplier Entity` dropdown; initialize it to the matching literal on each concrete descendant and make it read only after creation | SS-24 |
 | SS-C14 | Remove/Modify | An intermediate survey-submission child stored confirmation evidence and Supplier Question Answer referenced it | Eliminate the child object and relationship; store Responding Contact and confirmation evidence directly on Supplier Survey, use inherited submission/completion metadata, and keep survey answers directly under the work item | SS-10, SS-25 |
-| SS-C15 | Remove/Modify | Campaign Audience Entry stored matched-group and evaluation-detail helpers and used unsupported Boolean/null formula syntax | Remove both helpers; calculate the base outcome only from Audience Rule Match?, return a reason only for TRUE, use TRUE/FALSE Boolean literals, and use `ISNULL` for override checks | SS-22, SS-26 |
+| SS-C15 | Remove/Modify | Campaign Audience Entry formerly stored matched-group and evaluation-detail helpers. An earlier design called for calculated relationships and `ISNULL` override checks. | Retain just the Boolean match result on the entry. SS-C28 records the DEV implementation of the base and effective fields. | SS-22, SS-26 |
 | SS-C16 | Rename/Modify | Supplier Question Answer fields used an unnecessary `Answer.` prefix and response metadata relied on general save behavior | Retain the unprefixed Work Item, Question Version, Responded By, and Responded At names; remove Response Iteration; use an Update Action Handler to stamp actor and timezone-aware timestamp when any `Answer -` field changes | SS-15, SS-27, SS-36 |
 | SS-C17 | Modify/Remove | Campaign Run treated Closed, Cancelled, and Exception as workflow stages and routed completed preparation to Ready before a separate launch | Retain only Preparing, Ready, Issuing, and Open as stages; model Closed and Cancelled as termination states; remove Exception; have Survey Preparation Complete branch directly to Issuing when due or to Ready when future; use a 15-minute Event Service to advance due Ready runs | SS-11, SS-12, SS-22, SS-29 |
 | SS-C18 | Rename/Modify | Ready used a scheduled due-check action and Issuing used an Issue Included Surveys workflow action containing issuance logic; workflow prose used request for the Supplier Survey record | Rename the hidden Ready action to Issue Supplier Surveys with a future-date error; rename the hidden Issuing action to Move to Open and remove all business logic from it; perform issuance only in the separate Issuing-stage batch process; use Supplier Survey terminology in workflow content | SS-11, SS-22, SS-29, SS-30 |
@@ -860,13 +1000,14 @@ Closing a run requires all entries whose Selection Outcome (Calculated) is Inclu
 | SS-C25 | Reuse/Configure | Supplier safety values were external or not mapped to a governed survey cadence | Configure separate monthly LTIR/TRIR and semiannual Safety Kaizen campaigns using the existing Campaign, Checklist, Supplier Survey, and Supplier Question Answer model | SS-37, SS-38 |
 | SS-C26 | No structural change | ADR-112 calls for internal review of Safety Kaizen evidence, while the approved Supplier Survey workflow has no review stage | Complete the Supplier Survey on Submit and perform manual review/scoring, carry-forward, and nonresponse treatment in Supplier Scorecard without adding survey review fields or workflow | SS-39, SS-40 |
 | SS-C27 | No structural change | Scorecard hierarchy and aggregate access could be misread as changing the survey target or source security | Match each safety campaign to its configured Scorecard participation entity and retain Supplier Survey security on every source drilldown | SS-41, SS-42 |
+| SS-C28 | Configure and verify in SIA-SummitDEV, 2026-12-01 | The earlier setup contained a named pilot campaign, a fixed test expression and a supplier-name condition. The two pilot evaluation handlers and the DNU test field were retired and subsequently deleted by the user. | Normal campaign preparation saves the grouped rules on each run, selects suppliers at its target level, and writes the Boolean, decisions, reasons and timestamp on each entry. The run grid shows base, override and final decisions. Issuance checks the saved rules against live supplier values before using the final decision. See the [entry handler](#dev-entry-creation) and [DEV verification results](#dev-verification-results). | SS-02, SS-04, SS-21–SS-23, SS-26, SS-43 |
 
 | Requirement | Design response | Design status |
 |---|---|---|
 | SS-01 | Shared Checklist/Version → campaign → independent run → work item, with one Supplier Question Answer model reused by surveys and templated tasks | Satisfied at logical design level |
-| SS-02 | Campaign-specific typed audience rules can select Supplier Status; selection and pre-issue reevaluation are preserved as evidence | Satisfied at logical design level; status data and rule evaluation require implementation validation |
+| SS-02 | [Campaign audience rules](#57-survey-campaign-audience-rule) support typed operands and group membership. Initial evaluation uses entry snapshots. Pre-issue evaluation uses current supplier data and the run’s saved rules. | Verified for DEV parent and facility runs. See [DEV verification results](#dev-verification-results). |
 | SS-03 | Exact entity + standard library role; eligible authenticated membership validation | Satisfied at logical level; Group runtime validation required |
-| SS-04 | Immutable audience entries and one unique Supplier Survey per included supplier/run pair | Satisfied at logical level |
+| SS-04 | Original supplier snapshots and a unique Audience Entry per supplier/run preserve the decision. Supplier Survey has a unique Audience Entry relationship. | DEV snapshots, decisions and the issuance guard were verified. Actual assignment and concurrent issuance remain open. |
 | SS-05 | Due dates, native Intelex reminders, native workflow/audit evidence, escalation, and drilldown reporting | Requires platform reminder cadence/template and evidence-retention configuration |
 | SS-06 | Current profile data, governed direct editing, native object audit trails, and affirmative confirmation | Partially satisfied; final allowlist, audit configuration, and ownership/security reconciliation require implementation validation |
 | SS-07 | Child permission propagation and current entity/classification checks | Requires target security implementation/testing |
@@ -880,14 +1021,14 @@ Closing a run requires all entries whose Selection Outcome (Calculated) is Inclu
 | SS-16 | Checklist Question, Question Version, Choice List, Checklist Choice, and Checklist Question Choice specify the Guidance rename, conditional Choice List, guarded generation, mirrored version field, scoring metadata, calculated Max Points, and Color relationships | Satisfied at logical design level; generation and deletion controls require validation |
 | SS-17 | Checklist Question Choice Version and Publish copy every current question choice into an immutable published instance belonging to the new Question Version within the atomic Publish transaction | Satisfied at logical design level; transactional and retry behavior requires validation |
 | SS-18 | Survey Campaign retains Escalation Role and conditionally requires Frequency; the obsolete campaign Review Role is removed under SS-20 | Satisfied at logical design level; recurrence rendering and scheduler interpretation require platform validation |
-| SS-19 | Survey Campaign.Survey Campaign Audience Rules and Campaign Runs expose inverse 1:M grids backed by the existing child Campaign references | Satisfied at logical design level; related-record grid configuration requires platform validation |
+| SS-19 | Survey Campaign exposes related rules and runs through its two inverse grids. | Rules and runs were created in the context of the DEV verification campaign. Full access testing remains open. |
 | SS-20 | Supplier Profile Change Enabled?, direct master-object edit permissions, native audit trails, and simplified Supplier Survey workflow | Satisfied at logical design level; field allowlist, relationship auditing, and platform security require implementation validation |
-| SS-21 | Survey Status Eligibility is removed; Supplier Status is a typed Campaign Audience Rule criterion, and post-issue status changes have no implicit workflow effect | Satisfied at logical design level; audience evaluation and snapshot behavior require implementation validation |
-| SS-22 | Campaign Run and Campaign Audience Entry field lists, formulas, relationship grids, workflow ownership, Selection Outcome catalogue, overrides, and timestamp handler are specified using named field dependencies | Satisfied at logical design level; Intelex relationship-calculation, JOIN ordering, stored snapshot, and action-handler dependency behavior require platform validation |
-| SS-23 | Campaign Audience Entry.Supplier plus six structured supplier-property fields preserve the audience-evaluation values through read-only default expressions | Satisfied at logical design level; source relationship names and platform default-expression behavior require implementation validation |
+| SS-21 | Supplier Status is an optional typed campaign criterion. A campaign with no rules includes every non-deleted supplier at its target level. | Grouped criteria and blank status were checked in DEV. Post-issue lifecycle behavior remains a target requirement. |
+| SS-22 | [Campaign Run](#61-campaign-run) freezes the eligibility expression and displays the audit snapshot. The entry handler stores the base and effective decisions. | Verified in DEV, including preservation across rule edits. §§8–9 retain the target workflow. See [DEV verification results](#dev-verification-results). |
+| SS-23 | The DEV entry handler retains the supplier identity and copies the rule-addressable properties into read-only entry fields. | Verified for both supplier levels using the DEV Supplier Type discriminator and Supplier Category reference. The separate target discriminator and Segment caption remain design dependencies. |
 | SS-24 | Supplier Abstract.Type of Supplier Entity is a two-value inherited dropdown initialized by concrete descendant configuration and referenced directly by `IF` expressions before Facility-only relationships are read | Satisfied at logical design level; descendant defaults, backfill, and inherited-field formula access require implementation validation |
 | SS-25 | Supplier Survey owns profile-confirmation evidence directly, no intermediate submission child exists, and shared answers relate directly to the work item without response iterations | Satisfied at logical design level; submit-time locking and direct-field audit behavior require implementation validation |
-| SS-26 | Campaign Audience Entry retains only Audience Rule Match?; it drives Included/Excluded, Selection Reason is `Included` for TRUE and null otherwise, and override formulas use `ISNULL` | Satisfied at logical design level; calculated M:1 lookup and null-return behavior require implementation validation |
+| SS-26 | The Boolean determines the base outcome and base reason. The entry handler stores the effective outcome and reason using the override when present. | Verified Yes/No, both override directions, reason validation and timestamp refresh in DEV. |
 | SS-27 | Supplier Question Answer uses the four retained unprefixed field names; an Update handler stamps authenticated actor and timezone-aware server time when any `Answer -` field changes | Satisfied at logical design level; multi-field update and M:N relationship-change triggers require implementation validation |
 | SS-28 | No dedicated survey event object, shared Supplier Task Event object, or related relationships are present; Supplier Survey and Campaign Run rely on native workflow history, object audit, execution logs, and notification logs | Satisfied at logical design level; native evidence retention/reporting requires implementation validation |
 | SS-29 | Campaign Run workflow diagram, stage table, termination table, and action table define the four stages, two terminal results, Survey Preparation Complete decision, 15-minute Ready check, and same-stage failure behavior | Satisfied at logical design level; Event Service scheduling, server-time comparison, concurrent execution, and retry behavior require implementation validation |
@@ -904,28 +1045,47 @@ Closing a run requires all entries whose Selection Outcome (Calculated) is Inclu
 | SS-40 | Overdue reporting keeps a nonresponding survey Open and the Scorecard boundary prevents a cutoff rule from mutating the source survey | Satisfied at logical design level; cutoff orchestration and retry timing require cross-component validation |
 | SS-41 | Survey Campaign.Target Entity Level and Scorecard participation remain independently governed but must identify the same exact supplier entity for capture | Satisfied at logical design level; ADR-113 remains proposed and program-specific entity mapping requires confirmation |
 | SS-42 | Permission rules and safety-source reporting preserve Supplier Survey security when Scorecard stores or opens a source reference | Satisfied at logical design level; cross-application drilldown and export security require implementation validation |
+| SS-43 | Rule and campaign helpers build a reusable check, the run saves it, the [entry handler](#dev-entry-creation) applies it to each entry, and the issuance handler applies it again to current values. | Configured and verified in SIA-SummitDEV. Actual supplier delivery and production rollout are outside the [DEV verification results](#dev-verification-results). |
 
 ## 12. Deployment, migration, and validation
 
 ### Implementation sequence
 
 1. Verify the target platform's Group inheritance/assignment behavior, audit metadata, record security, scheduler, notification templates, child creation, uniqueness, and transaction semantics. The inspected export targets platform 6.6.25.1; it does not prove available runtime capabilities in the deployment environment.
-2. Establish shared dependencies: add and backfill Supplier Abstract.Type of Supplier Entity, configure the two concrete descendant creation defaults and read-only behavior, then verify governed supplier hierarchy/status transitions, role groups and eligible membership, contact ownership/security, and classification rules where needed.
-3. Configure checklist/version publishing, Recurrence Definition and Selection Outcome seed records, including the task-only One Time recurrence and its exclusion from Survey Campaign.Frequency; configure campaign/audience management including inverse grids, Campaign and Audience Rule helper calculations, and typed Supplier Status operands, plus native Intelex reminder functionality. Load the approved shutdown checklist, audience including explicit eligible statuses where required, schedule, escalation role, and reminder policy.
-4. Implement the Campaign Run workflow with Preparing, Ready, Issuing, and Open stages owned throughout by Campaign Run.Owner; Closed and Cancelled termination states; Survey Preparation Complete due-time decision; hidden Ready/Issuing actions; the 15-minute Ready Event Service; the separate Issuing-stage batch process; and the Open-stage Cancel Campaign cascade that cancels every related Open Supplier Survey before terminating the run. Configure the Supplier Survey workflow with Open as its sole stage, current eligible Assigned Role members as responsible person, Completed/Cancelled as termination states, and exactly two workflow actions: Submit and Cancel Campaign. Also configure `(Campaign, Start Date / Time)` uniqueness, the stored Configuration Snapshot action, Campaign Audience Entry create-time supplier-property defaults/read-only controls, audience evaluation and override calculations, Evaluated At handlers, idempotent issuance and cancellation, one Supplier Question Answer per `(Work Item, Question Version)`, answer validation, the Supplier Question Answer Update Action Handler for Responded By/Responded At, native operational evidence, and reporting. Pilot with representative parent/facility suppliers, null/not-applicable properties, overrides, future/current/past start times, Event Service timing boundaries, partial cancellation failures, and missing-recipient cases.
+2. Verify shared supplier dependencies, including governed status, hierarchy, role membership, contact ownership and classification. For the DEV audience build, bind Parent and Facility through the existing Supplier Type lookup. The broader target adds and backfills Supplier Abstract.Type of Supplier Entity and the two descendant defaults under SS-24.
+3. Configure checklist/version publishing, the Recurrence Definition and Selection Outcome seed records, and native reminders. For audience selection, create the typed rule operands and read-only rule helpers first, then the campaign evaluation, run snapshot and supplier collection. Configure the run Create handler, entry Create and Update handlers, override validation and start guard in that order. Expose the six review columns on the run. Confirm the linked DEV cases below before loading a business campaign.
+4. For the full target workflow, implement Preparing, Ready, Issuing and Open with the run Owner responsible throughout, Closed and Cancelled as termination states, due-time branching, the 15-minute Ready Event Service, the Issuing batch and the Open-stage cancellation cascade. Configure Supplier Survey’s Open stage, responsible eligible role members, Submit and Cancel Campaign actions, and Completed/Cancelled termination. Verify run and answer uniqueness, idempotent issuance and cancellation, answer validation and response metadata, native evidence and reporting. Test future/current/past start times, scheduler boundaries, missing recipients, partial cancellation and retry. The DEV audience handlers use the existing Ready and Survey In Progress workflow.
 5. Configure and publish separate monthly LTIR/TRIR and semiannual Safety Kaizen Checklists and Survey Campaigns. Validate immutable Question Version Codes, Float answer handling for LTIR/TRIR, approved structured/narrative/file evidence for Kaizen, exact supplier/reporting-period matching, completed-response query filters, Scorecard `Source Supplier Survey` population, source-security enforcement, and the boundary that keeps scoring and nonresponse treatment in Supplier Scorecard.
 6. Configure the approved direct-edit profile allowlist, exact-supplier permissions, relationship security, and native audit trails on every editable object and relationship. Add profile-change-enabled campaigns only after audit and scope testing succeeds.
 7. Transition future survey occurrences from the existing Forms/email process. Import historical survey data only with a separate mapping that preserves original dates, question wording, source identifiers, and provenance; no automatic history migration is assumed.
 
 Pause campaign scheduling to roll back issuance. Preserve issued Supplier Surveys and published versions. Disabling the new feature must not remove existing supplier/profile records or cancel unrelated OOTB workflows. Configuration changes to Supplier Abstract views affect both concrete descendants; regression-test both and existing requirements/contact navigation.
 
+### DEV verification results
+
+On December 1, 2026, six runs were saved under one inactive manual campaign in SIA-SummitDEV. Dates on the run records are future test start dates in December 2030. Open **Campaign Audience Entries → List All** to see the match, base outcome, override, effective outcome and effective reason for each supplier. [Verification campaign](https://preprod-na.intelex.com/Login3/SIA-SummitDEV/Application/NewSetup/AppConfig/Forms/SupRelationMgmt_SurveyCampaignObjectDetailView/View/4a9dd774-dfd4-4009-a30e-dc7e0b0e3003)
+
+| Check | Observed result |
+|---|---|
+| No audience rules, Parent | All 13 non-deleted parent suppliers stored an Included base outcome, including the entry with blank status. [No-rules run](https://preprod-na.intelex.com/Login3/SIA-SummitDEV/Application/NewSetup/AppConfig/Forms/SupRelationMgmt_CampaignRunObjectDetailView/View/9228c0fb-3330-4f7b-b173-95f5a73adca2) |
+| Two groups, Parent | Group 3 required Active status and a supplier other than AAAA. Group 19 allowed qwdwwd. Of 13 parents, 10 matched and 3 were excluded before overrides. AAAA failed one rule in group 3. Inactive qwdwwd passed group 19. Blank status failed the status rule. [Grouped parent run](https://preprod-na.intelex.com/Login3/SIA-SummitDEV/Application/NewSetup/AppConfig/Forms/SupRelationMgmt_CampaignRunObjectDetailView/View/8c276b35-750d-4c03-b319-631170e1484e) |
+| Both overrides and reason validation | AAAA retained No and Excluded with a final outcome of Included. BBBB retained Yes and Included with a final outcome of Excluded. Clearing the reason on AAAA’s saved override was rejected. Rechecking BBBB refreshed Evaluated At and preserved its original attributes and override. [AAAA](https://preprod-na.intelex.com/Login3/SIA-SummitDEV/Application/NewSetup/AppConfig/Forms/SupRelationMgmt_CaAudienceEntryObjectDetailView/View/cdad5f9c-668e-40b8-94e3-80c362f82f9c) · [BBBB](https://preprod-na.intelex.com/Login3/SIA-SummitDEV/Application/NewSetup/AppConfig/Forms/SupRelationMgmt_CaAudienceEntryObjectDetailView/View/d2b37cb3-01cc-47bb-8511-2d07b3d64025) |
+| Facility rules and frozen criteria | Both runs contained seven facilities. HN 123 was Excluded under the first two groups. It became Included on a new run after group 27 required Parent Company = Test HN, Facility Type = Warehouse, Supplier Category = Test Category and Supplier Type = Facility. Rechecking its earlier entry still gave Excluded. The seven-rule, three-group run gave 4 Included and 3 Excluded. [Earlier facility run](https://preprod-na.intelex.com/Login3/SIA-SummitDEV/Application/NewSetup/AppConfig/Forms/SupRelationMgmt_CampaignRunObjectDetailView/View/137907fd-adca-4ec7-8544-4ec47abf4160) · [New facility run](https://preprod-na.intelex.com/Login3/SIA-SummitDEV/Application/NewSetup/AppConfig/Forms/SupRelationMgmt_CampaignRunObjectDetailView/View/9159b6e5-9647-43a7-ac52-a301e893d0c3) |
+| Final preparation and start checks | Saving a Parent run with facility-only criteria was rejected. With Facility restored, preparation succeeded, the readable Configuration Snapshot recorded the target value and ID, and the final check again gave 4 Included and 3 Excluded. Attempting to start the inactive campaign raised an error and left the run Ready. [Snapshot verification](https://preprod-na.intelex.com/Login3/SIA-SummitDEV/Application/NewSetup/AppConfig/Forms/SupRelationMgmt_CampaignRunObjectDetailView/View/ebce6fc5-982e-4491-8ba7-99b250e2c0e0) · [Final facility run](https://preprod-na.intelex.com/Login3/SIA-SummitDEV/Application/NewSetup/AppConfig/Forms/SupRelationMgmt_CampaignRunObjectDetailView/View/335357a9-0366-4bd6-9a7d-beefa2f860f0) |
+
+Before the general configuration, the separate one-rule pilot tested Supplier Status Not Equals Active against 20 candidates. Active stored No, a populated non-Active status stored Yes, and blank status stored No. That pilot run remains Ready by request. [Original pilot campaign](https://preprod-na.intelex.com/Login3/SIA-SummitDEV/Application/NewSetup/AppConfig/Forms/SupRelationMgmt_SurveyCampaignObjectDetailView/View/3fe098c4-ff6b-460d-a918-ff9c8573dcfa)
+
+**Launch and migration.** An explicitly empty rule set saves the expression `1` and includes every candidate at the target level. A blank saved evaluation identifies an older run without frozen criteria. Starting it is blocked. Prepare a fresh run if surveys are required. Preserve the older entries, decisions and history.
+
+**Verification limits.** The six runs generated zero Supplier Surveys. The checks exercised preparation, overrides and the pre-issuance recheck on an inactive campaign. The HN 123 test changed the campaign rules between runs. A change to a supplier’s master data between preparation and issuance remains a separate acceptance case. Active recipient delivery, concurrent retries, production-scale rule sets, and the target four-stage workflow and scheduler also require qualification. No production rollout was performed.
+
 ### Validation findings and unresolved choices
 
 | Finding | Result / required resolution |
 |---|---|
-| Baseline source | Existing extracted documentation/registers used; no new live-environment extraction or runtime verification claimed |
+| Baseline source | The preserved OOTB export establishes the baseline. The [dated DEV checks](#dev-verification-results) establish the deployed audience behavior described here. |
 | Relationship integrity | Every proposed reference target is named; validate M:1 `Answer - Choice` versus M:N `Answer - Choices` exclusivity, same-Question-Version membership, duplicate prevention, and platform relationship/map behavior |
-| Field-contract reconciliation | The ADR revision adds no Supplier Survey fields or inverse grids; all new behavior uses existing rows. The specification's older field tables still use a legacy four-column contract and some combined rows, so a separate full conversion to the current six-column canonical implementation contract is required before implementation sign-off. |
+| Field-contract reconciliation | The scorecard ADR revision added no Supplier Survey fields or inverse grids. This audience revision adds read-only helper fields on Survey Campaign Audience Rule, Survey Campaign and Campaign Run. Older field tables elsewhere in the component retain their legacy format and some combined rows. |
 | Cross-specification Kaizen wording | The current Supplier Scorecard specification still states that semiannual Safety Kaizen is reviewed and scored in the Supplier Survey process. That wording conflicts with the approved one-stage Supplier Survey workflow and SS-39; reconcile it in the Scorecard specification so review/scoring is owned by Scorecard rather than by a nonexistent Survey review stage. |
 | Answer response metadata | Verify the four retained unprefixed field names and absence of Response Iteration; an Update Action Handler must stamp Responded By and timezone-enabled Responded At when any scalar or relationship `Answer -` field changes, must not stamp for metadata-only changes, and must not recursively retrigger itself |
 | Inheritance | Supplier Survey directly inherits Abstract Supplier Task as defined by the shared Supplier Tasks specification; checklist configuration uses relationships rather than inheritance; no proposed cycle |
@@ -949,12 +1109,12 @@ Pause campaign scheduling to roll back issuance. Preserve issued Supplier Survey
 | Campaign frequency configuration | Validate `displayas="recurrence"` renders and stores each approved recurring Frequency expression, the One Time record has null Frequency, the seeded Sort order is preserved, inactive definitions and One Time cannot be selected, and the scheduler interprets all six campaign values as intended |
 | Conditional campaign fields | Validate Frequency is shown and required only for Schedule Mode = Recurring and is cleared for Manual/Once; validate Escalation Role retains its stated conditional requirement; confirm no campaign Review Role or Profile Change Policy remains |
 | Campaign inverse grids | Validate Survey Campaign Audience Rules and Campaign Runs are read-only 1:M grids backed only by the existing child Campaign fields, show no unrelated records, and do not create duplicate stored relationships |
-| Campaign status eligibility | Validate Supplier Status appears as an Audience Rule attribute, requires exactly one Supplier Status Value, obeys rule grouping, appears in launch preview evidence, and is reevaluated immediately before issue; confirm no Survey Status Eligibility object or global status policy remains |
+| Campaign status eligibility | DEV copies the replacement Supplier Status ID onto each entry. Status affects the match only if the campaign has a status rule. Grouping, blank source handling and pre-issue rechecking are covered in [DEV verification results](#dev-verification-results). |
 | Campaign Run field migration | Migrate Occurrence Key/Scheduled Occurrence/Issued Checklist Version where applicable to Display Field/Start Date / Time/Checklist Version; remove State, Snapshot Schema Version, and Last Error only after native workflow history, execution logging, and audit evidence are verified |
-| Campaign Run snapshot | Validate every named `[Helper]` dependency, deterministic Audience Rule JOIN ordering, literal `<br>` line breaks, `displayas="html"` rendering, HTML encoding of all interpolated values, stable identifiers, timezone serialization, maximum field capacity, one-time storage during Preparing, and immutability after Preparing |
-| Selection calculation | Validate exactly one Included and Excluded Selection Outcome record; `[Helper] Audience Rule Match? = TRUE` resolves Included and FALSE resolves Excluded; Selection Reason is `Included` only for TRUE and null otherwise; no matched-group/evaluation-detail helpers exist; override formulas use `ISNULL`; verify override precedence, conditional Override Reason, effective outcome usage, and Evaluated At updates |
-| Supplier entity discriminator | Validate every Supplier Facility stores `Supplier Facility`, every Supplier Parent Company stores `Supplier Parent Company`, no other dropdown value can be stored, existing records are backfilled, and the inherited value is read only after creation |
-| Audience property snapshot | Validate Supplier identity plus Type of Supplier Entity, Parent Company, Supplier Segment, Supplier Type, Facility Type, and Supplier Status preserve the evaluated properties; each added field defaults from the related Supplier on Create, permits null where the source is null/not applicable, is read only afterward, and is not refreshed during pre-issue reevaluation |
+| Campaign Run snapshot | DEV stores the readable snapshot and saved evaluation separately. The tested target level and its ID appear in the readable snapshot. The existing Checklist helper rendered the campaign ID beside the checklist name in the verification run. Correct that helper before relying on it for checklist identity. Verify HTML encoding, timezone formatting and snapshot capacity at deployment volume. |
+| Selection calculation | DEV verified the stored Boolean, Included/Excluded records, conditional reason, effective override values and timestamps on a recheck. Inspect the two governed system outcomes and validate concurrency and scale in the deployment environment. |
+| Supplier entity discriminator | DEV uses the existing shared Supplier Type lookup for Parent/Facility. The separate inherited Type of Supplier Entity dropdown, descendant defaults and legacy backfill are target checks under SS-24. |
+| Audience property snapshot | DEV stores read-only supplier identity, supplier type, category, status and facility-only parent company and facility type. The pre-issue recheck preserved the entry’s values. Recheck the mapping if the Supplier Segment recaption or entity-discriminator migration is deployed. |
 | Campaign Run workflow | Validate that Preparing, Ready, Issuing, and Open are the only stages and Campaign Run.Owner is responsible in every stage; Closed and Cancelled are termination states; no Exception stage or duplicate State field remains; Survey Preparation Complete runs all completion logic before comparing Start Date / Time with current server time; a current/past value transitions directly to Issuing; a future value transitions to Ready; the hidden Issue Supplier Surveys action throws the specified error while Start Date / Time is future and otherwise transitions to Issuing; the separate batch selects only Issuing records; and hidden Move to Open contains no business logic beyond its transition |
 | Open Campaign Run cancellation | With related Supplier Surveys in Open, Completed, and Cancelled, validate that the Owner's Cancel Campaign action requires a reason, cancels every Open Supplier Survey, leaves terminal Supplier Surveys unchanged, stops cancelled-survey reminders/actions, and moves the run to Cancelled only after the cascade succeeds; force one child failure and confirm the run remains Open and retry does not recancel terminal children |
 | Supplier Survey workflow | Validate Open is the only stage and its responsible person is the current eligible membership of Assigned Role; validate Submit and Cancel Campaign are its only workflow actions; validate Completed and Cancelled are termination states rather than stages; confirm all other actions and stages are absent and routing/issuance failure remains a Campaign Run Issuing-batch condition |
@@ -968,6 +1128,8 @@ Pause campaign scheduling to roll back issuance. Preserve issued Supplier Survey
 | ADR status | ADR-006/080 still Proposed; final campaign ownership, calendar, role taxonomy, direct-edit allowlist, and audit-retention policy remain business configuration choices |
 
 ### Acceptance scenarios
+
+The table gives expected outcomes for the full target. Rows marked DEV describe the saved audience configuration. Observed results and verification limits are recorded in [DEV verification results](#dev-verification-results).
 
 | Scenario | Expected result |
 |---|---|
@@ -984,13 +1146,13 @@ Pause campaign scheduling to roll back issuance. Preserve issued Supplier Survey
 | Wait for a future Campaign Run | The Event Service invokes hidden Issue Supplier Surveys every 15 minutes; while Start Date / Time is future the action throws `Supplier Surveys cannot be issued before the Campaign Run Start Date / Time.` and the run remains Ready; on the first current/past check the action advances it to Issuing |
 | Process an Issuing Campaign Run | Only the separate Issuing-stage batch performs audience reevaluation, Supplier Survey creation/routing, and execution logging; after successful population processing it invokes hidden Move to Open, whose only behavior is the transition to Open |
 | Cancel Campaign | From an Open Campaign Run, the Owner supplies a reason; every related Supplier Survey in Open is cancelled; Completed and already-Cancelled Supplier Surveys remain unchanged; the Campaign Run reaches Cancelled only after the cascade succeeds, otherwise remains Open for retry |
-| Open a Campaign Run | Campaign Audience Entries shows all and only entries whose Campaign Run field references the open run |
-| Calculate an audience entry | The action handler writes only `[Helper] Audience Rule Match?`; TRUE resolves Included and writes Selection Reason `Included`, while FALSE resolves Excluded and leaves Selection Reason null; effective calculated fields initially match the base fields; Evaluated At is stamped; no matched-group, evaluation-detail, or configuration-error helper exists |
+| Open a Campaign Run (DEV) | In Campaign Audience Entries, List All shows Supplier, Audience Rule Match?, Selection Outcome, Override Selection Outcome, Selection Outcome (Calculated) and Selection Reason (Calculated) for this run. |
+| Calculate an audience entry (DEV) | The Create handler copies supplier properties, evaluates the run’s saved rules against the entry, stores the Boolean, writes the base and effective outcomes and reasons, and stamps Evaluated At. Yes resolves Included with reason `Included`. No resolves Excluded with an empty base reason. An empty rule set evaluates to Yes. |
 | Create Supplier Facility and Supplier Parent Company records | Their inherited Type of Supplier Entity values default respectively to `Supplier Facility` and `Supplier Parent Company`, contain no other value, and cannot be changed after creation |
-| Create an audience entry property snapshot | Supplier is retained as the candidate identity; Type of Supplier Entity, Parent Company, Supplier Segment, Supplier Type, Facility Type, and Supplier Status default from that Supplier and become read only; the Facility-only defaults use direct `IF` comparisons to Supplier.Type of Supplier Entity and Attribute Snapshot derives from the preserved fields |
-| Change Supplier properties after entry creation | The Campaign Audience Entry property fields remain unchanged as creation evidence; any required pre-issue reevaluation reads current Supplier values, updates selection fields and Evaluated At, and relies on native audit history for change evidence |
-| Override an audience entry | An authorized user selects an active Override Selection Outcome and supplies Override Reason; the two effective calculated fields use the override values and Evaluated At is updated |
-| Deactivate a Survey Campaign | No new manual or scheduled run can start; existing runs and Supplier Surveys continue unchanged |
+| Create an audience entry property snapshot (DEV) | The run and supplier identify the entry. Supplier type, category and status are copied at creation. Facility entries also copy their parent company and facility type. These fields and the decision fields are read-only. |
+| Change supplier properties after entry creation | On the pre-issue check, evaluate current supplier values against the original run’s saved rules. Refresh the base and effective decisions and Evaluated At, preserve an authorized override, and retain the original supplier snapshot. |
+| Override an audience entry (DEV) | While the run is Ready, select an active outcome and supply a nonblank reason. The effective fields follow the override and the Boolean/base result remain visible. Changing the override outcome stamps Evaluated At. Editing only its reason updates the effective reason and preserves that timestamp. Clearing an override also requires clearing its reason. |
+| Deactivate a Survey Campaign | Target scheduler checks campaign activity before initiation. DEV permits preparation for internal inspection. Attempting to start an inactive campaign is blocked before survey generation. |
 | Configure campaign reminders | Native Intelex functionality provides the approved cadence and templates; no Campaign Reminder Rule records or relationships exist |
 | Reuse one Checklist in a survey campaign and task template | Campaign and Supplier Task Template both reference the stable Checklist; Campaign Run and each generated Supplier Task independently resolve and freeze its single current Active? = TRUE Checklist Version, and both consumers persist answers through Supplier Question Answer |
 | Save a new Choice or Choices question | Choice List is visible and mandatory; one Checklist Question Choice is generated per source Checklist Choice without duplicates |
@@ -1000,8 +1162,8 @@ Pause campaign scheduling to roll back issuance. Preserve issued Supplier Survey
 | Submit Text, Float, File, and Date answers | Each response is stored only in its matching `Answer - …` field and incompatible fields remain empty |
 | Update any Supplier Question Answer value | The Update Action Handler sets Responded By to the authenticated actor and Responded At to the current timezone-aware server timestamp; metadata-only updates do not retrigger it |
 | Run same Campaign and Start Date / Time twice | The unique pair returns the existing Campaign Run; one survey exists per effectively Included supplier and retries resume work |
-| Selection rule changes after launch | Historical audience and run settings remain unchanged |
-| Campaign includes a Supplier Status rule | Only suppliers whose current status satisfies the grouped Audience Rules are Included; excluded entries have a null Selection Reason and receive no assignment |
+| Change a campaign rule after preparing a run (DEV) | The existing run keeps its saved rules. A new run evaluates the revised campaign. A pre-issue check on the old run still uses the earlier rule set. |
+| Campaign includes a Supplier Status rule | The status check contributes to its configured group. Another complete group may qualify the supplier independently. A blank source value fails Equals and Not Equals. The Boolean determines the base reason, and only the effective outcome of Included can proceed to issuance. |
 | Campaign has no Supplier Status rule | Supplier Status does not filter the campaign audience; other Audience Rules and record security still apply |
 | Missing or ambiguous supplier role | The affected Supplier Survey does not enter Open; the Campaign Run remains Issuing with an Owner-visible batch failure, other valid suppliers may be processed idempotently, and no parent-role fallback is used |
 | Role includes notification-only contact | Contact receives no authenticated work assignment |
@@ -1020,7 +1182,7 @@ Pause campaign scheduling to roll back issuance. Preserve issued Supplier Survey
 | Attempt a prohibited profile edit | Ownership, identifiers, lifecycle status, access rights, account flags, internal roles, and other non-allowlisted data remain read only or inaccessible |
 | Cancel after a direct profile edit | The survey is cancelled but the already saved master-data change remains effective and auditable; no proposal, approval, deferred apply, or automatic rollback occurs |
 | Create a new contact during profile maintenance | The existing Supplier Contact Request process governs creation unless a separately approved direct-create design is implemented |
-| Supplier Status changes before issue | Audience Rules are reevaluated; a supplier that no longer matches is excluded and no Supplier Survey is created or enters Open; an existing nonterminal pre-Open retry record is Cancelled with an audience-mismatch Closure Reason |
+| Supplier Status changes before issue | A pending entry is rechecked against its run’s saved criteria. If all groups fail and no override includes it, the entry remains and no new survey is created. The DEV handler skips existing non-deleted surveys. The target Issuing batch also cancels an existing nonterminal pre-Open retry record on an audience mismatch. That cancellation remains unverified. |
 | Supplier Status changes after issue | The issued Supplier Survey remains Open with no automatic status-driven transition; there is no individual Cancel action, although Campaign Run.Owner may invoke Cancel Campaign for the complete run |
 | Deadline passes without response | The Supplier Survey remains Open and overdue; there is no individual no-response closure or Extend Due workflow action |
 | Inspect survey operational evidence | No dedicated Survey Event or shared Supplier Task Event object or relationships exist; Supplier Survey and Campaign Run processing evidence is available through native workflow, audit, execution, and notification logs |
